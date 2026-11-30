@@ -523,11 +523,23 @@
                          style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
                          @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Ver nota de rechazo anterior"></i>
                       <div v-if="popupConfirmRegistrosIAId === ia.id" class="st-sd-dial">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="togglePopupVerRegistrosIA(ia.id); popupConfirmRegistrosIAId = null" title="Ver registros">
+                          <i class="bi bi-eye"></i>
+                        </div>
                         <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionRegistrosAP(ia); popupConfirmRegistrosIAId = null" title="Confirmar registros">
                           <i class="bi bi-check-lg"></i>
                         </div>
                         <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia, 'registros_ensayo'); popupConfirmRegistrosIAId = null" title="Rechazar registros">
                           <i class="bi bi-x-lg"></i>
+                        </div>
+                      </div>
+                      <div v-if="popupVerRegistrosIAId === ia.id" class="ia-file-list" @click.stop>
+                        <div v-for="reg in ultimoCicloIA(ia).registros_ensayo" :key="reg.id"
+                             class="ia-file-list-item"
+                             @click.stop="abrirArchivo(reg.archivo); popupVerRegistrosIAId = null"
+                             title="Click para abrir">
+                          <i class="bi bi-file-earmark-text" style="color:#2980b9; flex-shrink:0;"></i>
+                          <span>{{ reg.archivo.split('/').pop() }}</span>
                         </div>
                       </div>
                     </div>
@@ -6007,6 +6019,7 @@
       const popupDirIAId = ref(null);
       const popupConfirmIAId = ref(null);
       const popupConfirmRegistrosIAId = ref(null);
+      const popupVerRegistrosIAId = ref(null);
       const popupCorreccionIAId = ref(null);
       const popupFormatoIAId = ref(null);
       const generandoPDFIAId = ref(null);
@@ -6023,6 +6036,7 @@
       const togglePopupDirIA = (iaId) => { popupDirIAId.value = popupDirIAId.value === iaId ? null : iaId; };
       const togglePopupConfirmIA = (iaId) => { popupConfirmIAId.value = popupConfirmIAId.value === iaId ? null : iaId; };
       const togglePopupConfirmRegistrosIA = (iaId) => { popupConfirmRegistrosIAId.value = popupConfirmRegistrosIAId.value === iaId ? null : iaId; };
+      const togglePopupVerRegistrosIA = (iaId) => { popupVerRegistrosIAId.value = popupVerRegistrosIAId.value === iaId ? null : iaId; };
       const togglePopupCorreccionIA = (iaId) => { popupCorreccionIAId.value = popupCorreccionIAId.value === iaId ? null : iaId; };
       const togglePopupFormatoIA = (cicloIAId) => {
         const opening = popupFormatoIAId.value !== cicloIAId;
@@ -6807,6 +6821,8 @@
         comentarioRechazoIA,
         popupConfirmRegistrosIAId,
         togglePopupConfirmRegistrosIA,
+        popupVerRegistrosIAId,
+        togglePopupVerRegistrosIA,
         // Ver comentario de rechazo
         mostrarModalComentarioRechazo,
         cerrarModalComentarioRechazo,
@@ -7562,6 +7578,44 @@
 
   .ia-blink i {
     animation: ia-pulse 1.2s ease-in-out infinite;
+  }
+
+  .ia-file-list {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    z-index: 300;
+    min-width: 150px;
+    max-width: 240px;
+    padding: 4px 0;
+  }
+
+  .ia-file-list-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 0.15s;
+  }
+
+  .ia-file-list-item:hover {
+    background: #f0f7ff;
+  }
+
+  .ia-file-list-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   @keyframes ia-row-glow {
