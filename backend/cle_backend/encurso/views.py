@@ -1644,17 +1644,22 @@ class ConfirmarFirmaResponsableAreaCiclo(APIView):
                 _, data = firma_b64.split(',', 1)
                 sig_bytes = b64lib.b64decode(data)
 
-        if sig_bytes and ciclo.adjunto_informeServicio_pdf:
+        if ciclo.adjunto_informeServicio_pdf:
             try:
                 # Leer el PDF generado por Administración
                 pdf_path = ciclo.adjunto_informeServicio_pdf.path
                 doc = fitz.open(pdf_path)
+                png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
 
                 # Firma del área: imagen en TODAS las páginas
                 for pg in doc:
                     pw, ph = pg.rect.width, pg.rect.height
                     sig_rect = fitz.Rect(15, ph - 150, 190, ph - 100)
-                    pg.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
+                    if png_bytes:
+                        try:
+                            pg.insert_image(sig_rect, stream=png_bytes)
+                        except Exception:
+                            logger.warning("No se pudo insertar imagen de firma de área, se omite la imagen")
 
                 # Leyenda solo en la última página
                 page = doc[-1]
@@ -1725,16 +1730,21 @@ class ConfirmarFirmaDireccionCiclo(APIView):
 
         # Base: PDF firmado por área si existe, sino el original de ST
         fuente = ciclo.adjunto_firmado_area or ciclo.adjunto_informeServicio
-        if sig_bytes and fuente:
+        if fuente:
             try:
                 doc = fitz.open(fuente.path)
+                png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
 
                 # Firma del director: solo en la última página, completa
                 page = doc[-1]
                 pw, ph = page.rect.width, page.rect.height
 
                 sig_rect = fitz.Rect(pw - 190, ph - 150, pw - 15, ph - 100)
-                page.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
+                if png_bytes:
+                    try:
+                        page.insert_image(sig_rect, stream=png_bytes)
+                    except Exception:
+                        logger.warning("No se pudo insertar imagen de firma de dirección, se omite la imagen")
 
                 profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
@@ -2167,15 +2177,20 @@ class ConfirmarFirmaResponsableAreaCicloIA(APIView):
                 _, data = firma_b64.split(',', 1)
                 sig_bytes = b64lib.b64decode(data)
 
-        if sig_bytes and ciclo_ia.adjunto_informeServicio_pdf:
+        if ciclo_ia.adjunto_informeServicio_pdf:
             try:
                 pdf_path = ciclo_ia.adjunto_informeServicio_pdf.path
                 doc = fitz.open(pdf_path)
+                png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
 
                 for pg in doc:
                     pw, ph = pg.rect.width, pg.rect.height
                     sig_rect = fitz.Rect(15, ph - 150, 190, ph - 100)
-                    pg.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
+                    if png_bytes:
+                        try:
+                            pg.insert_image(sig_rect, stream=png_bytes)
+                        except Exception:
+                            logger.warning("No se pudo insertar imagen de firma inter-área, se omite la imagen")
 
                 page = doc[-1]
                 pw, ph = page.rect.width, page.rect.height
@@ -2290,16 +2305,21 @@ class ConfirmarFirmaResponsableAPCicloIA(APIView):
                 sig_bytes = b64lib.b64decode(data)
 
         fuente = ciclo_ia.adjunto_firmado_area or ciclo_ia.adjunto_informeServicio_pdf
-        if sig_bytes and fuente:
+        if fuente:
             try:
                 doc = fitz.open(fuente.path)
+                png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
                 page = doc[-1]
                 pw, ph = page.rect.width, page.rect.height
 
                 sig_x0 = (pw - 175) / 2
                 sig_x1 = sig_x0 + 175
                 sig_rect = fitz.Rect(sig_x0, ph - 150, sig_x1, ph - 100)
-                page.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
+                if png_bytes:
+                    try:
+                        page.insert_image(sig_rect, stream=png_bytes)
+                    except Exception:
+                        logger.warning("No se pudo insertar imagen de firma AP IA, se omite la imagen")
 
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
@@ -2401,14 +2421,19 @@ class ConfirmarFirmaDireccionCicloIA(APIView):
                 sig_bytes = b64lib.b64decode(data)
 
         fuente = ciclo_ia.adjunto_firmado_ap or ciclo_ia.adjunto_firmado_area or ciclo_ia.adjunto_informeServicio_pdf
-        if sig_bytes and fuente:
+        if fuente:
             try:
                 doc = fitz.open(fuente.path)
+                png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
                 page = doc[-1]
                 pw, ph = page.rect.width, page.rect.height
 
                 sig_rect = fitz.Rect(pw - 190, ph - 150, pw - 15, ph - 100)
-                page.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
+                if png_bytes:
+                    try:
+                        page.insert_image(sig_rect, stream=png_bytes)
+                    except Exception:
+                        logger.warning("No se pudo insertar imagen de firma dirección IA, se omite la imagen")
 
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
