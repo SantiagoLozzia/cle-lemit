@@ -22,6 +22,7 @@ import fitz
 import base64 as b64lib
 from datetime import datetime
 from io import BytesIO
+from PIL import Image as PilImage
 
 from cle_backend.permissions import (
     IsAdministracion,
@@ -42,6 +43,17 @@ from database.models import *
 from .serializers import *
 
 logger = logging.getLogger(__name__)
+
+
+def _sig_to_png(sig_bytes):
+    """Convierte cualquier formato de imagen (AVIF, BMP, etc.) a PNG para fitz."""
+    try:
+        img = PilImage.open(BytesIO(sig_bytes)).convert('RGBA')
+        buf = BytesIO()
+        img.save(buf, format='PNG')
+        return buf.getvalue()
+    except Exception:
+        return sig_bytes
 
 
 def _log(request, accion, descripcion, nro_circuito=None):
@@ -1642,7 +1654,7 @@ class ConfirmarFirmaResponsableAreaCiclo(APIView):
                 for pg in doc:
                     pw, ph = pg.rect.width, pg.rect.height
                     sig_rect = fitz.Rect(15, ph - 150, 190, ph - 100)
-                    pg.insert_image(sig_rect, stream=sig_bytes)
+                    pg.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
 
                 # Leyenda solo en la última página
                 page = doc[-1]
@@ -1722,7 +1734,7 @@ class ConfirmarFirmaDireccionCiclo(APIView):
                 pw, ph = page.rect.width, page.rect.height
 
                 sig_rect = fitz.Rect(pw - 190, ph - 150, pw - 15, ph - 100)
-                page.insert_image(sig_rect, stream=sig_bytes)
+                page.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
 
                 profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
@@ -2163,7 +2175,7 @@ class ConfirmarFirmaResponsableAreaCicloIA(APIView):
                 for pg in doc:
                     pw, ph = pg.rect.width, pg.rect.height
                     sig_rect = fitz.Rect(15, ph - 150, 190, ph - 100)
-                    pg.insert_image(sig_rect, stream=sig_bytes)
+                    pg.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
 
                 page = doc[-1]
                 pw, ph = page.rect.width, page.rect.height
@@ -2287,7 +2299,7 @@ class ConfirmarFirmaResponsableAPCicloIA(APIView):
                 sig_x0 = (pw - 175) / 2
                 sig_x1 = sig_x0 + 175
                 sig_rect = fitz.Rect(sig_x0, ph - 150, sig_x1, ph - 100)
-                page.insert_image(sig_rect, stream=sig_bytes)
+                page.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
 
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
@@ -2396,7 +2408,7 @@ class ConfirmarFirmaDireccionCicloIA(APIView):
                 pw, ph = page.rect.width, page.rect.height
 
                 sig_rect = fitz.Rect(pw - 190, ph - 150, pw - 15, ph - 100)
-                page.insert_image(sig_rect, stream=sig_bytes)
+                page.insert_image(sig_rect, stream=_sig_to_png(sig_bytes))
 
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
