@@ -6202,7 +6202,7 @@
           if (isIAAP) {
             await api.put(`/encurso/ia/ciclo/${obj.id}/confirmar_firma_ap/`, payload);
           } else if (isIA) {
-            await api.post(`/encurso/ia/ciclo/${obj.id}/confirmar_firma_area/`, payload);
+            await api.put(`/encurso/ia/ciclo/${obj.id}/confirmar_firma_area/`, payload);
           } else {
             await api.put(`/encurso/confirmar_firma_responsable_area_ciclo/${obj.id}/`, payload);
           }
@@ -6241,7 +6241,7 @@
         }
         try {
           if (isIA) {
-            await api.post(`/encurso/ia/ciclo/${obj.id}/confirmar_firma_direccion/`, payload);
+            await api.put(`/encurso/ia/ciclo/${obj.id}/confirmar_firma_direccion/`, payload);
           } else {
             await api.put(`/encurso/confirmar_firma_direccion_ciclo/${obj.id}/`, payload);
           }
