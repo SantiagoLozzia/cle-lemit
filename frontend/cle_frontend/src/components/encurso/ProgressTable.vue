@@ -414,7 +414,7 @@
                        style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; color:#f39c12; z-index:10;"></i>
                   </div>
                   <!-- Informe re-subido post-rechazo O informe subido sin revisar aún: botón para confirmar/rechazar SOLO el informe -->
-                  <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
+                  <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
                     <button class="st-sd-trigger ia-blink" @click.stop="togglePopupConfirmIA(ia.id)" title="Ver / Confirmar / Rechazar informe" style="border-color:#2980b9;color:#2980b9;">
                       <i class="bi bi-file-earmark-word" style="font-size:13px; color:#2b579a;"></i>
                       <span class="st-sd-badge" style="background:#2980b9;"></span>
@@ -3726,7 +3726,9 @@
         if (esPrincipalDeIA(ia)) {
           const ciclo = ultimoCicloIA(ia);
           if (ia.estado_correc_informe === 'subido') return true;
-          if (ciclo && ciclo.adjunto_informeArea && ciclo.registros_ensayo && ciclo.registros_ensayo.length) return true;
+          if (ia.estado_correc_registros === 'subido') return true;
+          if (ciclo && ciclo.adjunto_informeArea && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado') return true;
+          if (ciclo && ciclo.registros_ensayo && ciclo.registros_ensayo.length && !ia.confirmado_ap && ia.estado_correc_registros !== 'confirmado') return true;
         }
         return false;
       };
@@ -5498,7 +5500,7 @@
       const normalizeArea = (s) => s ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim() : '';
 
       const esPrincipalDeIA = (ia) => {
-        return isAreaJefe.value && normalizeArea(ia.areaTematica_origen) === normalizeArea(userAreaTematica);
+        return (isAreaJefe.value || isAreaStandard.value) && normalizeArea(ia.areaTematica_origen) === normalizeArea(userAreaTematica);
       };
 
       const esInterAreaDeIA = (ia) => {
