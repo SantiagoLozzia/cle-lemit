@@ -5,6 +5,9 @@
     <div class="alert alert-danger" role="alert" v-if="showErrorAlert">
       ¡Error! Ha ocurrido un problema al guardar. Por favor, inténtalo de nuevo.
     </div>
+    <div class="alert alert-warning" role="alert" v-if="showWarningAlert">
+      {{ warningAlertMsg }}
+    </div>
 
     <div class="pt-inner">
       <div class="filter-bar">
@@ -1117,7 +1120,7 @@
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarRevisionCicloIA(ia)" title="Confirmar OK">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarRevisionCicloIA(ia, fila)" title="Confirmar OK">
                         <i class="bi bi-check-lg"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoSTIA(ultimoCicloIA(ia)); popupSTIAId = null" title="Rechazar">
@@ -3414,6 +3417,8 @@
       const numeroCircuitoGlobal = ref(null);
       const showSuccessAlert = ref(false);
       const showErrorAlert = ref(false);
+      const showWarningAlert = ref(false);
+      const warningAlertMsg = ref('');
 
       // Determinar el rol del usuario
       const userRole = sessionStorage.getItem('role');
@@ -6094,12 +6099,25 @@
         }
       };
 
-      const confirmarRevisionCicloIA = async (ia) => {
+      const confirmarRevisionCicloIA = async (ia, fila) => {
         const cicloIA = ultimoCicloIA(ia);
         if (!cicloIA) return;
+        // Regla de negocio: si es complementario, no puede confirmarse mientras haya parciales sin revisión ST
+        if (ia.tipo === 'complementario' && fila) {
+          const hayParcialesPendientes = fila.solicitudes_interarea.some(s =>
+            s.tipo === 'parcial' && (!ultimoCicloIA(s) || !ultimoCicloIA(s).revision_confirmada)
+          );
+          if (hayParcialesPendientes) {
+            popupSTIAId.value = null;
+            warningAlertMsg.value = 'No se puede confirmar el inter-área complementario: todavía hay informes parciales inter-área pendientes de revisión ST en este circuito.';
+            showWarningAlert.value = true;
+            setTimeout(() => { showWarningAlert.value = false; }, 7000);
+            return;
+          }
+        }
         popupSTIAId.value = null;
         try {
-          await api.post(`/encurso/ia/ciclo/${cicloIA.id}/confirmar_revision/`);
+          await api.put(`/encurso/ia/ciclo/${cicloIA.id}/confirmar_revision/`);
           fetchData();
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
@@ -6592,6 +6610,8 @@
         desformatearAreaTematica,
         showSuccessAlert,
         showErrorAlert,
+        showWarningAlert,
+        warningAlertMsg,
         abrirArchivo,
         abrirVistaPreliminar,
         mostrarModalPDFpreliminar,
