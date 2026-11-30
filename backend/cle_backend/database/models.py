@@ -224,6 +224,9 @@ class OrdenServicio(models.Model):
     version_formulario = models.CharField(max_length=10, blank=True, default='')
     max_parciales = models.PositiveIntegerField(null=True, blank=True)
     plazos_parciales = models.JSONField(default=list, blank=True)
+    tiene_complementario_area = models.PositiveIntegerField(default=0)
+    plazo_complementario = models.PositiveIntegerField(null=True, blank=True)
+    plazo_final = models.PositiveIntegerField(null=True, blank=True)
 
     def __str__(self):
         return f"OrdenServicio #{self.nro_ordenServicio} - Circuito #{self.nro_circuito_id}"

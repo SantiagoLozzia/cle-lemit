@@ -397,7 +397,7 @@
                 <i class="bi bi-plus-circle action-icon" @click="abrirModalCrearSolicitudInterArea(fila)" title="Nueva solicitud inter-área"></i>
               </div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in (mostrarBotonAgregarIA(fila) ? fila.ciclos.slice(1) : fila.ciclos)" :key="'ia-fecha-sp-' + ciclo.id" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
+                <div v-for="slot in (mostrarBotonAgregarIA(fila) ? slotsParaFila(fila).slice(1) : slotsParaFila(fila))" :key="'ia-fecha-sp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               </template>
             </td>
@@ -513,7 +513,7 @@
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in (mostrarBotonAgregarIA(fila) ? fila.ciclos.slice(1) : fila.ciclos)" :key="'ia-inf-sp-' + ciclo.id" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
+                <div v-for="slot in (mostrarBotonAgregarIA(fila) ? slotsParaFila(fila).slice(1) : slotsParaFila(fila))" :key="'ia-inf-sp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               </template>
             </td>
@@ -587,7 +587,7 @@
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in (mostrarBotonAgregarIA(fila) ? fila.ciclos.slice(1) : fila.ciclos)" :key="'ia-reg-sp-' + ciclo.id" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
+                <div v-for="slot in (mostrarBotonAgregarIA(fila) ? slotsParaFila(fila).slice(1) : slotsParaFila(fila))" :key="'ia-reg-sp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               </template>
             </td>
@@ -606,7 +606,7 @@
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in (mostrarBotonAgregarIA(fila) ? fila.ciclos.slice(1) : fila.ciclos)" :key="'ia-tipo-sp-' + ciclo.id" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
+                <div v-for="slot in (mostrarBotonAgregarIA(fila) ? slotsParaFila(fila).slice(1) : slotsParaFila(fila))" :key="'ia-tipo-sp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               </template>
             </td>
@@ -618,18 +618,19 @@
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in (mostrarBotonAgregarIA(fila) ? fila.ciclos.slice(1) : fila.ciclos)" :key="'plazo-ia-csp-' + ciclo.id" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
+                <div v-for="slot in (mostrarBotonAgregarIA(fila) ? slotsParaFila(fila).slice(1) : slotsParaFila(fila))" :key="'plazo-ia-csp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               </template>
             </td>
 
-            <!-- Columna Fecha Informe de Area (por ciclo) -->
+            <!-- Columna Fecha Informe de Area (por slot) -->
             <td>
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'fecha-ia-sp-' + ia.id" class="ia-sp"></div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
-                  <span class="no-wrap-column" v-if="ciclo.fecha_informeArea">{{ ciclo.fecha_informeArea }}</span>
+                <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('f-ph-' + slot.tipo + '-' + slot.numero)" class="ciclo-row">
+                  <span class="no-wrap-column" v-if="slot.ciclo && slot.ciclo.fecha_informeArea">{{ slot.ciclo.fecha_informeArea }}</span>
                 </div>
+                <div v-if="slotsParaFila(fila).length === 0" class="ciclo-row" aria-hidden="true"></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
@@ -638,67 +639,86 @@
             <td style="white-space: nowrap;">
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'sol-ia-sp-' + ia.id" class="ia-sp"></div>
               <template v-if="fila.ordenServicio_completo === true && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total') && !esSoloInterAreaEnFila(fila)">
-                <div v-if="fila.ciclos.length > 0" class="ciclo-row">{{ fila.nombre_solicitante }}</div>
-                <div v-for="ciclo in fila.ciclos.slice(1)" :key="'sol-sp-' + ciclo.id" class="ciclo-row" style="visibility:hidden;"></div>
+                <div v-if="slotsParaFila(fila).length > 0 || fila.ciclos.length > 0" class="ciclo-row">{{ fila.nombre_solicitante }}</div>
+                <div v-for="slot in slotsParaFila(fila).slice(1)" :key="'sol-sp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"></div>
+                <div v-if="slotsParaFila(fila).length === 0 && fila.ciclos.length === 0" class="ciclo-row" style="visibility:hidden;"></div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"></div>
               </template>
             </td>
 
-            <!-- Columna Informe Area (por ciclo) -->
+            <!-- Columna Informe Area (por ciclo / slot) -->
             <td>
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'infarea-ia-sp-' + ia.id" class="ia-sp"></div>
               <template v-if="fila.ordenServicio_completo === true && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total') && !esSoloInterAreaEnFila(fila)">
-                <div v-for="ciclo in fila.ciclos" :key="ciclo.id"
-                     class="ciclo-row"
-                     :class="{ 'ciclo-row--final': fila.ciclos.some(c => c.tipo === 'final') }">
-                  <!-- Rechazo de ST hacia área: mostrar informe de servicio en esta columna -->
-                  <span v-if="ciclo.rechazo_st_destino === 'area' && ciclo.adjunto_informeServicio"
-                        style="display:inline-flex; align-items:center; gap:4px;">
-                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290;"
-                       @click.stop="abrirArchivo(ciclo.adjunto_informeServicio)" title="Ver informe de servicio"></i>
-                    <i class="bi bi-sticky-fill" style="color:#9c7cc7; cursor:pointer; font-size:14px;"
-                       @click.stop="abrirModalVerRechazoST(ciclo)" title="Ver nota de rechazo de ST"></i>
-                  </span>
-                  <span v-else-if="ciclo.adjunto_informeArea" class="attachment-wrap" style="position:relative; display:inline-flex; align-items:center;">
-                    <i class="bi bi-file-earmark-word action-icon" style="color:#026290; cursor:pointer; font-size:22px;"
-                       @click.stop="togglePopupInformeArea(ciclo.id)"
-                       :title="'Informe ' + (ciclo.tipo === 'parcial' ? 'Parcial' : ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + ciclo.numero"></i>
-                    <i v-if="ciclo.rechazo_area_destino === 'area' && !ciclo.revision_confirmada"
-                       class="bi bi-sticky-fill"
-                       style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
-                       @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo del responsable de área"></i>
-                    <div v-if="popupInformeAreaId === ciclo.id"
-                         class="st-sd-dial" @click.stop>
-                      <div class="st-sd-opcion" style="--rotation: -120deg"
-                           @click.stop="abrirArchivo(ciclo.adjunto_informeArea); popupInformeAreaId = null" title="Ver">
-                        <i class="bi bi-eye"></i>
+                <!-- Slots configurados por OS (incluye phantoms) o ciclos reales (backward compat) -->
+                <template v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('phantom-' + slot.tipo + '-' + slot.numero)">
+                  <!-- Slot con ciclo real -->
+                  <div v-if="slot.ciclo"
+                       class="ciclo-row"
+                       :class="{ 'ciclo-row--final': fila.ciclos.some(c => c.tipo === 'final') }">
+                    <span v-if="slot.ciclo.rechazo_st_destino === 'area' && slot.ciclo.adjunto_informeServicio"
+                          style="display:inline-flex; align-items:center; gap:4px;">
+                      <i class="bi bi-filetype-pdf action-icon" style="color:#026290;"
+                         @click.stop="abrirArchivo(slot.ciclo.adjunto_informeServicio)" title="Ver informe de servicio"></i>
+                      <i class="bi bi-sticky-fill" style="color:#9c7cc7; cursor:pointer; font-size:14px;"
+                         @click.stop="abrirModalVerRechazoST(slot.ciclo)" title="Ver nota de rechazo de ST"></i>
+                    </span>
+                    <span v-else-if="slot.ciclo.adjunto_informeArea" class="attachment-wrap" style="position:relative; display:inline-flex; align-items:center;">
+                      <i class="bi bi-file-earmark-word action-icon" style="color:#026290; cursor:pointer; font-size:22px;"
+                         @click.stop="togglePopupInformeArea(slot.ciclo.id)"
+                         :title="'Informe ' + (slot.ciclo.tipo === 'parcial' ? 'Parcial' : slot.ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + slot.ciclo.numero"></i>
+                      <i v-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
+                         class="bi bi-sticky-fill"
+                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
+                         @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
+                      <div v-if="popupInformeAreaId === slot.ciclo.id"
+                           class="st-sd-dial" @click.stop>
+                        <div class="st-sd-opcion" style="--rotation: -120deg"
+                             @click.stop="abrirArchivo(slot.ciclo.adjunto_informeArea); popupInformeAreaId = null" title="Ver">
+                          <i class="bi bi-eye"></i>
+                        </div>
+                        <template v-if="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)">
+                          <label class="st-sd-opcion" style="--rotation: -60deg; cursor:pointer;" title="Reemplazar"
+                                 :for="'reemplazar-inf-area-' + slot.ciclo.id" @click.stop="popupInformeAreaId = null">
+                            <i class="bi bi-arrow-repeat"></i>
+                          </label>
+                          <input :id="'reemplazar-inf-area-' + slot.ciclo.id" style="display:none;" type="file"
+                                 accept=".doc,.docx,.odt,.rtf"
+                                 @change="reemplazarInformeAreaCiclo($event, slot.ciclo)">
+                        </template>
                       </div>
-                      <template v-if="(isAreaJefe || isAreaStandard) && !ciclo.firma_direccion && esMiAreaEsteFila(fila)">
-                        <label class="st-sd-opcion" style="--rotation: -60deg; cursor:pointer;" title="Reemplazar"
-                               :for="'reemplazar-inf-area-' + ciclo.id" @click.stop="popupInformeAreaId = null">
-                          <i class="bi bi-arrow-repeat"></i>
-                        </label>
-                        <input :id="'reemplazar-inf-area-' + ciclo.id" style="display:none;" type="file"
-                               accept=".doc,.docx,.odt,.rtf"
-                               @change="reemplazarInformeAreaCiclo($event, ciclo)">
-                      </template>
-                    </div>
-                  </span>
-                  <span v-else-if="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila)" style="display:inline-flex; align-items:center; gap:4px;">
-                    <label :for="'inf-area-ciclo-' + ciclo.id" style="cursor:pointer;" title="Subir informe área">
-                      <i class="bi bi-paperclip action-icon"></i>
-                    </label>
-                    <input :id="'inf-area-ciclo-' + ciclo.id" style="display:none;" type="file"
-                           accept=".doc,.docx,.odt,.rtf"
-                           @change="seleccionarArchivoInformeAreaCiclo($event, ciclo, fila)">
-                    <i v-if="ciclo.rechazo_area_destino === 'area' && !ciclo.revision_confirmada"
-                       class="bi bi-sticky-fill" style="color:#ffc107; cursor:pointer; font-size:14px;"
-                       @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo del responsable de área"></i>
-                  </span>
-                  <span v-else><i class="bi bi-stopwatch"></i></span>
-                </div>
-                <!-- Sin ciclos: clip para área, reloj para otros -->
-                <div v-if="fila.ciclos.length === 0" class="ciclo-row">
+                    </span>
+                    <span v-else-if="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila)" style="display:inline-flex; align-items:center; gap:4px;">
+                      <label :for="'inf-area-ciclo-' + slot.ciclo.id" style="cursor:pointer;" title="Subir informe área">
+                        <i class="bi bi-paperclip action-icon"></i>
+                      </label>
+                      <input :id="'inf-area-ciclo-' + slot.ciclo.id" style="display:none;" type="file"
+                             accept=".doc,.docx,.odt,.rtf"
+                             @change="seleccionarArchivoInformeAreaCiclo($event, slot.ciclo, fila)">
+                      <i v-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
+                         class="bi bi-sticky-fill" style="color:#ffc107; cursor:pointer; font-size:14px;"
+                         @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
+                    </span>
+                    <span v-else><i class="bi bi-stopwatch"></i></span>
+                  </div>
+                  <!-- Slot fantasma (sin ciclo creado aún) -->
+                  <div v-else class="ciclo-row">
+                    <span v-if="slot.locked" style="color:#aaa;"><i class="bi bi-lock"></i></span>
+                    <span v-else-if="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila)">
+                      <label :for="'phantom-slot-' + fila.nro_circuito + '-' + slot.tipo + '-' + slot.numero"
+                             style="cursor:pointer;" :title="'Subir ' + slot.tipo + ' ' + slot.numero">
+                        <i class="bi bi-paperclip action-icon"></i>
+                      </label>
+                      <input :id="'phantom-slot-' + fila.nro_circuito + '-' + slot.tipo + '-' + slot.numero"
+                             style="display:none;" type="file"
+                             accept=".doc,.docx,.odt,.rtf"
+                             @change="crearYSubirCiclo($event, fila, slot)">
+                    </span>
+                    <span v-else><i class="bi bi-stopwatch"></i></span>
+                  </div>
+                </template>
+                <!-- Sin slots (backward compat: OS sin config, sin ciclos) -->
+                <div v-if="slotsParaFila(fila).length === 0" class="ciclo-row">
                   <span v-if="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila)">
                     <label :for="'inf-area-primer-' + fila.nro_circuito" style="cursor:pointer;" title="Subir primer informe área">
                       <i class="bi bi-paperclip action-icon"></i>
@@ -709,7 +729,7 @@
                   </span>
                   <span v-else><i class="bi bi-stopwatch"></i></span>
                 </div>
-                <!-- Clip para agregar otro parcial: fila separada debajo del último -->
+                <!-- Clip para agregar otro parcial (backward compat: OS sin config) -->
                 <div v-if="mostrarClipParaNuevoParcial(fila)"
                      class="ciclo-row" @click.stop>
                   <label :for="'inf-area-nuevo-' + fila.ciclos[fila.ciclos.length-1].id"
@@ -724,60 +744,67 @@
               </template>
             </td>
 
-            <!-- Columna Registros de Ensayo (por ciclo) -->
+            <!-- Columna Registros de Ensayo (por slot) -->
             <td>
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'reg-ia-sp-' + ia.id" class="ia-sp"></div>
               <template v-if="mostrarInformeAreaEnFila(fila) && !esSoloInterAreaEnFila(fila)">
-              <div v-for="ciclo in fila.ciclos" :key="ciclo.id"
+              <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('r-ph-' + slot.tipo + '-' + slot.numero)"
                    class="ciclo-row"
                    :class="{ 'ciclo-row--final': fila.ciclos.some(c => c.tipo === 'final') }">
-                <AttachmentCell
-                  :files="ciclo.registros_ensayo"
-                  :can-upload="(isAreaJefe || isAreaStandard) && !ciclo.firma_direccion && esMiAreaEsteFila(fila)"
-                  :can-delete="(isAreaJefe || isAreaStandard) && !ciclo.firma_direccion && esMiAreaEsteFila(fila)"
-                  :input-id="'registros-ciclo-' + ciclo.id"
+                <AttachmentCell v-if="slot.ciclo"
+                  :files="slot.ciclo.registros_ensayo"
+                  :can-upload="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)"
+                  :can-delete="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)"
+                  :input-id="'registros-ciclo-' + slot.ciclo.id"
                   file-icon="bi bi-folder-check"
                   empty-icon="bi bi-folder-plus"
-                  :tooltip-label="(ciclo.tipo === 'parcial' ? 'Parcial' : ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + ciclo.numero"
-                  @upload="subirRegistroEnsayoCiclo($event, ciclo)"
+                  :tooltip-label="(slot.ciclo.tipo === 'parcial' ? 'Parcial' : slot.ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + slot.ciclo.numero"
+                  @upload="subirRegistroEnsayoCiclo($event, slot.ciclo)"
                   @delete="eliminarRegistroEnsayoCiclo"
                 />
               </div>
+              <div v-if="slotsParaFila(fila).length === 0" class="ciclo-row" aria-hidden="true"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
 
-            <!-- Columna Estado/Tipo (por ciclo) -->
+            <!-- Columna Estado/Tipo (por slot) -->
             <td>
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'tipo-ia-sp-' + ia.id" class="ia-sp"></div>
               <template v-if="mostrarInformeAreaEnFila(fila) && !esSoloInterAreaEnFila(fila)">
-              <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
-                <span v-if="ciclo.adjunto_informeArea"
+              <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('t-ph-' + slot.tipo + '-' + slot.numero)" class="ciclo-row">
+                <span v-if="slot.ciclo && slot.ciclo.adjunto_informeArea"
                       class="badge"
-                      :class="ciclo.tipo === 'complementario' ? 'bg-success' : ciclo.tipo === 'final' ? 'bg-dark' : 'bg-primary'"
-                      :style="'font-size:10px;' + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !ciclo.firma_direccion && !ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
-                      :title="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !ciclo.firma_direccion && !ciclo.adjunto_informeServicio ? 'Cambiar tipo' : ''"
-                      @click.stop="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !ciclo.firma_direccion && !ciclo.adjunto_informeServicio && cambiarTipoCiclo(ciclo, fila)">
-                  {{ ciclo.tipo === 'complementario' ? 'Compl.' : ciclo.tipo === 'final' ? 'Final' : 'Parcial' }}
+                      :class="slot.ciclo.tipo === 'complementario' ? 'bg-success' : slot.ciclo.tipo === 'final' ? 'bg-dark' : 'bg-primary'"
+                      :style="'font-size:10px;' + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :title="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? 'Cambiar tipo' : ''"
+                      @click.stop="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio && cambiarTipoCiclo(slot.ciclo, fila)">
+                  {{ slot.ciclo.tipo === 'complementario' ? 'Compl.' : slot.ciclo.tipo === 'final' ? 'Final' : 'Parcial' }}
+                </span>
+                <span v-else-if="!slot.ciclo" class="badge bg-secondary" style="font-size:10px; opacity:0.5;">
+                  {{ slot.tipo === 'complementario' ? 'Compl.' : slot.tipo === 'final' ? 'Final' : 'Parcial' }}
                 </span>
               </div>
+              <div v-if="slotsParaFila(fila).length === 0" class="ciclo-row" aria-hidden="true"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
 
-            <!-- Columna Plazo (por ciclo) -->
+            <!-- Columna Plazo (por slot) -->
             <td class="add-border-right" style="text-align:center;">
               <!-- Spacers IA -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'plazo-ciclo-ia-sp-' + ia.id" class="ia-sp"></div>
               <template v-if="(fila.ordenServicio_completo === true) && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total') && !esSoloInterAreaEnFila(fila)">
-                <!-- Sin ciclos todavía: plazo general -->
-                <div v-if="fila.ciclos.length === 0" class="ciclo-row">
+                <!-- Sin slots y sin ciclos: plazo general -->
+                <div v-if="slotsParaFila(fila).length === 0 && fila.ciclos.length === 0" class="ciclo-row">
                   <span class="plazo-badge">{{ fila.plazo_estimado }}</span>
                 </div>
-                <!-- Un badge por ciclo -->
-                <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
-                  <span class="plazo-badge">
-                    {{ plazoCiclo(ciclo, fila) !== null ? plazoCiclo(ciclo, fila) : fila.plazo_estimado }}
+                <!-- Un badge por slot -->
+                <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('p-ph-' + slot.tipo + '-' + slot.numero)" class="ciclo-row">
+                  <span class="plazo-badge" :style="!slot.ciclo ? 'opacity:0.5;' : ''">
+                    {{ slot.ciclo
+                        ? (plazoCiclo(slot.ciclo, fila) !== null ? plazoCiclo(slot.ciclo, fila) : fila.plazo_estimado)
+                        : (slot.plazo !== null ? slot.plazo : fila.plazo_estimado) }}
                   </span>
                 </div>
                 <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
@@ -1062,6 +1089,7 @@
                   </template>
                 </template>
               </div>
+              <div v-for="n in Math.max(0, slotsParaFila(fila).length - fila.ciclos.length)" :key="'ph-adm-sp-' + n" class="ciclo-row" style="visibility:hidden;"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
@@ -1165,6 +1193,7 @@
                   </div>
                 </template>
               </div>
+              <div v-for="n in Math.max(0, slotsParaFila(fila).length - fila.ciclos.length)" :key="'ph-st-sp-' + n" class="ciclo-row" style="visibility:hidden;"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
@@ -1237,6 +1266,7 @@
                   </div>
                 </template>
               </div>
+              <div v-for="n in Math.max(0, slotsParaFila(fila).length - fila.ciclos.length)" :key="'ph-pdf-sp-' + n" class="ciclo-row" style="visibility:hidden;"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
@@ -1335,6 +1365,7 @@
                   </div>
                 </template>
               </div>
+              <div v-for="n in Math.max(0, slotsParaFila(fila).length - fila.ciclos.length)" :key="'ph-area-sp-' + n" class="ciclo-row" style="visibility:hidden;"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
@@ -1408,6 +1439,7 @@
                   </div>
                 </template>
               </div>
+              <div v-for="n in Math.max(0, slotsParaFila(fila).length - fila.ciclos.length)" :key="'ph-dir-sp-' + n" class="ciclo-row" style="visibility:hidden;"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
               </template>
             </td>
@@ -1973,6 +2005,29 @@
                     <input v-model.number="osPlazosArr[n-1]" type="number" min="1"
                            class="form-control form-control-sm" style="width:75px;" />
                   </div>
+                </div>
+                <!-- Complementario del área -->
+                <div class="d-flex align-items-center gap-2 mt-2 mb-1">
+                  <label class="form-label mb-0" style="white-space:nowrap; min-width:130px; font-size:0.9rem;">Complementario área:</label>
+                  <div class="d-flex gap-1">
+                    <button type="button"
+                            :class="['btn btn-sm', osTieneComplementario === 0 ? 'btn-secondary' : 'btn-outline-secondary']"
+                            @click="osTieneComplementario = 0">0</button>
+                    <button type="button"
+                            :class="['btn btn-sm', osTieneComplementario === 1 ? 'btn-primary' : 'btn-outline-primary']"
+                            @click="osTieneComplementario = 1">1</button>
+                  </div>
+                </div>
+                <div v-if="osTieneComplementario === 1" class="d-flex align-items-center gap-2 mb-1">
+                  <label class="form-label mb-0" style="font-size:0.85rem; white-space:nowrap; min-width:130px;">Plazo complementario (días):</label>
+                  <input v-model.number="osPlazoComplementario" type="number" min="1"
+                         class="form-control form-control-sm" style="width:75px;" />
+                </div>
+                <!-- Plazo final -->
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <label class="form-label mb-0" style="font-size:0.85rem; white-space:nowrap; min-width:130px;">Plazo final (días):</label>
+                  <input v-model.number="osPlazoFinal" type="number" min="1"
+                         class="form-control form-control-sm" style="width:75px;" />
                 </div>
                 <!-- Guardar config (solo modo lectura / OS ya creada) -->
                 <div v-if="osReadOnly" class="mt-2">
@@ -4090,6 +4145,9 @@
                   os_modificada: ordenCorrespondiente ? !!ordenCorrespondiente.modificada : false,
                   os_max_parciales: ordenCorrespondiente ? (ordenCorrespondiente.max_parciales ?? null) : null,
                   os_plazos_parciales: ordenCorrespondiente ? (ordenCorrespondiente.plazos_parciales || []) : [],
+                  os_tiene_complementario: ordenCorrespondiente ? (ordenCorrespondiente.tiene_complementario_area ?? 0) : 0,
+                  os_plazo_complementario: ordenCorrespondiente ? (ordenCorrespondiente.plazo_complementario ?? null) : null,
+                  os_plazo_final: ordenCorrespondiente ? (ordenCorrespondiente.plazo_final ?? null) : null,
                   // Ciclos de Informe
                   ciclos,
                   firma_direccion: ultimoCiclo ? ultimoCiclo.firma_direccion : false,
@@ -4755,6 +4813,9 @@
 
       const osMaxParciales = ref(null);
       const osPlazosArr = ref([]);
+      const osTieneComplementario = ref(0);
+      const osPlazoComplementario = ref(null);
+      const osPlazoFinal = ref(null);
 
       const sincronizarPlazosOS = () => {
         const n = parseInt(osMaxParciales.value) || 0;
@@ -4781,6 +4842,9 @@
           observacionesOS.value = '';
           osMaxParciales.value = null;
           osPlazosArr.value = [];
+          osTieneComplementario.value = 0;
+          osPlazoComplementario.value = null;
+          osPlazoFinal.value = null;
         } catch (e) {
           console.error('Error al cargar preview OS:', e);
         }
@@ -4796,6 +4860,9 @@
         nuevoRangoOS.value = '';
         osMaxParciales.value = null;
         osPlazosArr.value = [];
+        osTieneComplementario.value = 0;
+        osPlazoComplementario.value = null;
+        osPlazoFinal.value = null;
       };
 
       const aceptarOrdenServicio = () => {
@@ -4811,11 +4878,14 @@
           const nro_circuito = numeroCircuitoGlobal.value;
           try {
               await api.post(`/encurso/crear_ordenservicio/${nro_circuito}/`);
-              if (osMaxParciales.value > 0) {
+              if (osMaxParciales.value > 0 || osTieneComplementario.value || osPlazoFinal.value) {
                 try {
                   await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, {
-                    max_parciales: osMaxParciales.value,
+                    max_parciales: osMaxParciales.value || null,
                     plazos_parciales: osPlazosArr.value.map(v => v || 0),
+                    tiene_complementario_area: osTieneComplementario.value,
+                    plazo_complementario: osPlazoComplementario.value || null,
+                    plazo_final: osPlazoFinal.value || null,
                   });
                 } catch (e) { console.error('Error guardando config parciales:', e); }
               }
@@ -4839,7 +4909,7 @@
                 api.get(`/encurso/obtener_orden_servicio/${nro_circuito}/`),
                 api.get('/encurso/config_formulario/orden_servicio/'),
               ]);
-              const { nro_ordenServicio, fecha_ordenServicio, area_tematica, nro_legajo, rangos_laboratorios, nuevo_rango_lab, plazo_estimado, nombre_solicitante, servicio_solicitado, muestras, observaciones, version_formulario, max_parciales, plazos_parciales } = response.data;
+              const { nro_ordenServicio, fecha_ordenServicio, area_tematica, nro_legajo, rangos_laboratorios, nuevo_rango_lab, plazo_estimado, nombre_solicitante, servicio_solicitado, muestras, observaciones, version_formulario, max_parciales, plazos_parciales, tiene_complementario_area, plazo_complementario, plazo_final } = response.data;
               nroOS.value = nro_ordenServicio;
               fechaOS.value = fecha_ordenServicio;
               areaOS.value = formatAreaTematica(area_tematica);
@@ -4855,6 +4925,9 @@
               configFormularioOS.value = resConfig.data;
               osMaxParciales.value = max_parciales || null;
               osPlazosArr.value = [...(plazos_parciales || [])];
+              osTieneComplementario.value = tiene_complementario_area ?? 0;
+              osPlazoComplementario.value = plazo_complementario || null;
+              osPlazoFinal.value = plazo_final || null;
               osReadOnly.value = true;
               // Guardar si la OS está modificada: el área DEBE aceptar explícitamente
               osModificadaActual.value = !!(fila.os_modificada && (isAreaJefe.value || isAreaStandard.value));
@@ -4889,6 +4962,9 @@
           await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, {
             max_parciales: osMaxParciales.value || null,
             plazos_parciales: (osPlazosArr.value || []).map(v => v || 0),
+            tiene_complementario_area: osTieneComplementario.value,
+            plazo_complementario: osPlazoComplementario.value || null,
+            plazo_final: osPlazoFinal.value || null,
           });
           fetchData();
           showSuccessAlert.value = true;
@@ -4959,7 +5035,34 @@
       const esCambioTipo = ref(false);
       const cicloParaCambioTipo = ref(null);
 
+      const slotsParaFila = (fila) => {
+        if (!fila.os_max_parciales) {
+          return fila.ciclos.map(c => ({ tipo: c.tipo, numero: c.numero, plazo: null, ciclo: c, locked: false }));
+        }
+        const slots = [];
+        const parcialesReales = fila.ciclos.filter(c => c.tipo === 'parcial');
+        for (let n = 1; n <= fila.os_max_parciales; n++) {
+          slots.push({
+            tipo: 'parcial', numero: n,
+            plazo: fila.os_plazos_parciales[n - 1] ?? null,
+            ciclo: parcialesReales[n - 1] ?? null,
+            locked: false,
+          });
+        }
+        if (fila.os_tiene_complementario === 1) {
+          const compReal = fila.ciclos.find(c => c.tipo === 'complementario') ?? null;
+          const allParcialesDone = parcialesReales.length >= fila.os_max_parciales;
+          slots.push({ tipo: 'complementario', numero: 1, plazo: fila.os_plazo_complementario, ciclo: compReal, locked: !allParcialesDone });
+        }
+        const finalReal = fila.ciclos.find(c => c.tipo === 'final') ?? null;
+        const allDone = parcialesReales.length >= fila.os_max_parciales &&
+          (fila.os_tiene_complementario === 0 || fila.ciclos.some(c => c.tipo === 'complementario'));
+        slots.push({ tipo: 'final', numero: 1, plazo: fila.os_plazo_final, ciclo: finalReal, locked: !allDone });
+        return slots;
+      };
+
       const mostrarClipParaNuevoParcial = (fila) => {
+        if (fila.os_max_parciales) return false;
         return (isAreaJefe.value || isAreaStandard.value)
           && fila.ordenServicio_completo === true
           && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total')
@@ -4991,6 +5094,29 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al crear ciclo:', error);
+          showErrorAlert.value = true;
+          setTimeout(() => { showErrorAlert.value = false; }, 3000);
+        }
+      };
+
+      const crearYSubirCiclo = async (event, fila, slot) => {
+        const archivo = event.target.files[0];
+        if (!archivo) return;
+        event.target.value = '';
+        try {
+          const crearRes = await api.post(`/encurso/crear_ciclo/${fila.nro_circuito}/`, { tipo: slot.tipo });
+          const cicloId = crearRes.data.id;
+          const formData = new FormData();
+          formData.append('archivo', archivo);
+          formData.append('tipo', slot.tipo);
+          await api.post(`/encurso/subir_informe_area_ciclo/${cicloId}/`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+          fetchData();
+          showSuccessAlert.value = true;
+          setTimeout(() => { showSuccessAlert.value = false; }, 3000);
+        } catch (error) {
+          console.error('Error al crear y subir ciclo:', error);
           showErrorAlert.value = true;
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
@@ -6583,15 +6709,20 @@
         mostrarModalPlazoOrdenServicio,
         osMaxParciales,
         osPlazosArr,
+        osTieneComplementario,
+        osPlazoComplementario,
+        osPlazoFinal,
         sincronizarPlazosOS,
         guardarConfigParciales,
         plazoCiclo,
         // Ciclos de Informe
         mostrarModalTipoCiclo,
+        slotsParaFila,
         mostrarClipParaNuevoParcial,
         mostrarBotonAgregarIA,
         puedeCrearNuevoCiclo,
         crearCiclo,
+        crearYSubirCiclo,
         popupInformeAreaId,
         hayParcialesPrevios, filaModalTipoCiclo,
         togglePopupInformeArea,

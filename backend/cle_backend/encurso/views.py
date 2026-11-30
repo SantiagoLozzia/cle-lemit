@@ -811,6 +811,9 @@ def obtener_ordenServicio(request, nro_circuito):
             'version_formulario': orden_servicio.version_formulario or '01',
             'max_parciales': orden_servicio.max_parciales,
             'plazos_parciales': orden_servicio.plazos_parciales or [],
+            'tiene_complementario_area': orden_servicio.tiene_complementario_area,
+            'plazo_complementario': orden_servicio.plazo_complementario,
+            'plazo_final': orden_servicio.plazo_final,
         }
 
         return JsonResponse(response_data, status=200)
@@ -862,7 +865,8 @@ class CrearCiclo(APIView):
         circuito = get_object_or_404(Circuito, nro_circuito=nro_circuito)
         ultimo = CicloInforme.objects.filter(nro_circuito=circuito).order_by('-numero').first()
         numero = (ultimo.numero + 1) if ultimo else 1
-        ciclo = CicloInforme.objects.create(nro_circuito=circuito, numero=numero)
+        tipo = request.data.get('tipo', 'parcial')
+        ciclo = CicloInforme.objects.create(nro_circuito=circuito, numero=numero, tipo=tipo)
         return Response(CicloInformeSerializer(ciclo).data, status=status.HTTP_201_CREATED)
 
 
@@ -988,6 +992,12 @@ class ActualizarConfigParciales(APIView):
             except (ValueError, TypeError):
                 return Response({'error': 'max_parciales inválido.'}, status=status.HTTP_400_BAD_REQUEST)
         orden.plazos_parciales = [int(d) for d in plazos_parciales if d is not None]
+        tiene_complementario = request.data.get('tiene_complementario_area', 0)
+        plazo_complementario = request.data.get('plazo_complementario')
+        plazo_final = request.data.get('plazo_final')
+        orden.tiene_complementario_area = int(tiene_complementario)
+        orden.plazo_complementario = int(plazo_complementario) if plazo_complementario else None
+        orden.plazo_final = int(plazo_final) if plazo_final else None
         orden.save()
         return Response(status=status.HTTP_200_OK)
 
