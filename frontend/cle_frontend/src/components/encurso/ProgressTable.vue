@@ -5497,7 +5497,7 @@
         return ia.ciclos[ia.ciclos.length - 1];
       };
 
-      const normalizeArea = (s) => s ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim() : '';
+      const normalizeArea = (s) => s ? s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/_/g, ' ').toLowerCase().trim() : '';
 
       const esPrincipalDeIA = (ia) => {
         return (isAreaJefe.value || isAreaStandard.value) && normalizeArea(ia.areaTematica_origen) === normalizeArea(userAreaTematica);
