@@ -625,7 +625,12 @@
             <!-- Columna Plazo IA -->
             <td v-if="isTecnologicoOrDireccionOrArea" class="add-border-right" style="text-align:center;">
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'plazo-ia-' + ia.id" class="ciclo-row" style="height:50px;">
-                <span v-if="ia.plazo" class="plazo-badge">{{ ia.plazo }}</span>
+                <template v-if="ia.plazo">
+                  <!-- Plazo se "detiene" cuando el inter-área entregó informe + registros y no hubo rechazo activo -->
+                  <span v-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && ia.estado_correc_informe !== 'rechazado' && ia.estado_correc_registros !== 'rechazado'"
+                        style="color:#aaa; font-size:1rem;">—</span>
+                  <span v-else class="plazo-badge">{{ ia.plazo }}</span>
+                </template>
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
