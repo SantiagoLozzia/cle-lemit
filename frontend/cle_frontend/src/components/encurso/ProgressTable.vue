@@ -1243,7 +1243,7 @@
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).pdf_confirmado_admin">
                   <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;"
                        @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio_pdf)">
-                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:16px;"></i>
+                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill" style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                   </div>
                 </template>
@@ -1337,7 +1337,7 @@
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).firma_responsable_ap">
                   <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;"
                        @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf)">
-                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:16px;"></i>
+                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill" style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                   </div>
                 </template>
@@ -1414,7 +1414,7 @@
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).firma_direccion">
                   <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;"
                        @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_direccion || ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf)">
-                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:16px;"></i>
+                    <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill" style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                   </div>
                 </template>
