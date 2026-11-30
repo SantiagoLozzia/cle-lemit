@@ -413,44 +413,30 @@
                     <i class="bi bi-sticky-fill"
                        style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; color:#f39c12; z-index:10;"></i>
                   </div>
-                  <div v-else-if="ia.estado_correc_informe === 'subido'" class="st-sd-cell ia-estado" @click.stop>
-                    <button class="st-sd-trigger ia-blink" @click.stop="togglePopupConfirmIA(ia.id)" title="Ver / Confirmar / Rechazar informe corregido" style="border-color:#2980b9;color:#2980b9;">
+                  <!-- Informe re-subido post-rechazo O informe subido sin revisar aún: botón para confirmar/rechazar SOLO el informe -->
+                  <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
+                    <button class="st-sd-trigger ia-blink" @click.stop="togglePopupConfirmIA(ia.id)" title="Ver / Confirmar / Rechazar informe" style="border-color:#2980b9;color:#2980b9;">
                       <i class="bi bi-file-earmark-word" style="font-size:13px; color:#2b579a;"></i>
                       <span class="st-sd-badge" style="background:#2980b9;"></span>
                     </button>
-                    <i class="bi bi-sticky-fill"
+                    <i v-if="ia.estado_correc_informe === 'subido'"
+                       class="bi bi-sticky-fill"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
                        @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Ver nota de rechazo anterior"></i>
                     <div v-if="popupConfirmIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupConfirmIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarInterareaPrincipal(ia); popupConfirmIAId = null" title="Confirmar">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionInformeAP(ia); popupConfirmIAId = null" title="Confirmar informe">
                         <i class="bi bi-check-lg"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia); popupConfirmIAId = null" title="Rechazar">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia, 'informe'); popupConfirmIAId = null" title="Rechazar informe">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
                   </div>
-                  <div v-else-if="!ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length" class="st-sd-cell ia-estado" @click.stop>
-                    <button class="st-sd-trigger ia-blink" @click.stop="togglePopupConfirmIA(ia.id)" title="Ver / Confirmar / Rechazar" style="border-color:#2980b9;color:#2980b9;">
-                      <i class="bi bi-file-earmark-word" style="font-size:13px; color:#2b579a;"></i>
-                      <span class="st-sd-badge" style="background:#2980b9;"></span>
-                    </button>
-                    <div v-if="popupConfirmIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupConfirmIAId = null" title="Ver informe">
-                        <i class="bi bi-eye"></i>
-                      </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarInterareaPrincipal(ia); popupConfirmIAId = null" title="Confirmar">
-                        <i class="bi bi-check-lg"></i>
-                      </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia); popupConfirmIAId = null" title="Rechazar">
-                        <i class="bi bi-x-lg"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <span v-else-if="ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea" class="ia-estado" title="Informe confirmado — click para abrir" style="position:relative; display:inline-flex; align-items:center; cursor:pointer;" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea)">
+                  <!-- Informe confirmado (esperando que se confirmen los registros) o ambos confirmados -->
+                  <span v-else-if="(ia.confirmado_ap || ia.estado_correc_informe === 'confirmado') && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea" class="ia-estado" title="Informe confirmado — click para abrir" style="position:relative; display:inline-flex; align-items:center; cursor:pointer;" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea)">
                     <i class="bi bi-file-earmark-word" style="color:#2b579a; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill" style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                   </span>
@@ -523,17 +509,30 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea">
                   <template v-if="esPrincipalDeIA(ia)">
-                    <span v-if="ia.estado_correc_registros === 'rechazado'" class="ia-estado" title="Registros rechazados — esperando corrección">
+                    <span v-if="ia.estado_correc_registros === 'rechazado'" class="ia-estado" title="Registros rechazados — esperando corrección del inter-área">
                       <i class="bi bi-sticky-fill ia-papelito" style="color:#f39c12"></i>
                     </span>
-                    <span v-else-if="ia.estado_correc_registros === 'subido'" class="ia-estado ia-blink" title="Corrección subida — confirmar">
-                      <i class="bi bi-circle-fill" style="color:#e67e22"></i>
-                      <button class="btn btn-xs btn-success ms-1" style="font-size:0.65rem;padding:1px 4px" @click="confirmarCorreccionRegistrosAP(ia)">OK</button>
-                    </span>
-                    <span v-else-if="ia.estado_correc_registros === 'confirmado'" class="ia-estado" title="Corrección de registros confirmada">
-                      <i class="bi bi-check-circle-fill" style="color:#026290"></i>
-                    </span>
-                    <AttachmentCell v-else-if="ia.confirmado_ap && ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length"
+                    <!-- Registros subidos o re-subidos y sin confirmar aún: botón para confirmar/rechazar SOLO los registros -->
+                    <div v-else-if="ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && !ia.confirmado_ap && ia.estado_correc_registros !== 'confirmado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
+                      <button class="st-sd-trigger ia-blink" @click.stop="togglePopupConfirmRegistrosIA(ia.id)" title="Ver / Confirmar / Rechazar registros" style="border-color:#2980b9;color:#2980b9;">
+                        <i class="bi bi-folder2-open" style="font-size:13px;"></i>
+                        <span class="st-sd-badge" style="background:#2980b9;"></span>
+                      </button>
+                      <i v-if="ia.estado_correc_registros === 'subido'"
+                         class="bi bi-sticky-fill"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
+                         @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Ver nota de rechazo anterior"></i>
+                      <div v-if="popupConfirmRegistrosIAId === ia.id" class="st-sd-dial">
+                        <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionRegistrosAP(ia); popupConfirmRegistrosIAId = null" title="Confirmar registros">
+                          <i class="bi bi-check-lg"></i>
+                        </div>
+                        <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia, 'registros_ensayo'); popupConfirmRegistrosIAId = null" title="Rechazar registros">
+                          <i class="bi bi-x-lg"></i>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Registros confirmados (esperando informe) o ambos confirmados -->
+                    <AttachmentCell v-else-if="(ia.confirmado_ap || ia.estado_correc_registros === 'confirmado') && ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length"
                       :files="ultimoCicloIA(ia).registros_ensayo || []"
                       :can-upload="false"
                       :can-delete="false"
@@ -544,9 +543,6 @@
                       @upload="() => {}"
                       @delete="() => {}"
                     />
-                    <span v-else-if="ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && !ia.estado_correc_informe && !ia.confirmado_ap" class="ia-estado ia-blink" title="Registros subidos — pendiente revisión">
-                      <i class="bi bi-circle-fill" style="color:#2980b9"></i>
-                    </span>
                     <span v-else class="ia-estado" title="Esperando registros del inter-área">
                       <i class="bi bi-clock" style="color:#95a5a6"></i>
                     </span>
@@ -2570,7 +2566,7 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazarIA"></button>
           </div>
           <div class="modal-body">
-            <div class="mb-3">
+            <div v-if="!tipoRechazoIAFijo" class="mb-3">
               <label class="form-label fw-semibold">¿Qué se rechaza?</label>
               <div class="d-flex gap-2 flex-wrap">
                 <button type="button"
@@ -2592,6 +2588,9 @@
                   <i class="bi bi-exclamation-triangle me-1"></i> Ambos
                 </button>
               </div>
+            </div>
+            <div v-else class="mb-2 text-muted small">
+              Rechazando: <strong>{{ tipoRechazoIAFijo === 'informe' ? 'Informe' : 'Registros de ensayo' }}</strong>
             </div>
             <div class="mb-3">
               <label class="form-label">Comentario / motivo del rechazo</label>
@@ -5626,11 +5625,13 @@
       const mostrarModalRechazarIA = ref(false);
       const iaParaRechazar = ref(null);
       const tipoRechazoIA = ref('informe');
+      const tipoRechazoIAFijo = ref(null); // cuando viene de un botón específico, bloquea el selector
       const comentarioRechazoIA = ref('');
 
-      const abrirModalRechazarIA = (ia) => {
+      const abrirModalRechazarIA = (ia, tipoFijo = null) => {
         iaParaRechazar.value = ia;
-        tipoRechazoIA.value = 'informe';
+        tipoRechazoIAFijo.value = tipoFijo;
+        tipoRechazoIA.value = tipoFijo || 'informe';
         comentarioRechazoIA.value = '';
         mostrarModalRechazarIA.value = true;
       };
@@ -5638,6 +5639,7 @@
       const cerrarModalRechazarIA = () => {
         mostrarModalRechazarIA.value = false;
         iaParaRechazar.value = null;
+        tipoRechazoIAFijo.value = null;
         comentarioRechazoIA.value = '';
       };
 
@@ -6002,6 +6004,7 @@
       const popupAreaIAId = ref(null);
       const popupDirIAId = ref(null);
       const popupConfirmIAId = ref(null);
+      const popupConfirmRegistrosIAId = ref(null);
       const popupCorreccionIAId = ref(null);
       const popupFormatoIAId = ref(null);
       const generandoPDFIAId = ref(null);
@@ -6017,6 +6020,7 @@
       const togglePopupAPIA = (iaId) => { popupAPIAId.value = popupAPIAId.value === iaId ? null : iaId; };
       const togglePopupDirIA = (iaId) => { popupDirIAId.value = popupDirIAId.value === iaId ? null : iaId; };
       const togglePopupConfirmIA = (iaId) => { popupConfirmIAId.value = popupConfirmIAId.value === iaId ? null : iaId; };
+      const togglePopupConfirmRegistrosIA = (iaId) => { popupConfirmRegistrosIAId.value = popupConfirmRegistrosIAId.value === iaId ? null : iaId; };
       const togglePopupCorreccionIA = (iaId) => { popupCorreccionIAId.value = popupCorreccionIAId.value === iaId ? null : iaId; };
       const togglePopupFormatoIA = (cicloIAId) => {
         const opening = popupFormatoIAId.value !== cicloIAId;
@@ -6797,7 +6801,10 @@
         cerrarModalRechazarIA,
         rechazarInterareaPrincipal,
         tipoRechazoIA,
+        tipoRechazoIAFijo,
         comentarioRechazoIA,
+        popupConfirmRegistrosIAId,
+        togglePopupConfirmRegistrosIA,
         // Ver comentario de rechazo
         mostrarModalComentarioRechazo,
         cerrarModalComentarioRechazo,

@@ -1162,7 +1162,7 @@ class RechazarInterareaPrincipal(APIView):
 
 
 class ConfirmarCorreccionInformeAP(APIView):
-    """Área principal confirma corrección del informe (post-rechazo)."""
+    """Área principal confirma informe inter-área (inicial o post-rechazo)."""
     permission_classes = [IsAuthenticated, IsAreaJefe]
 
     def post(self, request, nro_solicitud):
@@ -1172,26 +1172,25 @@ class ConfirmarCorreccionInformeAP(APIView):
                 return Response({'error': 'Solo el área principal puede confirmar.'}, status=status.HTTP_403_FORBIDDEN)
         except AttributeError:
             return Response({'error': 'Sin permisos.'}, status=status.HTTP_403_FORBIDDEN)
-        if solicitud.estado_correc_informe != 'subido':
-            return Response({'error': 'No hay corrección de informe pendiente de revisión.'}, status=status.HTTP_400_BAD_REQUEST)
+        if solicitud.estado_correc_informe not in (None, 'subido'):
+            return Response({'error': 'El informe no está pendiente de revisión.'}, status=status.HTTP_400_BAD_REQUEST)
         solicitud.estado_correc_informe = 'confirmado'
-        # Si ya se confirmó también la de registros (o no era parte del rechazo), limpiar todo
-        registros_ok = (solicitud.estado_correc_registros in (None, 'confirmado'))
-        if registros_ok:
+        # confirmado_ap solo cuando AMBOS están confirmados explícitamente
+        if solicitud.estado_correc_registros == 'confirmado':
             solicitud.confirmado_ap = True
             solicitud.tipo_rechazo_ap = None
             solicitud.comentario_rechazo_ap = None
             solicitud.estado_correc_informe = None
             solicitud.estado_correc_registros = None
         solicitud.save()
-        _log(request, 'confirmar_correc_informe_ap',
-             f'Área principal confirmó corrección de informe — inter-área #{nro_solicitud}',
+        _log(request, 'confirmar_informe_ap',
+             f'Área principal confirmó informe inter-área #{nro_solicitud}',
              nro_circuito=solicitud.nro_circuito_id)
         return Response(SolicitudInterareaSerializer(solicitud).data)
 
 
 class ConfirmarCorreccionRegistrosAP(APIView):
-    """Área principal confirma corrección de registros de ensayo (post-rechazo)."""
+    """Área principal confirma registros de ensayo inter-área (inicial o post-rechazo)."""
     permission_classes = [IsAuthenticated, IsAreaJefe]
 
     def post(self, request, nro_solicitud):
@@ -1201,19 +1200,19 @@ class ConfirmarCorreccionRegistrosAP(APIView):
                 return Response({'error': 'Solo el área principal puede confirmar.'}, status=status.HTTP_403_FORBIDDEN)
         except AttributeError:
             return Response({'error': 'Sin permisos.'}, status=status.HTTP_403_FORBIDDEN)
-        if solicitud.estado_correc_registros != 'subido':
-            return Response({'error': 'No hay corrección de registros pendiente de revisión.'}, status=status.HTTP_400_BAD_REQUEST)
+        if solicitud.estado_correc_registros not in (None, 'subido'):
+            return Response({'error': 'Los registros no están pendientes de revisión.'}, status=status.HTTP_400_BAD_REQUEST)
         solicitud.estado_correc_registros = 'confirmado'
-        informe_ok = (solicitud.estado_correc_informe in (None, 'confirmado'))
-        if informe_ok:
+        # confirmado_ap solo cuando AMBOS están confirmados explícitamente
+        if solicitud.estado_correc_informe == 'confirmado':
             solicitud.confirmado_ap = True
             solicitud.tipo_rechazo_ap = None
             solicitud.comentario_rechazo_ap = None
             solicitud.estado_correc_informe = None
             solicitud.estado_correc_registros = None
         solicitud.save()
-        _log(request, 'confirmar_correc_registros_ap',
-             f'Área principal confirmó corrección de registros — inter-área #{nro_solicitud}',
+        _log(request, 'confirmar_registros_ap',
+             f'Área principal confirmó registros inter-área #{nro_solicitud}',
              nro_circuito=solicitud.nro_circuito_id)
         return Response(SolicitudInterareaSerializer(solicitud).data)
 
