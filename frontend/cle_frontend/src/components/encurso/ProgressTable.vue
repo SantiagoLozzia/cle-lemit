@@ -1294,7 +1294,7 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'area-ia-' + ia.id" class="ciclo-row" style="height:50px">
                 <!-- Paso 1: firma del jefe inter-área -->
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).pdf_confirmado_admin && !ultimoCicloIA(ia).firma_responsable_area && !ultimoCicloIA(ia).corregir">
-                  <div v-if="isAreaJefe && esInterAreaDeIA(ia)" class="st-sd-cell" @click.stop>
+                  <div v-if="esInterAreaDeIA(ia)" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupAreaIA(ia.id)" title="Opciones firma IA">
                       <i class="bi bi-filetype-pdf" style="font-size:13px;"></i>
                       <span class="st-sd-badge"></span>

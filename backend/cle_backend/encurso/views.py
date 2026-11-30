@@ -2131,7 +2131,7 @@ class SubirInformeSTCorregidoCicloIA(APIView):
 
 
 class ConfirmarFirmaResponsableAreaCicloIA(APIView):
-    permission_classes = [IsAuthenticated, IsAreaJefe]
+    permission_classes = [IsAuthenticated, IsAreaUser]
 
     def put(self, request, ciclo_id):
         ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
@@ -2201,7 +2201,7 @@ class ConfirmarFirmaResponsableAreaCicloIA(APIView):
 
 
 class RechazarFirmaResponsableAreaCicloIA(APIView):
-    permission_classes = [IsAuthenticated, IsAreaJefe]
+    permission_classes = [IsAuthenticated, IsAreaUser]
 
     def put(self, request, ciclo_id):
         ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
@@ -2254,7 +2254,7 @@ class RechazarFirmaResponsableAreaCicloIA(APIView):
 
 
 class ConfirmarFirmaResponsableAPCicloIA(APIView):
-    permission_classes = [IsAuthenticated, IsAreaJefe]
+    permission_classes = [IsAuthenticated, IsAreaUser]
 
     def put(self, request, ciclo_id):
         ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
@@ -2323,7 +2323,7 @@ class ConfirmarFirmaResponsableAPCicloIA(APIView):
 
 
 class RechazarFirmaResponsableAPCicloIA(APIView):
-    permission_classes = [IsAuthenticated, IsAreaJefe]
+    permission_classes = [IsAuthenticated, IsAreaUser]
 
     def put(self, request, ciclo_id):
         ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
