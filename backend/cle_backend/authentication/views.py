@@ -43,13 +43,24 @@ class FirmaUsuario(APIView):
             return Response({'tiene_firma': True, 'firma_url': url})
         return Response({'tiene_firma': False, 'firma_url': None})
 
+    def _borrar_archivo_firma(self, firma_field):
+        """Borra el archivo físico ignorando errores de bloqueo (Windows WinError 32)."""
+        try:
+            nombre = firma_field.name
+            firma_field.close()
+            from django.core.files.storage import default_storage
+            if default_storage.exists(nombre):
+                default_storage.delete(nombre)
+        except Exception:
+            pass
+
     def post(self, request):
         archivo = request.FILES.get('firma')
         if not archivo:
             return Response({'error': 'Archivo requerido.'}, status=status.HTTP_400_BAD_REQUEST)
         profile = self._get_profile(request.user)
         if profile.firma:
-            profile.firma.delete(save=False)
+            self._borrar_archivo_firma(profile.firma)
         profile.firma = archivo
         profile.save()
         url = request.build_absolute_uri(profile.firma.url)
@@ -58,9 +69,10 @@ class FirmaUsuario(APIView):
     def delete(self, request):
         profile = self._get_profile(request.user)
         if profile.firma:
-            profile.firma.delete(save=False)
+            firma_field = profile.firma
             profile.firma = None
             profile.save()
+            self._borrar_archivo_firma(firma_field)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
