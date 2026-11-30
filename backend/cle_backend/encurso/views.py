@@ -1983,8 +1983,23 @@ class SubirInformeServicioCicloIA(APIView):
             validate_editable_document(archivo)
         except ValueError as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        if ciclo_ia.adjunto_informeServicio_pdf:
+            ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
+            ciclo_ia.adjunto_informeServicio_pdf = None
         ciclo_ia.adjunto_informeServicio = archivo
         ciclo_ia.fecha_informeServicio = timezone.now().date()
+        ciclo_ia.revision_confirmada = False
+        ciclo_ia.corregir = False
+        ciclo_ia.pdf_confirmado_admin = False
+        ciclo_ia.nota_rechazo_st = None
+        ciclo_ia.rechazo_st_destino = None
+        ciclo_ia.nota_rechazo_area = None
+        ciclo_ia.rechazo_area_destino = None
+        ciclo_ia.nota_rechazo_direccion = None
+        ciclo_ia.rechazo_destino = None
+        ciclo_ia.firma_responsable_area = False
+        ciclo_ia.firma_responsable_ap = False
+        ciclo_ia.firma_direccion = False
         ciclo_ia.save()
         solicitud = ciclo_ia.nro_solicitudInterarea
         _log(request, 'subir_informe_servicio_ia',
