@@ -829,8 +829,7 @@
 
             <!-- Columna Administracion - Informe Servicio (por ciclo) -->
             <td class="add-border-right">
-              <template v-if="!esSoloInterAreaEnFila(fila)">
-              <!-- IA pipeline — Admin -->
+              <!-- IA pipeline — siempre visible para el inter-área -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'adm-ia-' + ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia)">
                   <template v-if="!ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).corregir">
@@ -917,6 +916,7 @@
                 </template>
                 <span v-else style="visibility:hidden;"><i class="bi bi-stopwatch"></i></span>
               </div>
+              <template v-if="!esSoloInterAreaEnFila(fila)">
               <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
                 <template v-if="ciclo.adjunto_informeArea && ciclo.registros_ensayo && ciclo.registros_ensayo.length > 0">
                   <!-- Sin informe servicio, sin corrección pendiente -->
@@ -1112,8 +1112,7 @@
 
             <!-- Columna Revisión Servicios Tecnológicos (por ciclo) -->
             <td class="add-border-right">
-              <template v-if="!esSoloInterAreaEnFila(fila)">
-              <!-- IA pipeline — ST -->
+              <!-- IA pipeline — siempre visible para el inter-área -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'st-ia-' + ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
@@ -1144,6 +1143,7 @@
                 </template>
                 <span v-else style="visibility:hidden;"><i class="bi bi-stopwatch"></i></span>
               </div>
+              <template v-if="!esSoloInterAreaEnFila(fila)">
               <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
                 <template v-if="ciclo.adjunto_informeServicio && !ciclo.revision_confirmada && !ciclo.firma_responsable_area && !ciclo.firma_direccion && !ciclo.corregir && (!ciclo.rechazo_area_destino || ciclo.rechazo_area_destino === 'st') && !ciclo.rechazo_st_destino">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
@@ -1216,8 +1216,7 @@
 
             <!-- Columna PDF Admin (por ciclo) -->
             <td class="add-border-right">
-              <template v-if="!esSoloInterAreaEnFila(fila)">
-              <!-- IA pipeline — PDF Admin -->
+              <!-- IA pipeline — siempre visible para el inter-área -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'pdf-ia-' + ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).pdf_confirmado_admin && !ultimoCicloIA(ia).corregir">
                   <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
@@ -1250,6 +1249,7 @@
                 </template>
                 <span v-else style="visibility:hidden;"><i class="bi bi-stopwatch"></i></span>
               </div>
+              <template v-if="!esSoloInterAreaEnFila(fila)">
               <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
                 <template v-if="ciclo.revision_confirmada && !ciclo.pdf_confirmado_admin && !ciclo.firma_responsable_area && !ciclo.firma_direccion && !ciclo.corregir">
                   <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
