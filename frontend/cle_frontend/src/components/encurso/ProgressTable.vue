@@ -1310,12 +1310,12 @@
                       </div>
                     </div>
                   </div>
-                  <i v-else class="bi bi-stopwatch"></i>
+                  <i v-else class="bi bi-stopwatch" :title="`Esperando firma de responsable de ${ia.inter_areaTematica}`"></i>
                 </template>
                 <!-- Paso 2: firma del jefe área principal -->
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).firma_responsable_area && !ultimoCicloIA(ia).firma_responsable_ap && !ultimoCicloIA(ia).corregir">
                   <div v-if="esPrincipalDeIA(ia)" class="st-sd-cell" @click.stop>
-                    <button class="st-sd-trigger" @click.stop="togglePopupAPIA(ia.id)" title="Opciones firma área principal IA">
+                    <button class="st-sd-trigger" @click.stop="togglePopupAPIA(ia.id)" :title="`Firmó responsable de ${ia.inter_areaTematica} · Firmar como ${ia.areaTematica_origen}`">
                       <i class="bi bi-filetype-pdf" style="font-size:13px;"></i>
                       <span class="st-sd-badge"></span>
                     </button>
@@ -1331,7 +1331,7 @@
                       </div>
                     </div>
                   </div>
-                  <i v-else class="bi bi-stopwatch"></i>
+                  <i v-else class="bi bi-stopwatch" :title="`Firmó responsable de ${ia.inter_areaTematica} · Esperando firma de ${ia.areaTematica_origen}`"></i>
                 </template>
                 <!-- Ambas firmas completadas -->
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).firma_responsable_ap">
@@ -1393,7 +1393,7 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'dir-ia-' + ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).firma_responsable_ap && !ultimoCicloIA(ia).firma_direccion">
                   <div v-if="isDireccion" class="st-sd-cell" @click.stop>
-                    <button class="st-sd-trigger" @click.stop="togglePopupDirIA(ia.id)" title="Opciones firma dirección IA">
+                    <button class="st-sd-trigger" @click.stop="togglePopupDirIA(ia.id)" :title="`Firmaron ${ia.inter_areaTematica} y ${ia.areaTematica_origen} · Firmar como Dirección`">
                       <i class="bi bi-filetype-pdf" style="font-size:13px;"></i>
                       <span class="st-sd-badge"></span>
                     </button>
@@ -1409,7 +1409,7 @@
                       </div>
                     </div>
                   </div>
-                  <i v-else class="bi bi-stopwatch"></i>
+                  <i v-else class="bi bi-stopwatch" :title="`Firmaron ${ia.inter_areaTematica} y ${ia.areaTematica_origen} · Esperando firma de Dirección`"></i>
                 </template>
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).firma_direccion">
                   <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;"
