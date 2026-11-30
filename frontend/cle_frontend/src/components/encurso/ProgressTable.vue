@@ -5037,8 +5037,10 @@
 
       const slotsParaFila = (fila) => {
         if (!fila.os_max_parciales) {
+          // Sin config OS: backward compat, mostrar ciclos reales tal cual
           return fila.ciclos.map(c => ({ tipo: c.tipo, numero: c.numero, plazo: null, ciclo: c, locked: false }));
         }
+        // Con parciales: slots pre-definidos. El ciclo cierra con complementario, NUNCA con final.
         const slots = [];
         const parcialesReales = fila.ciclos.filter(c => c.tipo === 'parcial');
         for (let n = 1; n <= fila.os_max_parciales; n++) {
@@ -5054,10 +5056,6 @@
           const allParcialesDone = parcialesReales.length >= fila.os_max_parciales;
           slots.push({ tipo: 'complementario', numero: 1, plazo: fila.os_plazo_complementario, ciclo: compReal, locked: !allParcialesDone });
         }
-        const finalReal = fila.ciclos.find(c => c.tipo === 'final') ?? null;
-        const allDone = parcialesReales.length >= fila.os_max_parciales &&
-          (fila.os_tiene_complementario === 0 || fila.ciclos.some(c => c.tipo === 'complementario'));
-        slots.push({ tipo: 'final', numero: 1, plazo: fila.os_plazo_final, ciclo: finalReal, locked: !allDone });
         return slots;
       };
 
