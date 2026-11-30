@@ -1289,10 +1289,9 @@
 
             <!-- Columna Responsable Área - Firma (por ciclo) -->
             <td class="add-border-right">
-              <template v-if="!esSoloInterAreaEnFila(fila)">
-              <!-- IA pipeline — Firma Área (inter-área jefe primero, luego jefe área principal) -->
+              <!-- IA pipeline — siempre visible para que el inter-área vea su botón de firma -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'area-ia-' + ia.id" class="ciclo-row" style="height:50px">
-                <!-- Paso 1: firma del jefe inter-área -->
+                <!-- Paso 1: firma del inter-área -->
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).pdf_confirmado_admin && !ultimoCicloIA(ia).firma_responsable_area && !ultimoCicloIA(ia).corregir">
                   <div v-if="esInterAreaDeIA(ia)" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupAreaIA(ia.id)" title="Opciones firma IA">
@@ -1344,6 +1343,7 @@
                 </template>
                 <span v-else style="visibility:hidden;"><i class="bi bi-stopwatch"></i></span>
               </div>
+              <template v-if="!esSoloInterAreaEnFila(fila)">
               <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
                 <template v-if="ciclo.pdf_confirmado_admin && !ciclo.firma_responsable_area && !ciclo.firma_direccion && !ciclo.corregir">
                   <div v-if="isAreaJefe" class="st-sd-cell" @click.stop>
