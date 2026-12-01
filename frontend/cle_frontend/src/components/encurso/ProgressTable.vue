@@ -122,7 +122,7 @@
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Fecha / Área</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Informe IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Registros IA</th>
-            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Tipo IA</th>
+            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:120px;">Tipo IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="add-border-right align-middle text-center">Plazo IA</th>
             <!-- Subcolumnas de Informe de Area -->
             <th class="align-middle text-center">Fecha</th>
@@ -163,7 +163,7 @@
             <td v-if="isTecnologicoOrDireccion">
               <div style="position: relative; display: inline-flex; justify-content: center; align-items: center;" @click.stop>
                 <button class="ds-icon-btn" @click="toggleDSPopup(fila.nro_dataServicio)" title="Data Servicio">
-                  <i class="bi bi-file-earmark-check-fill"></i>
+                  <i class="bi bi-file-earmark-check"></i>
                 </button>
                 <div v-if="openDSPopup === fila.nro_dataServicio" class="opciones-flotantes ds-opciones-flotantes">
                   <div class="opcion" :style="isServiciosTecnologicos ? '--rotation: -120deg' : '--rotation: -90deg'" @click="abrirDataServicio(fila.nro_dataServicio, fila); closeDSPopup()">
@@ -238,7 +238,7 @@
                   :title="fila.labs_adicionales_pendientes > 0 ? fila.labs_adicionales_pendientes + ' labs adicionales pendientes de aprobación' : fila.monto_adicional_pendiente ? 'Nuevo presupuesto/monto pendiente de revisión' : 'Ver Legajo'"
                   @click="(fila.labs_adicionales_pendientes > 0 || fila.monto_adicional_pendiente) && isAdministracion ? abrirAprobarLabs(fila) : abrirLegajo(fila)"
                 >
-                  <i class="bi bi-file-earmark-check-fill"></i>
+                  <i class="bi bi-file-earmark-check"></i>
                 </button>
               </template>
               <template v-else>
@@ -246,15 +246,18 @@
             </td>
             <td v-if="isAdminOrTecnologicoOrDireccion">
               <template v-if="fila.nro_legajo">
-                <button class="st-sd-trigger"
-                        :style="pendienteFactura(fila) === null ? '' : pendienteFactura(fila) > 0 ? 'border-color:#ffc107; color:#b8860b;' : 'border-color:#198754; color:#198754;'"
-                        @click.stop="abrirDatosFacturacion(fila)"
-                        title="Ver datos de facturación">
-                  <i class="bi bi-receipt" style="font-size:13px;"></i>
-                  <span v-if="pendienteFactura(fila) !== null"
-                        class="st-sd-badge"
-                        :style="pendienteFactura(fila) > 0 ? 'background:#ffc107;' : 'background:#198754;'"></span>
-                </button>
+                <div style="position:relative; display:inline-flex; align-items:center;">
+                  <button :class="pendienteFactura(fila) > 0 ? 'ds-icon-btn ds-icon-btn--warning' : 'ds-icon-btn'"
+                          @click.stop="abrirDatosFacturacion(fila)"
+                          title="Ver datos de facturación">
+                    <i class="bi bi-receipt" style="font-size:13px;"></i>
+                  </button>
+                  <span v-if="pendienteFactura(fila) !== null && pendienteFactura(fila) > 0"
+                        class="st-sd-badge"></span>
+                  <i v-else-if="pendienteFactura(fila) === 0"
+                     class="bi bi-check2"
+                     style="position:absolute; top:-5px; right:-6px; font-size:12px; color:#198754; font-weight:700;"></i>
+                </div>
               </template>
             </td>
             <td v-if="isAdminOrTecnologicoOrDireccion">
@@ -409,11 +412,11 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id"
                 class="ciclo-row ia-row"
                 :class="{ 'ia-row-pendiente': iaDebeParpadear(ia) }">
-                <span class="no-wrap-column" style="font-size:0.78rem">{{ ia.fecha }}</span>
-                <span class="no-wrap-column ia-area-label" style="font-size:0.78rem">{{ esInterAreaDeIA(ia) ? ia.areaTematica_origen : ia.inter_areaTematica }}</span>
-                <button v-if="!isAdministracion" class="ds-icon-btn" style="width:22px; height:22px; font-size:11px;" @click.stop="abrirSolicitudInterArea(ia)" title="Ver solicitud inter-área">
-                  <i class="bi bi-clipboard2"></i>
-                </button>
+                <div style="display:flex; flex-direction:column; gap:1px; flex:1; min-width:0; text-align:left;">
+                  <span style="font-size:0.75rem; white-space:nowrap;">{{ ia.fecha }}</span>
+                  <span class="ia-area-label">{{ esInterAreaDeIA(ia) ? ia.areaTematica_origen : ia.inter_areaTematica }}</span>
+                </div>
+                <i v-if="!isAdministracion" class="bi bi-clipboard2 action-icon" style="font-size:14px; flex-shrink:0;" @click.stop="abrirSolicitudInterArea(ia)" title="Ver solicitud inter-área"></i>
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row">
                 <i class="bi bi-plus-circle action-icon" @click="abrirModalCrearSolicitudInterArea(fila)" title="Nueva solicitud inter-área"></i>
@@ -626,7 +629,7 @@
             <td v-if="isTecnologicoOrDireccionOrArea">
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id" class="ciclo-row" style="height:50px">
                 <span class="badge"
-                      :style="'background-color:#dbedf5; color:#026290; font-size:10px;' + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :style="'background-color:' + (['complementario','final'].includes(ia.tipo) ? '#026290' : '#dbedf5') + '; color:' + (['complementario','final'].includes(ia.tipo) ? '#fff' : '#026290') + '; font-size:10px;' + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="esPrincipalDeIA(ia) ? 'Cambiar tipo' : tipoIALabel(ia.tipo)"
                       @click.stop="esPrincipalDeIA(ia) && abrirModalTipoIA(ia, fila)">
                   {{ tipoIALabel(ia.tipo) }}
@@ -6110,7 +6113,7 @@
         if (opening) document.dispatchEvent(new Event('speed-dial-open'));
       };
 
-      const tipoIALabel = (tipo) => ({ parcial: 'Parcial', resultado: 'Resultado', complementario: 'Compl.' }[tipo] || 'Parcial');
+      const tipoIALabel = (tipo) => ({ parcial: 'Parcial', resultado: 'Resultado', complementario: 'Complementario', final: 'Final' }[tipo] || 'Parcial');
 
       const mostrarModalTipoIA = ref(false);
       const iaParaCambioTipo = ref(null);
@@ -7625,11 +7628,16 @@
 
   /* Inter-área: layout de fila por solicitud */
   .ia-row {
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 1px;
-    height: 50px;
-    padding: 2px 0;
+    gap: 6px;
+    height: auto;
+    min-height: 36px;
+    padding: 4px 4px;
+    margin-bottom: 8px;
+  }
+  .ia-row:last-of-type {
+    margin-bottom: 0;
   }
 
   .ia-sp {
