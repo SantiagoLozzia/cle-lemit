@@ -119,7 +119,7 @@
             <th v-if="isAreaJefe || isAreaStandard" class="align-middle text-center">N°</th>
             <th v-if="isAreaJefe || isAreaStandard" class="add-border-right align-middle text-center">OS</th>
             <!-- Subcolumnas de Inter Area -->
-            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Fecha / Área</th>
+            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Área IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Informe IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Registros IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:120px;">Tipo IA</th>
@@ -254,9 +254,6 @@
                   </button>
                   <span v-if="pendienteFactura(fila) !== null && pendienteFactura(fila) > 0"
                         class="st-sd-badge"></span>
-                  <i v-else-if="pendienteFactura(fila) === 0"
-                     class="bi bi-check2"
-                     style="position:absolute; top:-5px; right:-6px; font-size:12px; color:#198754; font-weight:700;"></i>
                 </div>
               </template>
             </td>
@@ -412,10 +409,7 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id"
                 class="ciclo-row ia-row"
                 :class="{ 'ia-row-pendiente': iaDebeParpadear(ia) }">
-                <div style="display:flex; flex-direction:column; gap:1px; flex:1; min-width:0; text-align:left;">
-                  <span style="font-size:0.75rem; white-space:nowrap;">{{ ia.fecha }}</span>
-                  <span class="ia-area-label">{{ esInterAreaDeIA(ia) ? ia.areaTematica_origen : ia.inter_areaTematica }}</span>
-                </div>
+                <span class="ia-area-label" style="flex:1; min-width:0; text-align:left;">{{ esInterAreaDeIA(ia) ? ia.areaTematica_origen : ia.inter_areaTematica }}</span>
                 <i v-if="!isAdministracion" class="bi bi-clipboard2 action-icon" style="font-size:14px; flex-shrink:0;" @click.stop="abrirSolicitudInterArea(ia)" title="Ver solicitud inter-área"></i>
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row">
