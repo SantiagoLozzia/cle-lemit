@@ -875,6 +875,38 @@
                     </div>
                     <i v-else class="bi bi-stopwatch"></i>
                   </template>
+                  <!-- Con informe servicio, rechazado a administración por ST -->
+                  <template v-else-if="ultimoCicloIA(ia).adjunto_informeServicio && ultimoCicloIA(ia).rechazo_st_destino === 'administracion'">
+                    <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
+                      <button class="st-sd-trigger" @click.stop="togglePopupFormatoIA(ultimoCicloIA(ia).id)" title="Ver / Reemplazar informe IA (rechazado por ST)">
+                        <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
+                        <span class="st-sd-badge"></span>
+                      </button>
+                      <i class="bi bi-sticky-fill"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#9c7cc7; cursor:pointer; z-index:10;"
+                         @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
+                      <div v-if="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
+                        <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word IA">
+                          <i class="bi bi-eye"></i>
+                        </div>
+                        <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar archivo">
+                          <label :for="'ia-reemplazar-st-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+                            <i class="bi bi-arrow-repeat"></i>
+                          </label>
+                          <input :id="'ia-reemplazar-st-' + ultimoCicloIA(ia).id" type="file" style="display:none;" accept=".doc,.docx,.odt,.rtf"
+                                 @change="subirInformeServicioCicloIA($event, ultimoCicloIA(ia)); popupFormatoIAId = null">
+                        </div>
+                      </div>
+                    </div>
+                    <div v-else-if="isServiciosTecnologicos || isDireccion" style="position:relative; display:inline-flex; align-items:center;">
+                      <i class="bi bi-stopwatch"></i>
+                      <i class="bi bi-sticky-fill"
+                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#9c7cc7; cursor:pointer; z-index:10;"
+                         @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
+                    </div>
+                    <i v-else class="bi bi-stopwatch"></i>
+                  </template>
+                  <!-- Con informe servicio, aprobado -->
                   <template v-else-if="ultimoCicloIA(ia).adjunto_informeServicio">
                     <div style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-file-earmark-word" style="color:#2b579a; font-size:22px; cursor:pointer;"
@@ -1114,7 +1146,7 @@
             <td class="add-border-right">
               <!-- IA pipeline — siempre visible para el inter-área -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'st-ia-' + ia.id" class="ciclo-row" style="height:50px">
-                <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir">
+                <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir && !ultimoCicloIA(ia).rechazo_st_destino">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)" title="Revisar informe IA">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
