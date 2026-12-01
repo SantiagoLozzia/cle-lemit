@@ -429,17 +429,17 @@
                   <!-- Área principal: ve estado de confirmación -->
                   <div v-if="ia.estado_correc_informe === 'rechazado'" class="ia-estado" style="position:relative; display:inline-flex; align-items:center;" title="Informe rechazado — esperando corrección del inter-área">
                     <i class="bi bi-clock" style="color:#95a5a6"></i>
-                    <i class="bi bi-sticky-fill"
+                    <i class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; color:#f39c12; z-index:10;"></i>
                   </div>
                   <!-- Informe re-subido post-rechazo O informe subido sin revisar aún: botón para confirmar/rechazar SOLO el informe -->
                   <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
                     <button class="st-sd-trigger" @click.stop="togglePopupConfirmIA(ia.id)" title="Ver / Confirmar / Rechazar informe">
                       <i class="bi bi-file-earmark-word" style="font-size:13px; color:#2b579a;"></i>
-                      <span class="st-sd-badge"></span>
+                      <span v-if="ia.estado_correc_informe !== 'subido'" class="st-sd-badge"></span>
                     </button>
                     <i v-if="ia.estado_correc_informe === 'subido'"
-                       class="bi bi-sticky-fill"
+                       class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
                        @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Ver nota de rechazo anterior"></i>
                     <div v-if="popupConfirmIAId === ia.id" class="st-sd-dial">
@@ -473,7 +473,7 @@
                             @click.stop="togglePopupCorreccionIA(ia.id)" title="Ver / Reemplazar informe rechazado">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                     </button>
-                    <i class="bi bi-sticky-fill"
+                    <i class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
                        @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Ver nota de rechazo"></i>
                     <div v-if="popupCorreccionIAId === ia.id" class="st-sd-dial">
@@ -535,10 +535,10 @@
                     <div v-else-if="ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && !ia.confirmado_ap && ia.estado_correc_registros !== 'confirmado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
                       <button class="st-sd-trigger" @click.stop="togglePopupConfirmRegistrosIA(ia.id)" title="Ver / Confirmar / Rechazar registros">
                         <i class="bi bi-folder2-open" style="font-size:13px;"></i>
-                        <span class="st-sd-badge"></span>
+                        <span v-if="ia.estado_correc_registros !== 'subido'" class="st-sd-badge"></span>
                       </button>
                       <i v-if="ia.estado_correc_registros === 'subido'"
-                         class="bi bi-sticky-fill"
+                         class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
                          @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Ver nota de rechazo anterior"></i>
                       <div v-if="popupConfirmRegistrosIAId === ia.id" class="st-sd-dial">
@@ -690,7 +690,7 @@
                           style="display:inline-flex; align-items:center; gap:4px;">
                       <i class="bi bi-filetype-pdf action-icon" style="color:#026290;"
                          @click.stop="abrirArchivo(slot.ciclo.adjunto_informeServicio)" title="Ver informe de servicio"></i>
-                      <i class="bi bi-sticky-fill" style="color:#9c7cc7; cursor:pointer; font-size:14px;"
+                      <i class="bi bi-sticky-fill nota-correc" style="color:#9c7cc7; cursor:pointer; font-size:14px;"
                          @click.stop="abrirModalVerRechazoST(slot.ciclo)" title="Ver nota de rechazo de ST"></i>
                     </span>
                     <span v-else-if="slot.ciclo.adjunto_informeArea" class="attachment-wrap" style="position:relative; display:inline-flex; align-items:center;">
@@ -698,7 +698,7 @@
                          @click.stop="togglePopupInformeArea(slot.ciclo.id)"
                          :title="'Informe ' + (slot.ciclo.tipo === 'parcial' ? 'Parcial' : slot.ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + slot.ciclo.numero"></i>
                       <i v-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
-                         class="bi bi-sticky-fill"
+                         class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
                       <div v-if="popupInformeAreaId === slot.ciclo.id"
@@ -726,7 +726,7 @@
                              accept=".doc,.docx,.odt,.rtf"
                              @change="seleccionarArchivoInformeAreaCiclo($event, slot.ciclo, fila)">
                       <i v-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
-                         class="bi bi-sticky-fill" style="color:#ffc107; cursor:pointer; font-size:14px;"
+                         class="bi bi-sticky-fill nota-correc" style="color:#ffc107; cursor:pointer; font-size:14px;"
                          @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
                     </span>
                     <span v-else><i class="bi bi-stopwatch"></i></span>
@@ -893,10 +893,9 @@
                     <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
                       <button class="st-sd-trigger" @click.stop="togglePopupFormatoIA(ultimoCicloIA(ia).id)" title="Ver / Reemplazar informe IA (rechazado por ST)">
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                        <span class="st-sd-badge"></span>
                       </button>
-                      <i class="bi bi-sticky-fill"
-                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#9c7cc7; cursor:pointer; z-index:10;"
+                      <i class="bi bi-sticky-fill nota-correc"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
                       <div v-if="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word IA">
@@ -913,7 +912,7 @@
                     </div>
                     <div v-else-if="isServiciosTecnologicos || isDireccion" style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i class="bi bi-sticky-fill"
+                      <i class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#9c7cc7; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
                     </div>
@@ -1002,10 +1001,9 @@
                       <button class="st-sd-trigger" style="border-color:#2b579a; color:#2b579a;"
                               @click.stop="togglePopupFormato(ciclo.id)" title="Ver / Reemplazar informe">
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                        <span class="st-sd-badge"></span>
                       </button>
-                      <i class="bi bi-sticky-fill"
-                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#dc3545; cursor:pointer; z-index:10;"
+                      <i class="bi bi-sticky-fill nota-correc"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazo(ciclo)" title="Ver nota de rechazo de Dirección"></i>
                       <div v-if="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -120deg"
@@ -1025,7 +1023,7 @@
                     <div v-else-if="isServiciosTecnologicos || isDireccion"
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i class="bi bi-sticky-fill"
+                      <i class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#dc3545; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazo(ciclo)" title="Ver nota de rechazo de Dirección"></i>
                     </div>
@@ -1038,10 +1036,9 @@
                       <button class="st-sd-trigger" style="border-color:#2b579a; color:#2b579a;"
                               @click.stop="togglePopupFormato(ciclo.id)" title="Ver / Reemplazar informe">
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                        <span class="st-sd-badge"></span>
                       </button>
-                      <i class="bi bi-sticky-fill"
-                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#9c7cc7; cursor:pointer; z-index:10;"
+                      <i class="bi bi-sticky-fill nota-correc"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazoST(ciclo)" title="Ver nota de rechazo de ST"></i>
                       <div v-if="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -120deg"
@@ -1061,7 +1058,7 @@
                     <div v-else-if="isServiciosTecnologicos || isDireccion"
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i class="bi bi-sticky-fill"
+                      <i class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#9c7cc7; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazoST(ciclo)" title="Ver nota de rechazo de ST"></i>
                     </div>
@@ -1074,10 +1071,9 @@
                       <button class="st-sd-trigger" style="border-color:#2b579a; color:#2b579a;"
                               @click.stop="togglePopupFormato(ciclo.id)" title="Ver / Reemplazar informe">
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                        <span class="st-sd-badge"></span>
                       </button>
-                      <i class="bi bi-sticky-fill"
-                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#ffc107; cursor:pointer; z-index:10;"
+                      <i class="bi bi-sticky-fill nota-correc"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo de Área"></i>
                       <div v-if="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -120deg"
@@ -1097,14 +1093,14 @@
                     <div v-else-if="isServiciosTecnologicos || isDireccion"
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i class="bi bi-sticky-fill"
+                      <i class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo de Área"></i>
                     </div>
                     <div v-else-if="isAreaJefe || isAreaStandard"
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i class="bi bi-sticky-fill"
+                      <i class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo enviada"></i>
                     </div>
@@ -1117,17 +1113,17 @@
                       <i class="bi bi-check-circle-fill"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                       <i v-if="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'st' && c.estado === 'pendiente' && c.destinatario === 'administracion')"
-                         class="bi bi-sticky-fill"
+                         class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% + 9px); font-size:12px; color:#9c7cc7; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerCorrecciones(ciclo)"
                          :title="ciclo.historial_correcciones.filter(c => c.tipo === 'st' && c.estado === 'pendiente' && c.destinatario === 'administracion').length + ' corrección(es) de ST pendiente(s)'"></i>
                       <i v-if="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'area' && c.estado === 'pendiente' && c.destinatario === 'administracion')"
-                         class="bi bi-sticky-fill"
+                         class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% + 21px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerCorrecciones(ciclo)"
                          :title="ciclo.historial_correcciones.filter(c => c.tipo === 'area' && c.estado === 'pendiente' && c.destinatario === 'administracion').length + ' corrección(es) de Área pendiente(s)'"></i>
                       <i v-if="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'direccion' && c.estado === 'pendiente' && c.destinatario === 'administracion')"
-                         class="bi bi-sticky-fill"
+                         class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% + 33px); font-size:12px; color:#dc3545; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerCorrecciones(ciclo)"
                          :title="ciclo.historial_correcciones.filter(c => c.tipo === 'direccion' && c.estado === 'pendiente' && c.destinatario === 'administracion').length + ' corrección(es) de Dirección pendiente(s)'"></i>
@@ -1195,14 +1191,14 @@
                     <button class="st-sd-trigger" @click.stop="togglePopupST(ciclo.id)"
                             :title="stReemplazadoIds.has(ciclo.id) ? 'Archivo reemplazado — abrí para confirmar' : 'Informe ST ' + ciclo.numero">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <span v-if="!stReemplazadoIds.has(ciclo.id)" class="st-sd-badge"></span>
-                      <span v-if="stReemplazadoIds.has(ciclo.id)" class="st-sd-badge st-sd-badge--confirmar"></span>
+                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge"></span>
+                      <span v-if="stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge st-sd-badge--confirmar"></span>
                     </button>
-                    <i v-if="ciclo.rechazo_destino === 'st'" class="bi bi-sticky-fill"
+                    <i v-if="ciclo.rechazo_destino === 'st'" class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% - 4px); font-size:13px; color:#dc3545; cursor:pointer; z-index:10;"
                        @click.stop="abrirModalVerRechazo(ciclo)"
                        title="Ver nota de rechazo de Dirección"></i>
-                    <i v-if="ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area'" class="bi bi-sticky-fill"
+                    <i v-if="ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area'" class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 8px); font-size:13px; color:#ffc107; cursor:pointer; z-index:10;"
                        @click.stop="abrirModalVerRechazoArea(ciclo)"
                        title="Ver nota de rechazo de Área"></i>
@@ -1228,10 +1224,10 @@
                        style="display:inline-flex; flex-direction:column; align-items:center; gap:2px;">
                     <div style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i v-if="ciclo.rechazo_destino === 'st'" class="bi bi-sticky-fill"
+                      <i v-if="ciclo.rechazo_destino === 'st'" class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#dc3545; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazo(ciclo)" title="Ver nota de rechazo de Dirección"></i>
-                      <i v-if="ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area'" class="bi bi-sticky-fill"
+                      <i v-if="ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area'" class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-5px; left:calc(100% + 9px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo de Área"></i>
                     </div>
@@ -1239,7 +1235,7 @@
                   <div v-else style="position:relative; display:inline-flex; align-items:center;">
                     <i class="bi bi-stopwatch"></i>
                     <i v-if="(isAreaJefe || isAreaStandard) && (ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
-                       class="bi bi-sticky-fill"
+                       class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                        @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo enviada"></i>
                   </div>
@@ -1418,7 +1414,7 @@
                     <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill" style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                     <i v-if="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'area' && c.estado === 'pendiente' && c.destinatario === 'administracion')"
-                       class="bi bi-sticky-fill"
+                       class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-5px; left:calc(100% + 9px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
                        @click.stop.prevent="abrirModalVerCorrecciones(ciclo)"
                        :title="ciclo.historial_correcciones.filter(c => c.tipo === 'area' && c.estado === 'pendiente' && c.destinatario === 'administracion').length + ' corrección(es) de Área pendiente(s)'"></i>
@@ -1492,7 +1488,7 @@
                     <i class="bi bi-filetype-pdf action-icon" style="color:#026290; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill" style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
                     <i v-if="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'direccion' && c.estado === 'pendiente' && c.destinatario === 'administracion')"
-                       class="bi bi-sticky-fill"
+                       class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-5px; left:calc(100% + 9px); font-size:12px; color:#dc3545; cursor:pointer; z-index:10;"
                        @click.stop.prevent="abrirModalVerCorrecciones(ciclo)"
                        :title="ciclo.historial_correcciones.filter(c => c.tipo === 'direccion' && c.estado === 'pendiente' && c.destinatario === 'administracion').length + ' corrección(es) de Dirección pendiente(s)'"></i>
@@ -7427,6 +7423,7 @@
   }
   .st-nota-correcciones { font-size: 16px; color: #9c7cc7; cursor: pointer; }
   .st-nota-correcciones:hover { color: #7b5fa0; }
+  .nota-correc { color: #f39c12 !important; cursor: pointer; }
   .firma-canvas-wrapper {
     border: 2px solid #ced4da;
     border-radius: 6px;
