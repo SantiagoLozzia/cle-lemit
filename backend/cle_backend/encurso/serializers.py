@@ -74,9 +74,17 @@ class RegistroEnsayoCicloSerializer(serializers.ModelSerializer):
                 fields = ['id', 'ciclo', 'archivo', 'fecha']
 
 class CorreccionSerializer(serializers.ModelSerializer):
+        autor_nombre = serializers.SerializerMethodField()
+
+        def get_autor_nombre(self, obj):
+                if obj.autor:
+                        nombre = f"{obj.autor.first_name} {obj.autor.last_name}".strip()
+                        return nombre or obj.autor.username
+                return None
+
         class Meta:
                 model = Correccion
-                fields = ['id', 'tipo', 'destinatario', 'descripcion', 'fecha', 'estado', 'autor']
+                fields = ['id', 'tipo', 'destinatario', 'descripcion', 'fecha', 'estado', 'autor', 'autor_nombre']
 
 class CicloInformeSerializer(serializers.ModelSerializer):
         registros_ensayo = RegistroEnsayoCicloSerializer(many=True, read_only=True)
@@ -92,9 +100,17 @@ class RegistroEnsayoCicloIASerializer(serializers.ModelSerializer):
                 fields = '__all__'
 
 class CorreccionIASerializer(serializers.ModelSerializer):
+        autor_nombre = serializers.SerializerMethodField()
+
+        def get_autor_nombre(self, obj):
+                if obj.autor:
+                        nombre = f"{obj.autor.first_name} {obj.autor.last_name}".strip()
+                        return nombre or obj.autor.username
+                return None
+
         class Meta:
                 model = CorreccionIA
-                fields = ['id', 'tipo', 'destinatario', 'descripcion', 'fecha', 'estado', 'autor']
+                fields = ['id', 'tipo', 'destinatario', 'descripcion', 'fecha', 'estado', 'autor', 'autor_nombre']
 
 class CicloInterareaSerializer(serializers.ModelSerializer):
         registros_ensayo = RegistroEnsayoCicloIASerializer(many=True, read_only=True)

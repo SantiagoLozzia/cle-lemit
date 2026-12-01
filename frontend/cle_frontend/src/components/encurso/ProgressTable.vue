@@ -3149,12 +3149,20 @@
     <div class="modal" :class="{ 'show': mostrarModalVerRechazoArea }" id="mostrarModalVerRechazoArea">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#ffc107;">
-            <h5 class="modal-title" style="color:#b8860b;">Nota de Rechazo — Responsable Área</h5>
+          <div class="modal-header">
+            <h5 class="modal-title" style="color:#026290;">Nota de Rechazo — Responsable Área</h5>
             <button type="button" class="btn-close" @click="mostrarModalVerRechazoArea = false"></button>
           </div>
           <div class="modal-body">
-            <p style="white-space:pre-line;">{{ cicloVerRechazoArea?.nota_rechazo_area }}</p>
+            <template v-if="ultimaCorreccionDe(cicloVerRechazoArea, 'area')">
+              <p class="text-muted small mb-1" style="display:flex; align-items:center; gap:10px;">
+                <span><i class="bi bi-person me-1"></i>{{ ultimaCorreccionDe(cicloVerRechazoArea, 'area').autor_nombre || '—' }}</span>
+                <span>·</span>
+                <span><i class="bi bi-calendar3 me-1"></i>{{ formatFechaCorreccion(ultimaCorreccionDe(cicloVerRechazoArea, 'area').fecha) }}</span>
+              </p>
+              <hr style="margin:8px 0 12px;">
+            </template>
+            <p style="white-space:pre-line; margin-bottom:0;">{{ cicloVerRechazoArea?.nota_rechazo_area }}</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="mostrarModalVerRechazoArea = false">Cerrar</button>
@@ -3208,12 +3216,20 @@
     <div class="modal" :class="{ 'show': mostrarModalVerRechazoST }" id="mostrarModalVerRechazoST">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#9c7cc7;">
-            <h5 class="modal-title" style="color:#9c7cc7;">Nota de Rechazo — Servicios Tecnológicos</h5>
+          <div class="modal-header">
+            <h5 class="modal-title" style="color:#026290;">Nota de Rechazo — Servicios Tecnológicos</h5>
             <button type="button" class="btn-close" @click="mostrarModalVerRechazoST = false"></button>
           </div>
           <div class="modal-body">
-            <p style="white-space:pre-line;">{{ cicloVerRechazoST?.nota_rechazo_st }}</p>
+            <template v-if="ultimaCorreccionDe(cicloVerRechazoST, 'st')">
+              <p class="text-muted small mb-1" style="display:flex; align-items:center; gap:10px;">
+                <span><i class="bi bi-person me-1"></i>{{ ultimaCorreccionDe(cicloVerRechazoST, 'st').autor_nombre || '—' }}</span>
+                <span>·</span>
+                <span><i class="bi bi-calendar3 me-1"></i>{{ formatFechaCorreccion(ultimaCorreccionDe(cicloVerRechazoST, 'st').fecha) }}</span>
+              </p>
+              <hr style="margin:8px 0 12px;">
+            </template>
+            <p style="white-space:pre-line; margin-bottom:0;">{{ cicloVerRechazoST?.nota_rechazo_st }}</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="mostrarModalVerRechazoST = false">Cerrar</button>
@@ -3267,12 +3283,20 @@
     <div class="modal" :class="{ 'show': mostrarModalVerRechazo }" id="mostrarModalVerRechazo">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#dc3545;">
-            <h5 class="modal-title" style="color:#dc3545;">Nota de Rechazo — Dirección</h5>
+          <div class="modal-header">
+            <h5 class="modal-title" style="color:#026290;">Nota de Rechazo — Dirección</h5>
             <button type="button" class="btn-close" @click="mostrarModalVerRechazo = false"></button>
           </div>
           <div class="modal-body">
-            <p style="white-space:pre-line;">{{ cicloVerRechazo?.nota_rechazo_direccion }}</p>
+            <template v-if="ultimaCorreccionDe(cicloVerRechazo, 'direccion')">
+              <p class="text-muted small mb-1" style="display:flex; align-items:center; gap:10px;">
+                <span><i class="bi bi-person me-1"></i>{{ ultimaCorreccionDe(cicloVerRechazo, 'direccion').autor_nombre || '—' }}</span>
+                <span>·</span>
+                <span><i class="bi bi-calendar3 me-1"></i>{{ formatFechaCorreccion(ultimaCorreccionDe(cicloVerRechazo, 'direccion').fecha) }}</span>
+              </p>
+              <hr style="margin:8px 0 12px;">
+            </template>
+            <p style="white-space:pre-line; margin-bottom:0;">{{ cicloVerRechazo?.nota_rechazo_direccion }}</p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" @click="mostrarModalVerRechazo = false">Cerrar</button>
@@ -4257,6 +4281,18 @@
             const [year, month, day] = dateString.split('-');
             return `${day}/${month}/${year}`;
         };
+
+      const formatFechaCorreccion = (isoString) => {
+        if (!isoString) return '';
+        const d = new Date(isoString);
+        return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      };
+
+      const ultimaCorreccionDe = (ciclo, tipo) => {
+        if (!ciclo?.historial_correcciones) return null;
+        const matches = ciclo.historial_correcciones.filter(c => c.tipo === tipo);
+        return matches.length ? matches[matches.length - 1] : null;
+      };
 
       // Función para formatear el campo area_tematica
       const formatAreaTematica = (areaTematica) => {
@@ -6978,6 +7014,7 @@
         togglePopupSTIA, togglePopupPDFAdminIA, togglePopupAreaIA, togglePopupAPIA, togglePopupDirIA,
         togglePopupConfirmIA, togglePopupFormatoIA,
         tipoIALabel,
+        formatFechaCorreccion, ultimaCorreccionDe,
         mostrarModalTipoIA, abrirModalTipoIA, confirmarCambioTipoIA, cerrarModalTipoIA, filaModalTipoIA,
         cerrarModalFirmaResponsableArea,
         mostrarModalFirmaResponsableArea,
