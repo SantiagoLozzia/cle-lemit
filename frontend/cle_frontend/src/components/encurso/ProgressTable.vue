@@ -1166,16 +1166,17 @@
                     <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)"
                             :title="ultimoCicloIA(ia).nota_rechazo_st ? 'Admin corrigió — revisar y confirmar' : 'Revisar informe IA'">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <!-- Puntito rojo: primera revisión -->
                       <span v-if="!ultimoCicloIA(ia).nota_rechazo_st" class="st-sd-badge"></span>
-                      <!-- Outline+tilde: admin ya corrigió después del rechazo ST -->
-                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st"
-                            class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; right:-6px; z-index:11;">
-                        <i class="bi bi-sticky" style="font-size:11px;"></i>
-                        <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
-                      </span>
                     </button>
+                    <!-- Outline+tilde: admin ya corrigió después del rechazo ST -->
+                    <span v-if="ultimoCicloIA(ia).nota_rechazo_st"
+                          class="nota-correc--verificando"
+                          style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:11; cursor:pointer;"
+                          @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))"
+                          title="Admin corrigió — ver nota de rechazo">
+                      <i class="bi bi-sticky" style="font-size:13px;"></i>
+                      <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:8px; font-weight:900;"></i>
+                    </span>
                     <div v-if="popupSTIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
