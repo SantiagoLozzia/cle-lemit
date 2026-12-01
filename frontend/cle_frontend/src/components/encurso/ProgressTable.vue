@@ -4117,6 +4117,9 @@
           api.get('/encurso/obtener_todoencurso/')
             .then(response => {
               const data = response.data;
+              // DEBUG: mostrar correcciones ST pendientes
+              const conCorr = (data.ciclos || []).filter(c => c.historial_correcciones && c.historial_correcciones.some(x => x.tipo === 'st' && x.estado === 'pendiente'));
+              if (conCorr.length) console.log('[DEBUG] ciclos con correc ST pendiente:', conCorr.map(c => ({ id: c.id, tipo: c.tipo, hist: c.historial_correcciones })));
               lastFingerprint = computeFingerprint(data);
 
               // Obtener el área temática del usuario
