@@ -623,9 +623,7 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id" class="ciclo-row" style="height:50px">
                 <span class="badge"
                       :class="ia.tipo === 'resultado' ? 'bg-success' : ia.tipo === 'complementario' ? 'bg-secondary' : ''"
-                      :style="ia.tipo !== 'resultado' && ia.tipo !== 'complementario' ? 'background-color:#026290 !important;' : ''"
-                      style="font-size:10px;"
-                      :style="esPrincipalDeIA(ia) ? 'cursor:pointer; text-decoration:underline dotted;' : ''"
+                      :style="'font-size:10px;' + (ia.tipo !== 'resultado' && ia.tipo !== 'complementario' ? ' background-color:#026290;' : '') + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="esPrincipalDeIA(ia) ? 'Cambiar tipo' : tipoIALabel(ia.tipo)"
                       @click.stop="esPrincipalDeIA(ia) && abrirModalTipoIA(ia, fila)">
                   {{ tipoIALabel(ia.tipo) }}
@@ -808,8 +806,7 @@
                 <span v-if="slot.ciclo && slot.ciclo.adjunto_informeArea"
                       class="badge"
                       :class="slot.ciclo.tipo === 'complementario' ? 'bg-success' : slot.ciclo.tipo === 'final' ? 'bg-dark' : ''"
-                      :style="slot.ciclo.tipo !== 'complementario' && slot.ciclo.tipo !== 'final' ? 'background-color:#026290 !important;' : ''"
-                      :style="'font-size:10px;' + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :style="'font-size:10px;' + (slot.ciclo.tipo !== 'complementario' && slot.ciclo.tipo !== 'final' ? ' background-color:#026290;' : '') + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? 'Cambiar tipo' : ''"
                       @click.stop="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio && cambiarTipoCiclo(slot.ciclo, fila)">
                   {{ slot.ciclo.tipo === 'complementario' ? 'Compl.' : slot.ciclo.tipo === 'final' ? 'Final' : 'Parcial' }}
