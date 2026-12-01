@@ -187,7 +187,7 @@
               <!-- Con archivos: speed dial -->
               <div v-else style="position: relative; display: inline-flex; justify-content: center; align-items: center;" @click.stop>
                 <button class="ds-icon-btn ds-icon-btn--blue" @click="toggleST02Popup(fila.nro_dataServicio)" title="ST-02 Solicitud">
-                  <i class="bi bi-paperclip"></i>
+                  <i class="bi bi-file-earmark"></i>
                   <span v-if="fila.adjuntos_solicitud.length > 1" class="att-badge-st02">{{ fila.adjuntos_solicitud.length }}</span>
                 </button>
                 <!-- Speed dial -->
@@ -262,13 +262,13 @@
                   <!-- Pago completo: check verde + texto gris -->
                   <template v-if="String(fila.pago) === '100' || String(fila.pago) === 'no_arancelado'">
                     <span v-if="isAdministracion" @click="abrirModalPagoLegajo(fila)"
-                          style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-                      <i class="bi bi-check-circle-fill" style="color:#198754; font-size:14px;"></i>
-                      <span style="color:#6c757d; font-size:13px; font-weight:500;">{{ labelPago(fila.pago) }}</span>
+                          style="cursor:pointer; display:inline-flex; align-items:center; gap:3px;">
+                      <i class="bi bi-check2" style="color:#198754; font-size:15px; font-weight:700;"></i>
+                      <span style="color:#6c757d; font-size:13px;">{{ labelPago(fila.pago) }}</span>
                     </span>
-                    <span v-else style="display:inline-flex; align-items:center; gap:4px;">
-                      <i class="bi bi-check-circle-fill" style="color:#198754; font-size:14px;"></i>
-                      <span style="color:#6c757d; font-size:13px; font-weight:500;">{{ labelPago(fila.pago) }}</span>
+                    <span v-else style="display:inline-flex; align-items:center; gap:3px;">
+                      <i class="bi bi-check2" style="color:#198754; font-size:15px; font-weight:700;"></i>
+                      <span style="color:#6c757d; font-size:13px;">{{ labelPago(fila.pago) }}</span>
                     </span>
                   </template>
                   <!-- Otros estados: badge con color -->
@@ -374,10 +374,11 @@
               </template>
               <template v-if="(fila.ordenServicio_completo  === true ) && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total')">
                 <div style="position:relative; display:inline-block;">
-                  <i class="bi bi-clipboard2 action-icon"
-                     :style="fila.os_modificada ? 'color:#b8860b;' : ''"
-                     :title="fila.os_modificada ? 'Orden de Servicio modificada — hay cambios pendientes de revisar' : 'Ver Orden de Servicio'"
-                     @click="abrirOrdenServicio(fila)"></i>
+                  <button :class="fila.os_modificada ? 'ds-icon-btn ds-icon-btn--warning' : 'ds-icon-btn'"
+                          :title="fila.os_modificada ? 'Orden de Servicio modificada — hay cambios pendientes de revisar' : 'Ver Orden de Servicio'"
+                          @click="abrirOrdenServicio(fila)">
+                    <i class="bi bi-clipboard2" style="font-size:13px;"></i>
+                  </button>
                   <span v-if="fila.os_modificada"
                         style="position:absolute; top:-4px; right:-4px; width:8px; height:8px; border-radius:50%; background:#ffc107; display:block;"></span>
                 </div>
@@ -392,10 +393,11 @@
             <td v-if="isAreaJefe || isAreaStandard" class="add-border-right" style="text-align:center; vertical-align:middle;">
               <template v-if="!esSoloInterAreaEnFila(fila) && fila.ordenServicio_completo === true && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total')">
                 <div style="position:relative; display:inline-block;">
-                  <i class="bi bi-clipboard2 action-icon"
-                     :style="fila.os_modificada ? 'color:#b8860b;' : ''"
-                     :title="fila.os_modificada ? 'Orden de Servicio modificada — hay cambios pendientes de revisar' : 'Ver Orden de Servicio'"
-                     @click="abrirOrdenServicio(fila)"></i>
+                  <button :class="fila.os_modificada ? 'ds-icon-btn ds-icon-btn--warning' : 'ds-icon-btn'"
+                          :title="fila.os_modificada ? 'Orden de Servicio modificada — hay cambios pendientes de revisar' : 'Ver Orden de Servicio'"
+                          @click="abrirOrdenServicio(fila)">
+                    <i class="bi bi-clipboard2" style="font-size:13px;"></i>
+                  </button>
                   <span v-if="fila.os_modificada"
                         style="position:absolute; top:-4px; right:-4px; width:8px; height:8px; border-radius:50%; background:#ffc107; display:block;"></span>
                 </div>
@@ -409,7 +411,9 @@
                 :class="{ 'ia-row-pendiente': iaDebeParpadear(ia) }">
                 <span class="no-wrap-column" style="font-size:0.78rem">{{ ia.fecha }}</span>
                 <span class="no-wrap-column ia-area-label" style="font-size:0.78rem">{{ esInterAreaDeIA(ia) ? ia.areaTematica_origen : ia.inter_areaTematica }}</span>
-                <i v-if="!isAdministracion" class="bi bi-clipboard2 action-icon" style="font-size:0.9rem; color:#026290;" @click="abrirSolicitudInterArea(ia)"></i>
+                <button v-if="!isAdministracion" class="ds-icon-btn" style="width:22px; height:22px; font-size:11px;" @click.stop="abrirSolicitudInterArea(ia)" title="Ver solicitud inter-área">
+                  <i class="bi bi-clipboard2"></i>
+                </button>
               </div>
               <div v-if="mostrarBotonAgregarIA(fila)" class="ciclo-row">
                 <i class="bi bi-plus-circle action-icon" @click="abrirModalCrearSolicitudInterArea(fila)" title="Nueva solicitud inter-área"></i>
@@ -622,8 +626,7 @@
             <td v-if="isTecnologicoOrDireccionOrArea">
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id" class="ciclo-row" style="height:50px">
                 <span class="badge"
-                      :class="ia.tipo === 'resultado' ? 'bg-success' : ia.tipo === 'complementario' ? 'bg-secondary' : ''"
-                      :style="'font-size:10px;' + (ia.tipo !== 'resultado' && ia.tipo !== 'complementario' ? ' background-color:#026290;' : '') + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :style="'background-color:#dbedf5; color:#026290; font-size:10px;' + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="esPrincipalDeIA(ia) ? 'Cambiar tipo' : tipoIALabel(ia.tipo)"
                       @click.stop="esPrincipalDeIA(ia) && abrirModalTipoIA(ia, fila)">
                   {{ tipoIALabel(ia.tipo) }}
@@ -805,13 +808,12 @@
               <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('t-ph-' + slot.tipo + '-' + slot.numero)" class="ciclo-row">
                 <span v-if="slot.ciclo && slot.ciclo.adjunto_informeArea"
                       class="badge"
-                      :class="slot.ciclo.tipo === 'complementario' ? 'bg-success' : slot.ciclo.tipo === 'final' ? 'bg-dark' : ''"
-                      :style="'font-size:10px;' + (slot.ciclo.tipo !== 'complementario' && slot.ciclo.tipo !== 'final' ? ' background-color:#026290;' : '') + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :style="'background-color:#dbedf5; color:#026290; font-size:10px;' + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? 'Cambiar tipo' : ''"
                       @click.stop="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio && cambiarTipoCiclo(slot.ciclo, fila)">
                   {{ slot.ciclo.tipo === 'complementario' ? 'Compl.' : slot.ciclo.tipo === 'final' ? 'Final' : 'Parcial' }}
                 </span>
-                <span v-else-if="!slot.ciclo" class="badge bg-secondary" style="font-size:10px; opacity:0.5;">
+                <span v-else-if="!slot.ciclo" class="badge" style="background-color:#dbedf5; color:#026290; font-size:10px; opacity:0.45;">
                   {{ slot.tipo === 'complementario' ? 'Compl.' : slot.tipo === 'final' ? 'Final' : 'Parcial' }}
                 </span>
               </div>
