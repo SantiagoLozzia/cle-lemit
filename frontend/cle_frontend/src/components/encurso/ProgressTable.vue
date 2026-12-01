@@ -259,15 +259,30 @@
             </td>
             <td v-if="isAdminOrTecnologicoOrDireccion">
                 <div v-if="fila.pago !== undefined && fila.pago !== null">
-                  <div v-if="isAdministracion">
+                  <!-- Pago completo: check verde + texto gris -->
+                  <template v-if="String(fila.pago) === '100' || String(fila.pago) === 'no_arancelado'">
+                    <span v-if="isAdministracion" @click="abrirModalPagoLegajo(fila)"
+                          style="cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                      <i class="bi bi-check-circle-fill" style="color:#198754; font-size:14px;"></i>
+                      <span style="color:#6c757d; font-size:13px; font-weight:500;">{{ labelPago(fila.pago) }}</span>
+                    </span>
+                    <span v-else style="display:inline-flex; align-items:center; gap:4px;">
+                      <i class="bi bi-check-circle-fill" style="color:#198754; font-size:14px;"></i>
+                      <span style="color:#6c757d; font-size:13px; font-weight:500;">{{ labelPago(fila.pago) }}</span>
+                    </span>
+                  </template>
+                  <!-- Otros estados: badge con color -->
+                  <template v-else>
+                    <div v-if="isAdministracion">
                       <span @click="abrirModalPagoLegajo(fila)" style="cursor: pointer;"
                             :class="[labelPagoBadgeClass(fila.pago), fila.adjuntos_factura && fila.adjuntos_factura.length > 0 && !pagoEsCompleto(fila.pago) ? 'pago-pulse' : '']">
                         {{ labelPago(fila.pago) }}
                       </span>
-                  </div>
-                  <div v-else>
+                    </div>
+                    <div v-else>
                       <span :class="[labelPagoBadgeClass(fila.pago), fila.adjuntos_factura && fila.adjuntos_factura.length > 0 && !pagoEsCompleto(fila.pago) ? 'pago-pulse' : '']">{{ labelPago(fila.pago) }}</span>
-                  </div>
+                    </div>
+                  </template>
                 </div>
             </td>
             <td v-if="isAdminOrTecnologicoOrDireccion" class="add-border-right">
