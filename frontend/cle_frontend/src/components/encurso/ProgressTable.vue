@@ -1163,9 +1163,18 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'st-ia-' + ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir && !ultimoCicloIA(ia).rechazo_st_destino">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
-                    <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)" title="Revisar informe IA">
+                    <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)"
+                            :title="ultimoCicloIA(ia).nota_rechazo_st ? 'Admin corrigió — revisar y confirmar' : 'Revisar informe IA'">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <span class="st-sd-badge"></span>
+                      <!-- Puntito rojo: primera revisión -->
+                      <span v-if="!ultimoCicloIA(ia).nota_rechazo_st" class="st-sd-badge"></span>
+                      <!-- Outline+tilde: admin ya corrigió después del rechazo ST -->
+                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st"
+                            class="nota-correc--verificando"
+                            style="position:absolute; top:-6px; right:-6px; z-index:11;">
+                        <i class="bi bi-sticky" style="font-size:11px;"></i>
+                        <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
+                      </span>
                     </button>
                     <div v-if="popupSTIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">

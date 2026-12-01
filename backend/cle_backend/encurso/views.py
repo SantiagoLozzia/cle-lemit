@@ -2013,7 +2013,6 @@ class SubirInformeServicioCicloIA(APIView):
         ciclo_ia.revision_confirmada = False
         ciclo_ia.corregir = False
         ciclo_ia.pdf_confirmado_admin = False
-        ciclo_ia.nota_rechazo_st = None
         ciclo_ia.rechazo_st_destino = None
         ciclo_ia.nota_rechazo_area = None
         ciclo_ia.rechazo_area_destino = None
@@ -2093,6 +2092,7 @@ class ConfirmarRevisionCicloIA(APIView):
         ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
         ciclo_ia.historial_correcciones.filter(estado='pendiente').update(estado='confirmada')
         ciclo_ia.revision_confirmada = True
+        ciclo_ia.nota_rechazo_st = None
         ciclo_ia.save()
         solicitud = ciclo_ia.nro_solicitudInterarea
         _log(request, 'confirmar_revision_ia',
