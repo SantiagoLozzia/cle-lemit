@@ -1449,7 +1449,6 @@ class SubirInformeServicioCiclo(APIView):
         ciclo.firma_responsable_area = False
         ciclo.firma_direccion = False
         ciclo.corregir = False
-        ciclo.nota_rechazo_st = None
         ciclo.rechazo_st_destino = None
         ciclo.rechazo_area_destino = None
         ciclo.nota_rechazo_area = None
@@ -1502,6 +1501,7 @@ class ConfirmarRevisionCiclo(APIView):
         ciclo = get_object_or_404(CicloInforme, id=ciclo_id)
         ciclo.historial_correcciones.filter(estado='pendiente').update(estado='confirmada')
         ciclo.revision_confirmada = True
+        ciclo.nota_rechazo_st = None
         ciclo.save()
         _log(request, 'confirmar_revision_st',
              f'Revisión ST confirmada — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',

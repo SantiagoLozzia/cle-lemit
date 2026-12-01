@@ -1195,13 +1195,13 @@
                 <template v-if="ciclo.adjunto_informeServicio && !ciclo.revision_confirmada && !ciclo.firma_responsable_area && !ciclo.firma_direccion && !ciclo.corregir && (!ciclo.rechazo_area_destino || ciclo.rechazo_area_destino === 'st') && !ciclo.rechazo_st_destino">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupST(ciclo.id)"
-                            :title="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'st' && c.estado === 'pendiente') && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area') ? 'Admin corrigió — revisar y confirmar' : stReemplazadoIds.has(ciclo.id) ? 'Archivo reemplazado — abrí para confirmar' : 'Informe ST ' + ciclo.numero">
+                            :title="ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area') ? 'Admin corrigió — revisar y confirmar' : stReemplazadoIds.has(ciclo.id) ? 'Archivo reemplazado — abrí para confirmar' : 'Informe ST ' + ciclo.numero">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <!-- Puntito rojo: primera revisión sin historial de corrección -->
-                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area' && !(ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'st' && c.estado === 'pendiente'))" class="st-sd-badge"></span>
+                      <!-- Puntito rojo: primera revisión sin rechazo previo -->
+                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area' && !ciclo.nota_rechazo_st" class="st-sd-badge"></span>
                       <span v-if="stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge st-sd-badge--confirmar"></span>
                       <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
-                      <span v-if="ciclo.historial_correcciones && ciclo.historial_correcciones.some(c => c.tipo === 'st' && c.estado === 'pendiente') && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
+                      <span v-if="ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
                             class="nota-correc--verificando"
                             style="position:absolute; top:-6px; right:-6px; z-index:11;">
                         <i class="bi bi-sticky" style="font-size:11px;"></i>
@@ -4117,9 +4117,6 @@
           api.get('/encurso/obtener_todoencurso/')
             .then(response => {
               const data = response.data;
-              // DEBUG: mostrar correcciones ST pendientes
-              const conCorr = (data.ciclos || []).filter(c => c.historial_correcciones && c.historial_correcciones.some(x => x.tipo === 'st' && x.estado === 'pendiente'));
-              if (conCorr.length) console.log('[DEBUG] ciclos con correc ST pendiente:', conCorr.map(c => ({ id: c.id, tipo: c.tipo, hist: c.historial_correcciones })));
               lastFingerprint = computeFingerprint(data);
 
               // Obtener el área temática del usuario
