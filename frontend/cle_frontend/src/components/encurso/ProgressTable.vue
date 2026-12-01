@@ -119,7 +119,7 @@
             <th v-if="isAreaJefe || isAreaStandard" class="align-middle text-center">N°</th>
             <th v-if="isAreaJefe || isAreaStandard" class="add-border-right align-middle text-center">OS</th>
             <!-- Subcolumnas de Inter Area -->
-            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Área IA</th>
+            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:140px;">Área IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Informe IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Registros IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:120px;">Tipo IA</th>
@@ -7642,10 +7642,9 @@
 
   .ia-area-label {
     color: #555;
-    font-size: 0.72rem;
-    word-break: break-word;
-    overflow-wrap: break-word;
-    line-height: 1.1;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    line-height: 1.2;
   }
 
   .ia-estado {
