@@ -122,14 +122,14 @@
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:140px;">Área IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Informe IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Registros IA</th>
-            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:120px;">Tipo IA</th>
+            <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="width:120px; min-width:120px;">Tipo IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="add-border-right align-middle text-center">Plazo IA</th>
             <!-- Subcolumnas de Informe de Area -->
             <th class="align-middle text-center">Fecha</th>
             <th class="align-middle text-center">Solicitante</th>
             <th class="align-middle text-center">Informe Area</th>
             <th class="align-middle text-center">Registros de Ensayo</th>
-            <th class="align-middle text-center">Tipo</th>
+            <th class="align-middle text-center" style="width:120px; min-width:120px;">Tipo</th>
             <th class="add-border-right align-middle text-center">Plazo</th>
             <!-- Subcolumnas de Administracion -->
             <th class="add-border-right align-middle text-center">Formato</th>
@@ -629,7 +629,7 @@
             <td v-if="isTecnologicoOrDireccionOrArea">
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id" class="ciclo-row" style="height:50px">
                 <span class="badge"
-                      :style="'background-color:' + (['complementario','final'].includes(ia.tipo) ? '#026290' : '#dbedf5') + '; color:' + (['complementario','final'].includes(ia.tipo) ? '#fff' : '#026290') + '; font-size:10px;' + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :style="'background-color:' + (['complementario','final'].includes(ia.tipo) ? '#026290' : '#dbedf5') + '; color:' + (['complementario','final'].includes(ia.tipo) ? '#fff' : '#026290') + '; font-size:10px; white-space:nowrap;' + (esPrincipalDeIA(ia) ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="esPrincipalDeIA(ia) ? 'Cambiar tipo' : tipoIALabel(ia.tipo)"
                       @click.stop="esPrincipalDeIA(ia) && abrirModalTipoIA(ia, fila)">
                   {{ tipoIALabel(ia.tipo) }}
@@ -811,12 +811,12 @@
               <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('t-ph-' + slot.tipo + '-' + slot.numero)" class="ciclo-row">
                 <span v-if="slot.ciclo && slot.ciclo.adjunto_informeArea"
                       class="badge"
-                      :style="'background-color:#dbedf5; color:#026290; font-size:10px;' + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
+                      :style="'background-color:#dbedf5; color:#026290; font-size:10px; white-space:nowrap;' + ((isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? ' cursor:pointer; text-decoration:underline dotted;' : '')"
                       :title="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio ? 'Cambiar tipo' : ''"
                       @click.stop="(isAreaJefe || isAreaStandard) && esMiAreaEsteFila(fila) && !slot.ciclo.firma_direccion && !slot.ciclo.adjunto_informeServicio && cambiarTipoCiclo(slot.ciclo, fila)">
                   {{ slot.ciclo.tipo === 'complementario' ? 'Compl.' : slot.ciclo.tipo === 'final' ? 'Final' : 'Parcial' }}
                 </span>
-                <span v-else-if="!slot.ciclo" class="badge" style="background-color:#dbedf5; color:#026290; font-size:10px; opacity:0.45;">
+                <span v-else-if="!slot.ciclo" class="badge" style="background-color:#dbedf5; color:#026290; font-size:10px; white-space:nowrap; opacity:0.45;">
                   {{ slot.tipo === 'complementario' ? 'Compl.' : slot.tipo === 'final' ? 'Final' : 'Parcial' }}
                 </span>
               </div>
