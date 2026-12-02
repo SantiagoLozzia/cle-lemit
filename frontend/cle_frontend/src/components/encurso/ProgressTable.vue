@@ -1166,7 +1166,7 @@
                     <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)"
                             :title="ultimoCicloIA(ia).nota_rechazo_st ? 'Admin corrigió — revisar y confirmar' : 'Revisar informe IA'">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <span v-if="!ultimoCicloIA(ia).nota_rechazo_st" class="st-sd-badge"></span>
+                      <span v-if="!ultimoCicloIA(ia).nota_rechazo_st && ultimoCicloIA(ia).rechazo_destino !== 'administracion'" class="st-sd-badge"></span>
                     </button>
                     <!-- Outline+tilde: admin ya corrigió después del rechazo ST -->
                     <span v-if="ultimoCicloIA(ia).nota_rechazo_st"
@@ -1208,8 +1208,8 @@
                             :title="ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area') ? 'Admin corrigió — revisar y confirmar' : stReemplazadoIds.has(ciclo.id) ? 'Archivo reemplazado — abrí para confirmar' : 'Informe ST ' + ciclo.numero">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                       <!-- Puntito rojo: primera revisión sin rechazo previo -->
-                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area' && !ciclo.nota_rechazo_st" class="st-sd-badge"></span>
-                      <span v-if="stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge st-sd-badge--confirmar"></span>
+                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_destino !== 'administracion' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area' && !ciclo.nota_rechazo_st" class="st-sd-badge"></span>
+                      <span v-if="stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_destino !== 'administracion' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge st-sd-badge--confirmar"></span>
                       <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
                       <span v-if="ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
                             class="nota-correc--verificando"
