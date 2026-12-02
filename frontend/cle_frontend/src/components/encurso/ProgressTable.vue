@@ -3350,7 +3350,7 @@
 
     <!-- Modales Archivo -->
     <!-- Modal Historial del circuito -->
-    <div class="modal" :class="{ 'show': mostrarModalHistorial }" id="modalHistorial">
+    <div class="modal" :class="{ 'show': mostrarModalHistorial }" id="modalHistorial" @click.self="cerrarModalHistorial">
       <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
@@ -3382,9 +3382,6 @@
               </li>
               <li class="historial-fade-fondo" aria-hidden="true"></li>
             </ul>
-          </div>
-          <div class="modal-footer justify-content-end">
-            <button type="button" class="btn btn-sm btn-outline-secondary" @click="cerrarModalHistorial">Cerrar</button>
           </div>
         </div>
       </div>
@@ -6628,7 +6625,8 @@
         // ESC cierra cualquier modal de rechazo abierto
         const handleEscRechazo = (e) => {
           if (e.key !== 'Escape') return;
-          if (mostrarModalRechazoDireccion.value) cerrarModalRechazoDireccion();
+          if (mostrarModalHistorial.value) cerrarModalHistorial();
+          else if (mostrarModalRechazoDireccion.value) cerrarModalRechazoDireccion();
           else if (mostrarModalRechazoArea.value) cerrarModalRechazoArea();
           else if (mostrarModalRechazoST.value) cerrarModalRechazoST();
           else if (mostrarModalRechazoAPIA.value) cerrarModalRechazoAPIA();
@@ -8355,7 +8353,7 @@
 
 /* Modal Historial — timeline */
 /* Timeline: línea corre por el centro de los puntos */
-.historial-timeline { position: relative; padding-left: 28px; }
+.historial-timeline { position: relative; padding-left: 28px !important; }
 .historial-timeline::before {
   content: '';
   position: absolute;
