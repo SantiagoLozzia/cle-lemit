@@ -2935,7 +2935,7 @@
     </div>
 
     <!-- Modal Rechazo Responsable Área -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea" @click.self="cerrarModalRechazoArea">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -2943,42 +2943,40 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoArea"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted small mb-3">
-              El informe volverá al paso seleccionado. Si elegís <strong>Área</strong>, el informe de Administración/ST se conserva y podrás volver a firmarlo o rechazarlo nuevamente.
+            <p class="text-muted mb-3" style="font-size:13px;">
+              El informe volverá al paso seleccionado. El formato institucional se conserva en todos los casos.
             </p>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex gap-3">
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAreaDestino" value="st"> &nbsp;Servicios Tecnológicos
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAreaDestino" value="area"> Área
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAreaDestino" value="administracion"> &nbsp;Administración
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAreaDestino" value="administracion"> Administración
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAreaDestino" value="area"> &nbsp;Área
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAreaDestino" value="st"> Servicios Tecnológicos
                 </label>
               </div>
             </div>
             <div class="mb-2">
-              <label class="form-label fw-semibold">Nota de corrección:</label>
+              <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoAreaNota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
+              <p v-if="errorMotivoRechazoArea" class="text-danger small mt-1">{{ errorMotivoRechazoArea }}</p>
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoArea"
-                    :disabled="!rechazoAreaDestino || !rechazoAreaNota.trim()">
-              <i class="bi bi-x-circle"></i> Rechazar
-            </button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalRechazoArea">Cancelar</button>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoArea" style="min-width:110px;">Cancelar</button>
+            <button type="button" class="btn btn-danger" @click="confirmarRechazoArea" style="min-width:110px;">Rechazar firma</button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Modal Rechazo Firma AP -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA" @click.self="cerrarModalRechazoAPIA">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -2986,35 +2984,33 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoAPIA"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted small mb-3">
+            <p class="text-muted mb-3" style="font-size:13px;">
               El informe volverá al paso seleccionado. La firma del Jefe Inter-Área se borra en todos los casos.
             </p>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex gap-3 flex-wrap">
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="st"> &nbsp;Servicios Tecnológicos
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAPIADestino" value="area"> Inter-Área
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="administracion"> &nbsp;Administración
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAPIADestino" value="administracion"> Administración
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="area"> &nbsp;Inter-Área
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAPIADestino" value="st"> Servicios Tecnológicos
                 </label>
               </div>
             </div>
             <div class="mb-2">
-              <label class="form-label fw-semibold">Nota de corrección (opcional):</label>
-              <textarea v-model="rechazoAPIANota" class="form-control" rows="3"
+              <label class="form-label fw-semibold">Motivo del rechazo:</label>
+              <textarea v-model="rechazoAPIANota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
+              <p v-if="errorMotivoRechazoAPIA" class="text-danger small mt-1">{{ errorMotivoRechazoAPIA }}</p>
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoAPIA"
-                    :disabled="!rechazoAPIADestino">
-              <i class="bi bi-x-circle"></i> Rechazar
-            </button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalRechazoAPIA">Cancelar</button>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoAPIA" style="min-width:110px;">Cancelar</button>
+            <button type="button" class="btn btn-danger" @click="confirmarRechazoAPIA" style="min-width:110px;">Rechazar firma</button>
           </div>
         </div>
       </div>
@@ -3203,7 +3199,7 @@
     </div>
 
     <!-- Modal Rechazo ST -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST" @click.self="cerrarModalRechazoST">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -3211,33 +3207,30 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoST"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted small mb-3">
+            <p class="text-muted mb-3" style="font-size:13px;">
               El informe volverá al paso seleccionado para su corrección.
             </p>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex gap-3">
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoSTDestino" value="administracion"> &nbsp;Administración
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoSTDestino" value="area"> Área
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoSTDestino" value="area"> &nbsp;Área
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoSTDestino" value="administracion"> Administración
                 </label>
               </div>
             </div>
             <div class="mb-2">
-              <label class="form-label fw-semibold">Nota de corrección:</label>
+              <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoSTNota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
+              <p v-if="errorMotivoRechazoST" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-danger"
-                    @click="confirmarRechazoST"
-                    :disabled="!rechazoSTDestino || !rechazoSTNota.trim()">
-              <i class="bi bi-x-circle"></i> Rechazar
-            </button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalRechazoST">Cancelar</button>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoST" style="min-width:110px;">Cancelar</button>
+            <button type="button" class="btn btn-danger" @click="confirmarRechazoST" style="min-width:110px;">Rechazar informe</button>
           </div>
         </div>
       </div>
@@ -3270,41 +3263,39 @@
     </div>
 
     <!-- Modal Rechazo Dirección -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion" @click.self="cerrarModalRechazoDireccion">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
-            <h5 class="modal-title" style="color:#026290;">Rechazar Informe</h5>
+            <h5 class="modal-title" style="color:#026290;">Rechazar Firma — Dirección</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoDireccion"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted small mb-3">El informe volverá al paso seleccionado para su corrección.</p>
+            <p class="text-muted mb-3" style="font-size:13px;">El informe volverá al paso seleccionado para su corrección.</p>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex gap-3">
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoDireccionDestino" value="st"> &nbsp;Servicios Tecnológicos
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoDireccionDestino" value="area"> Área
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoDireccionDestino" value="administracion"> &nbsp;Administración
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoDireccionDestino" value="administracion"> Administración
                 </label>
-                <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoDireccionDestino" value="area"> &nbsp;Área
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoDireccionDestino" value="st"> Servicios Tecnológicos
                 </label>
               </div>
             </div>
             <div class="mb-2">
-              <label class="form-label fw-semibold">Nota de corrección:</label>
+              <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoDireccionNota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
+              <p v-if="errorMotivoRechazoDireccion" class="text-danger small mt-1">{{ errorMotivoRechazoDireccion }}</p>
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoDireccion"
-                    :disabled="!rechazoDireccionDestino || !rechazoDireccionNota.trim()">
-              <i class="bi bi-x-circle"></i> Rechazar
-            </button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalRechazoDireccion">Cancelar</button>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoDireccion" style="min-width:110px;">Cancelar</button>
+            <button type="button" class="btn btn-danger" @click="confirmarRechazoDireccion" style="min-width:110px;">Rechazar firma</button>
           </div>
         </div>
       </div>
@@ -3954,22 +3945,25 @@
       const mostrarModalRechazoDireccion = ref(false);
       const mostrarModalVerRechazo = ref(false);
       const cicloVerRechazo = ref(null);
-      const rechazoDireccionDestino = ref('st');
+      const rechazoDireccionDestino = ref(null);
       const rechazoDireccionNota = ref('');
+      const errorMotivoRechazoDireccion = ref('');
 
       // Setup Rechazo Área
       const mostrarModalRechazoArea = ref(false);
       const mostrarModalVerRechazoArea = ref(false);
       const cicloVerRechazoArea = ref(null);
-      const rechazoAreaDestino = ref('st');
+      const rechazoAreaDestino = ref(null);
       const rechazoAreaNota = ref('');
+      const errorMotivoRechazoArea = ref('');
 
       // Setup Rechazo ST
       const mostrarModalRechazoST = ref(false);
       const mostrarModalVerRechazoST = ref(false);
       const cicloVerRechazoST = ref(null);
-      const rechazoSTDestino = ref('administracion');
+      const rechazoSTDestino = ref(null);
       const rechazoSTNota = ref('');
+      const errorMotivoRechazoST = ref('');
 
       // Setup Direccion - Firma
       const mostrarModalFirmaDireccion = ref(false);
@@ -6384,22 +6378,34 @@
         // Rechazo Firma AP (Área Principal)
         const mostrarModalRechazoAPIA = ref(false);
         const rechazoAPIANota = ref('');
-        const rechazoAPIADestino = ref('area');
+        const rechazoAPIADestino = ref(null);
+        const errorMotivoRechazoAPIA = ref('');
         const cicloIAParaRechazoAP = ref(null);
 
         const abrirModalRechazoAPIA = (cicloIA) => {
           cicloIAParaRechazoAP.value = cicloIA;
-          rechazoAPIADestino.value = 'area';
+          rechazoAPIADestino.value = null;
           rechazoAPIANota.value = '';
+          errorMotivoRechazoAPIA.value = '';
           mostrarModalRechazoAPIA.value = true;
         };
         const cerrarModalRechazoAPIA = () => {
           mostrarModalRechazoAPIA.value = false;
           cicloIAParaRechazoAP.value = null;
+          errorMotivoRechazoAPIA.value = '';
         };
         const confirmarRechazoAPIA = async () => {
           const ciclo = cicloIAParaRechazoAP.value;
           if (!ciclo) return;
+          if (!rechazoAPIADestino.value) {
+            errorMotivoRechazoAPIA.value = 'Elegí un destino';
+            return;
+          }
+          if (!rechazoAPIANota.value.trim()) {
+            errorMotivoRechazoAPIA.value = 'Escribí el motivo del rechazo';
+            return;
+          }
+          errorMotivoRechazoAPIA.value = '';
           try {
             await api.put(`/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_ap/`, {
               destino: rechazoAPIADestino.value,
@@ -6422,20 +6428,23 @@
         const abrirModalRechazoDireccion = (ciclo) => {
           cicloSeleccionado.value = ciclo;
           cicloIsIA.value = false;
-          rechazoDireccionDestino.value = 'st';
+          rechazoDireccionDestino.value = null;
           rechazoDireccionNota.value = '';
+          errorMotivoRechazoDireccion.value = '';
           mostrarModalRechazoDireccion.value = true;
         };
         const abrirModalRechazoDireccionIA = (cicloIA) => {
           cicloSeleccionado.value = cicloIA;
           cicloIsIA.value = true;
-          rechazoDireccionDestino.value = 'st';
+          rechazoDireccionDestino.value = null;
           rechazoDireccionNota.value = '';
+          errorMotivoRechazoDireccion.value = '';
           mostrarModalRechazoDireccion.value = true;
         };
         const cerrarModalRechazoDireccion = () => {
           mostrarModalRechazoDireccion.value = false;
           cicloIsIA.value = false;
+          errorMotivoRechazoDireccion.value = '';
         };
         const abrirModalVerRechazo = (ciclo) => {
           cicloVerRechazo.value = ciclo;
@@ -6444,6 +6453,15 @@
         const confirmarRechazoDireccion = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
+          if (!rechazoDireccionDestino.value) {
+            errorMotivoRechazoDireccion.value = 'Elegí un destino';
+            return;
+          }
+          if (!rechazoDireccionNota.value.trim()) {
+            errorMotivoRechazoDireccion.value = 'Escribí el motivo del rechazo';
+            return;
+          }
+          errorMotivoRechazoDireccion.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_direccion/`
@@ -6469,20 +6487,23 @@
         const abrirModalRechazoArea = (ciclo) => {
           cicloSeleccionado.value = ciclo;
           cicloIsIA.value = false;
-          rechazoAreaDestino.value = 'st';
+          rechazoAreaDestino.value = null;
           rechazoAreaNota.value = '';
+          errorMotivoRechazoArea.value = '';
           mostrarModalRechazoArea.value = true;
         };
         const abrirModalRechazoAreaIA = (cicloIA) => {
           cicloSeleccionado.value = cicloIA;
           cicloIsIA.value = true;
-          rechazoAreaDestino.value = 'st';
+          rechazoAreaDestino.value = null;
           rechazoAreaNota.value = '';
+          errorMotivoRechazoArea.value = '';
           mostrarModalRechazoArea.value = true;
         };
         const cerrarModalRechazoArea = () => {
           mostrarModalRechazoArea.value = false;
           cicloIsIA.value = false;
+          errorMotivoRechazoArea.value = '';
         };
         const abrirModalVerRechazoArea = (ciclo) => {
           cicloVerRechazoArea.value = ciclo;
@@ -6491,6 +6512,15 @@
         const confirmarRechazoArea = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
+          if (!rechazoAreaDestino.value) {
+            errorMotivoRechazoArea.value = 'Elegí un destino';
+            return;
+          }
+          if (!rechazoAreaNota.value.trim()) {
+            errorMotivoRechazoArea.value = 'Escribí el motivo del rechazo';
+            return;
+          }
+          errorMotivoRechazoArea.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_area/`
@@ -6516,20 +6546,23 @@
         const abrirModalRechazoST = (ciclo) => {
           cicloSeleccionado.value = ciclo;
           cicloIsIA.value = false;
-          rechazoSTDestino.value = 'administracion';
+          rechazoSTDestino.value = null;
           rechazoSTNota.value = '';
+          errorMotivoRechazoST.value = '';
           mostrarModalRechazoST.value = true;
         };
         const abrirModalRechazoSTIA = (cicloIA) => {
           cicloSeleccionado.value = cicloIA;
           cicloIsIA.value = true;
-          rechazoSTDestino.value = 'administracion';
+          rechazoSTDestino.value = null;
           rechazoSTNota.value = '';
+          errorMotivoRechazoST.value = '';
           mostrarModalRechazoST.value = true;
         };
         const cerrarModalRechazoST = () => {
           mostrarModalRechazoST.value = false;
           cicloIsIA.value = false;
+          errorMotivoRechazoST.value = '';
         };
         const abrirModalVerRechazoST = (ciclo) => {
           cicloVerRechazoST.value = ciclo;
@@ -6538,6 +6571,15 @@
         const confirmarRechazoST = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
+          if (!rechazoSTDestino.value) {
+            errorMotivoRechazoST.value = 'Elegí un destino';
+            return;
+          }
+          if (!rechazoSTNota.value.trim()) {
+            errorMotivoRechazoST.value = 'Escribí el motivo del rechazo';
+            return;
+          }
+          errorMotivoRechazoST.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_revision_st/`
@@ -6558,6 +6600,17 @@
             setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
         };
+
+        // ESC cierra cualquier modal de rechazo abierto
+        const handleEscRechazo = (e) => {
+          if (e.key !== 'Escape') return;
+          if (mostrarModalRechazoDireccion.value) cerrarModalRechazoDireccion();
+          else if (mostrarModalRechazoArea.value) cerrarModalRechazoArea();
+          else if (mostrarModalRechazoST.value) cerrarModalRechazoST();
+          else if (mostrarModalRechazoAPIA.value) cerrarModalRechazoAPIA();
+        };
+        onMounted(() => { document.addEventListener('keydown', handleEscRechazo); });
+        onUnmounted(() => { document.removeEventListener('keydown', handleEscRechazo); });
 
         // Historial del circuito
         const mostrarModalHistorial = ref(false);
@@ -7080,24 +7133,24 @@
         startSignatureDirTouch, drawSignatureDirTouch, limpiarFirmaDir,
         // Rechazo Dirección
         mostrarModalRechazoDireccion, mostrarModalVerRechazo, cicloVerRechazo,
-        rechazoDireccionDestino, rechazoDireccionNota,
+        rechazoDireccionDestino, rechazoDireccionNota, errorMotivoRechazoDireccion,
         abrirModalRechazoDireccion, cerrarModalRechazoDireccion,
         abrirModalVerRechazo, confirmarRechazoDireccion,
         // Rechazo Área
         mostrarModalRechazoArea, mostrarModalVerRechazoArea, cicloVerRechazoArea,
-        rechazoAreaDestino, rechazoAreaNota,
+        rechazoAreaDestino, rechazoAreaNota, errorMotivoRechazoArea,
         abrirModalRechazoArea, cerrarModalRechazoArea,
         abrirModalVerRechazoArea, confirmarRechazoArea,
         // Rechazo ST
         mostrarModalRechazoST, mostrarModalVerRechazoST, cicloVerRechazoST,
-        rechazoSTDestino, rechazoSTNota,
+        rechazoSTDestino, rechazoSTNota, errorMotivoRechazoST,
         abrirModalRechazoST, cerrarModalRechazoST,
         abrirModalVerRechazoST, confirmarRechazoST,
         abrirModalRechazoSTIA,
         // Rechazo Área IA
         abrirModalRechazoAreaIA,
         // Rechazo Firma AP (Área Principal)
-        mostrarModalRechazoAPIA, rechazoAPIANota, rechazoAPIADestino,
+        mostrarModalRechazoAPIA, rechazoAPIANota, rechazoAPIADestino, errorMotivoRechazoAPIA,
         abrirModalRechazoAPIA, cerrarModalRechazoAPIA, confirmarRechazoAPIA,
         // Rechazo Dirección IA
         abrirModalRechazoDireccionIA,
