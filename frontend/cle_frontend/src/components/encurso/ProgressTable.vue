@@ -2981,17 +2981,23 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#ffc107;">
-            <h5 class="modal-title" style="color:#b8860b;">Rechazar Firma — Área Principal</h5>
+          <div class="modal-header" style="border-bottom-color:#026290;">
+            <h5 class="modal-title" style="color:#026290;">Rechazar Firma — Área Principal</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoAPIA"></button>
           </div>
           <div class="modal-body">
             <p class="text-muted small mb-3">
-              La firma del área principal será removida. Si elegís <strong>Área</strong>, también se borra la firma del jefe inter-área y deberá volver a firmar.
+              El informe volverá al paso seleccionado. La firma del Jefe Inter-Área se borra en todos los casos.
             </p>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex gap-3">
+              <div class="d-flex gap-3 flex-wrap">
+                <label style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAPIADestino" value="st"> &nbsp;Servicios Tecnológicos
+                </label>
+                <label style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoAPIADestino" value="administracion"> &nbsp;Administración
+                </label>
                 <label style="cursor:pointer;">
                   <input type="radio" v-model="rechazoAPIADestino" value="area"> &nbsp;Jefe Inter-Área
                 </label>
@@ -3000,11 +3006,12 @@
             <div class="mb-2">
               <label class="form-label fw-semibold">Nota de corrección (opcional):</label>
               <textarea v-model="rechazoAPIANota" class="form-control" rows="3"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#ffc107;"></textarea>
+                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoAPIA">
+            <button type="button" class="btn btn-danger" @click="confirmarRechazoAPIA"
+                    :disabled="!rechazoAPIADestino">
               <i class="bi bi-x-circle"></i> Rechazar
             </button>
             <button type="button" class="btn btn-secondary" @click="cerrarModalRechazoAPIA">Cancelar</button>

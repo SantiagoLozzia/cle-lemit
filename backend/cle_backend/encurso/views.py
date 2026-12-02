@@ -2368,24 +2368,35 @@ class RechazarFirmaResponsableAPCicloIA(APIView):
         except AttributeError:
             return JsonResponse({'error': 'No tiene permisos.'}, status=403)
 
-        destino = request.data.get('destino', 'area')
+        destino = request.data.get('destino', 'area')  # 'area', 'administracion', 'st'
         nota = request.data.get('nota_rechazo', '')
 
+        # Siempre se borran firma AP y Dirección
         if ciclo_ia.adjunto_firmado_ap:
             ciclo_ia.adjunto_firmado_ap.delete(save=False)
             ciclo_ia.adjunto_firmado_ap = None
         if ciclo_ia.adjunto_firmado_direccion:
             ciclo_ia.adjunto_firmado_direccion.delete(save=False)
             ciclo_ia.adjunto_firmado_direccion = None
-
         ciclo_ia.firma_responsable_ap = False
         ciclo_ia.firma_direccion = False
 
-        if destino == 'area':
-            if ciclo_ia.adjunto_firmado_area:
-                ciclo_ia.adjunto_firmado_area.delete(save=False)
-                ciclo_ia.adjunto_firmado_area = None
-            ciclo_ia.firma_responsable_area = False
+        # También se borra firma del Jefe IA en todos los casos
+        if ciclo_ia.adjunto_firmado_area:
+            ciclo_ia.adjunto_firmado_area.delete(save=False)
+            ciclo_ia.adjunto_firmado_area = None
+        ciclo_ia.firma_responsable_area = False
+
+        if destino in ('administracion', 'st'):
+            # Volver antes del PDF: borrar PDF generado
+            if ciclo_ia.adjunto_informeServicio_pdf:
+                ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
+                ciclo_ia.adjunto_informeServicio_pdf = None
+            ciclo_ia.pdf_confirmado_admin = False
+
+        if destino == 'st':
+            # Volver a revisión ST: resetear confirmación
+            ciclo_ia.revision_confirmada = False
 
         ciclo_ia.nota_rechazo_area = nota
         ciclo_ia.rechazo_area_destino = destino
