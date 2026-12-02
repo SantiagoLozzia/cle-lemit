@@ -1465,7 +1465,7 @@
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupDirIAId = null" title="Ver PDF firmado AP">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCicloIA(ultimoCicloIA(ia)); popupDirIAId = null" title="Firmar">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCicloIA(ultimoCicloIA(ia), ia, fila); popupDirIAId = null" title="Firmar">
                         <i class="bi bi-pen"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoDireccionIA(ultimoCicloIA(ia)); popupDirIAId = null" title="Rechazar">
@@ -1495,7 +1495,7 @@
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ciclo.adjunto_firmado_area || ciclo.adjunto_informeServicio_pdf); popupDirId = null" title="Ver informe PDF firmado por área">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCiclo(ciclo); popupDirId = null" title="Firmar">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCiclo(ciclo, fila); popupDirId = null" title="Firmar">
                         <i class="bi bi-pen"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoDireccion(ciclo); popupDirId = null" title="Rechazar">
@@ -6145,6 +6145,8 @@
       const cicloIAParaFirmaArea = ref(null);
       const cicloIAParaFirmaAP = ref(null);
       const cicloIAParaFirmaDireccion = ref(null);
+      const iaParaFirmaDireccion = ref(null);
+      const filaParaFirmaDireccion = ref(null);
       const cicloIsIA = ref(false);
       const popupAPIAId = ref(null);
 
@@ -6216,19 +6218,6 @@
       const confirmarRevisionCicloIA = async (ia, fila) => {
         const cicloIA = ultimoCicloIA(ia);
         if (!cicloIA) return;
-        // Regla de negocio: si es complementario, no puede confirmarse mientras haya parciales sin revisión ST
-        if (ia.tipo === 'complementario' && fila) {
-          const hayParcialesPendientes = fila.solicitudes_interarea.some(s =>
-            s.tipo === 'parcial' && (!ultimoCicloIA(s) || !ultimoCicloIA(s).revision_confirmada)
-          );
-          if (hayParcialesPendientes) {
-            popupSTIAId.value = null;
-            warningAlertMsg.value = 'No se puede confirmar el inter-área complementario: todavía hay informes parciales inter-área pendientes de revisión ST en este circuito.';
-            showWarningAlert.value = true;
-            setTimeout(() => { showWarningAlert.value = false; }, 7000);
-            return;
-          }
-        }
         popupSTIAId.value = null;
         try {
           await api.put(`/encurso/ia/ciclo/${cicloIA.id}/confirmar_revision/`);
@@ -6273,8 +6262,10 @@
         nextTick(() => limpiarFirma());
       };
 
-      const abrirModalFirmaDireccionCicloIA = (cicloIA) => {
+      const abrirModalFirmaDireccionCicloIA = (cicloIA, ia, fila) => {
         cicloIAParaFirmaDireccion.value = cicloIA;
+        iaParaFirmaDireccion.value = ia || null;
+        filaParaFirmaDireccion.value = fila || null;
         mostrarModalFirmaDireccion.value = true;
         nextTick(() => limpiarFirmaDir());
       };
@@ -6321,8 +6312,10 @@
       };
 
       // Dirección - Firma por Ciclo
-      const abrirModalFirmaDireccionCiclo = (ciclo) => {
+      const abrirModalFirmaDireccionCiclo = (ciclo, fila) => {
         cicloSeleccionado.value = ciclo;
+        iaParaFirmaDireccion.value = null;
+        filaParaFirmaDireccion.value = fila || null;
         mostrarModalFirmaDireccion.value = true;
         nextTick(() => limpiarFirmaDir());
       };
@@ -6335,6 +6328,27 @@
         const isIA = !!cicloIAParaFirmaDireccion.value;
         const obj = isIA ? cicloIAParaFirmaDireccion.value : cicloSeleccionado.value;
         if (!obj || (!firmaUsuarioUrl.value && !firmaHechaDir.value)) return;
+
+        // Regla: complementario no puede firmarse hasta que todos los parciales tengan firma de Dirección
+        const fila = filaParaFirmaDireccion.value;
+        const esComplementario = isIA
+          ? iaParaFirmaDireccion.value?.tipo === 'complementario'
+          : obj.tipo === 'complementario';
+        if (esComplementario && fila) {
+          const parcialIAPendiente = fila.solicitudes_interarea?.some(s => {
+            if (s.tipo !== 'parcial') return false;
+            const c = ultimoCicloIA(s);
+            return !c || !c.firma_direccion;
+          });
+          const parcialAreaPendiente = fila.ciclos?.some(c => c.tipo === 'parcial' && !c.firma_direccion);
+          if (parcialIAPendiente || parcialAreaPendiente) {
+            mostrarModalFirmaDireccion.value = false;
+            warningAlertMsg.value = 'No se puede firmar el complementario: todavía hay informes parciales (de área o inter-área) pendientes de firma de Dirección.';
+            showWarningAlert.value = true;
+            setTimeout(() => { showWarningAlert.value = false; }, 7000);
+            return;
+          }
+        }
         const payload = {};
         if (!firmaUsuarioUrl.value && firmaHechaDir.value) {
           payload.firma_imagen = signatureCanvasDir.value.toDataURL('image/png');
@@ -6348,6 +6362,8 @@
           mostrarModalFirmaDireccion.value = false;
           firmaHechaDir.value = false;
           cicloIAParaFirmaDireccion.value = null;
+          iaParaFirmaDireccion.value = null;
+          filaParaFirmaDireccion.value = null;
           fetchData();
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
