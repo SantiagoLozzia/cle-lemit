@@ -3359,7 +3359,7 @@
             </h5>
             <button type="button" class="btn-close" @click="cerrarModalHistorial"></button>
           </div>
-          <div class="modal-body p-0">
+          <div class="modal-body p-0" ref="historialBodyRef">
             <div v-if="historialCargando" class="text-center py-4 text-muted">
               <div class="spinner-border spinner-border-sm me-2"></div>Cargando...
             </div>
@@ -3367,12 +3367,14 @@
               Sin eventos registrados para este circuito.
             </div>
             <ul v-else class="historial-timeline list-unstyled mb-0 px-3 py-3">
-              <li v-for="ev in historialEventos" :key="ev.id" class="historial-item">
+              <li v-for="(ev, idx) in historialEventos" :key="ev.id"
+                  class="historial-item"
+                  :class="['historial-item--' + tipoEvento(ev.accion), { 'historial-item--ultimo': idx === historialEventos.length - 1 }]">
                 <div class="historial-dot"></div>
                 <div class="historial-contenido">
                   <div class="historial-accion">{{ labelAccion(ev.accion) }}</div>
-                  <div v-if="ev.descripcion" class="historial-desc text-muted small">{{ ev.descripcion }}</div>
-                  <div class="historial-meta small text-muted mt-1">
+                  <div v-if="limpiarDescripcion(ev.descripcion)" class="historial-desc">{{ limpiarDescripcion(ev.descripcion) }}</div>
+                  <div class="historial-meta mt-1">
                     <i class="bi bi-person me-1"></i>{{ ev.usuario_nombre }}
                     <span class="ms-2"><i class="bi bi-calendar3 me-1"></i>{{ formatHistorialFecha(ev.fecha) }}</span>
                   </div>
@@ -3380,8 +3382,8 @@
               </li>
             </ul>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="cerrarModalHistorial">Cerrar</button>
+          <div class="modal-footer justify-content-end">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="cerrarModalHistorial">Cerrar</button>
           </div>
         </div>
       </div>
@@ -6638,23 +6640,82 @@
         const historialCircuitoId = ref(null);
         const historialEventos = ref([]);
         const historialCargando = ref(false);
+        const historialBodyRef = ref(null);
 
         const LABEL_ACCIONES = {
-          crear_data_servicio:    'Solicitud de servicio creada',
-          crear_legajo:           'Legajo creado',
-          guardar_factura:        'Factura adjuntada',
-          subir_informe_area:     'Informe de área subido',
-          reemplazar_informe_area:'Informe de área reemplazado',
-          subir_registros:        'Registro de ensayo adjuntado',
-          crear_orden_servicio:   'Orden de servicio generada',
+          crear_data_servicio:         'Solicitud de servicio creada',
+          crear_legajo:                'Legajo creado',
+          subir_factura:               'Factura adjuntada',
+          guardar_factura:             'Factura adjuntada',
+          eliminar_factura:            'Factura eliminada',
+          subir_informe_area:          'Informe de área subido',
+          reemplazar_informe_area:     'Informe de área reemplazado',
+          eliminar_informe_area:       'Informe de área eliminado',
+          subir_registros:             'Registro de ensayo adjuntado',
+          subir_registro_ensayo:       'Registro de ensayo adjuntado',
+          eliminar_registro_ensayo:    'Registro de ensayo eliminado',
+          crear_orden_servicio:        'Orden de servicio generada',
+          confirmar_interarea_principal:'Área principal confirmó la inter-área',
+          cambiar_tipo_ia:             'Tipo de inter-área cambiado',
+          rechazar_interarea_principal:'Área principal rechazó la inter-área',
+          confirmar_informe_ap:        'Área principal aprobó el informe',
+          confirmar_registros_ap:      'Área principal aprobó los registros',
           subir_formato_institucional: 'Formato institucional subido',
-          revision_st:            'Revisión ST confirmada',
-          rechazar_revision_st:   'Revisión ST rechazada',
-          firma_area:             'Firma de Área confirmada',
-          rechazar_firma_area:    'Firma de Área rechazada',
-          firma_direccion:        'Firma de Dirección confirmada',
-          rechazar_firma_direccion:'Firma de Dirección rechazada',
-          archivar_circuito:      'Circuito archivado',
+          confirmar_revision_st:       'Revisión ST aprobada',
+          revision_st:                 'Revisión ST aprobada',
+          rechazar_revision_st:        'Revisión ST rechazada',
+          generar_pdf:                 'PDF generado',
+          firma_responsable_area:      'Firma de Área registrada',
+          firma_area:                  'Firma de Área registrada',
+          firma_direccion:             'Firma de Dirección registrada',
+          rechazar_firma_direccion:    'Firma de Dirección rechazada',
+          rechazar_firma_area:         'Firma de Área rechazada',
+          crear_ciclo_ia:              'Ciclo inter-área creado',
+          subir_informe_area_ia:       'Informe inter-área subido',
+          subir_registro_ensayo_ia:    'Registro de ensayo inter-área adjuntado',
+          eliminar_registro_ensayo_ia: 'Registro de ensayo inter-área eliminado',
+          subir_informe_servicio_ia:   'Informe de servicio inter-área subido',
+          generar_pdf_ia:              'PDF inter-área generado',
+          confirmar_revision_ia:       'Revisión ST inter-área aprobada',
+          rechazar_revision_st_ia:     'Revisión ST inter-área rechazada',
+          firma_responsable_area_ia:   'Firma del Jefe Inter-Área registrada',
+          rechazar_firma_area_ia:      'Firma del Jefe Inter-Área rechazada',
+          firma_responsable_ap_ia:     'Firma de Área Principal registrada',
+          rechazar_firma_ap_ia:        'Firma de Área Principal rechazada',
+          firma_direccion_ia:          'Firma de Dirección (inter-área) registrada',
+          rechazar_firma_direccion_ia: 'Firma de Dirección (inter-área) rechazada',
+          archivar_circuito:           'Circuito archivado',
+          desarchivar_circuito:        'Circuito desarchivado',
+        };
+
+        const ACCIONES_RECHAZO = new Set([
+          'rechazar_interarea_principal', 'rechazar_revision_st', 'rechazar_revision_st_ia',
+          'rechazar_firma_direccion', 'rechazar_firma_area', 'rechazar_firma_area_ia',
+          'rechazar_firma_ap_ia', 'rechazar_firma_direccion_ia',
+        ]);
+        const ACCIONES_FIRMA = new Set([
+          'firma_responsable_area', 'firma_area', 'firma_direccion',
+          'firma_responsable_area_ia', 'firma_responsable_ap_ia', 'firma_direccion_ia',
+        ]);
+        const ACCIONES_RUTINARIAS = new Set([
+          'subir_registro_ensayo', 'subir_registros', 'subir_registro_ensayo_ia',
+          'eliminar_registro_ensayo', 'eliminar_registro_ensayo_ia',
+          'eliminar_informe_area', 'eliminar_factura', 'cambiar_tipo_ia', 'crear_ciclo_ia',
+        ]);
+        const tipoEvento = (accion) => {
+          if (ACCIONES_RECHAZO.has(accion)) return 'rechazo';
+          if (ACCIONES_FIRMA.has(accion)) return 'firma';
+          if (accion === 'archivar_circuito' || accion === 'desarchivar_circuito') return 'archivo';
+          if (ACCIONES_RUTINARIAS.has(accion)) return 'rutinario';
+          return 'normal';
+        };
+
+        const limpiarDescripcion = (desc) => {
+          if (!desc) return '';
+          return desc
+            .replace(/[,—–-]*\s*circuito\s*#\d+/gi, '')
+            .replace(/[,—–-]+\s*$/, '')
+            .trim();
         };
 
         const labelAccion = (accion) => LABEL_ACCIONES[accion] || accion;
@@ -6680,6 +6741,10 @@
             console.error('Error al cargar historial:', e);
           } finally {
             historialCargando.value = false;
+            await nextTick();
+            if (historialBodyRef.value) {
+              historialBodyRef.value.scrollTop = historialBodyRef.value.scrollHeight;
+            }
           }
         };
 
@@ -7194,9 +7259,12 @@
         historialCircuitoId,
         historialEventos,
         historialCargando,
+        historialBodyRef,
         abrirModalHistorial,
         cerrarModalHistorial,
         labelAccion,
+        tipoEvento,
+        limpiarDescripcion,
         formatHistorialFecha,
         hayActualizaciones,
         refreshCargando,
@@ -8252,7 +8320,7 @@
 .historial-item {
   display: flex;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   position: relative;
 }
 .historial-dot {
@@ -8263,8 +8331,42 @@
   background: #026290;
   border: 3px solid #fff;
   box-shadow: 0 0 0 2px #026290;
-  margin-top: 1px;
+  margin-top: 2px;
   z-index: 1;
+}
+/* Rechazo: dot ámbar */
+.historial-item--rechazo .historial-dot {
+  background: #e67e22;
+  box-shadow: 0 0 0 2px #e67e22;
+}
+.historial-item--rechazo .historial-accion { color: #b8460b; }
+/* Firma: dot más grande */
+.historial-item--firma .historial-dot {
+  width: 21px;
+  height: 21px;
+  margin-top: 1px;
+}
+/* Rutinario: dot pequeño y gris */
+.historial-item--rutinario .historial-dot {
+  width: 13px;
+  height: 13px;
+  background: #bbb;
+  box-shadow: 0 0 0 2px #bbb;
+  margin-top: 5px;
+}
+.historial-item--rutinario .historial-accion { font-weight: 400; color: #777; font-size: 0.83rem; }
+/* Archivo */
+.historial-item--archivo .historial-dot {
+  background: #6c757d;
+  box-shadow: 0 0 0 2px #6c757d;
+}
+/* Último evento destacado */
+.historial-item--ultimo .historial-contenido {
+  background: #e8f4f8;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-left: -4px;
+  border-left: 3px solid #026290;
 }
 .historial-contenido { flex: 1; }
 .historial-accion { font-weight: 600; font-size: 0.88rem; color: #1a1a1a; }
