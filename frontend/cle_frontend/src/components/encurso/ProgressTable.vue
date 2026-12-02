@@ -3367,19 +3367,20 @@
               Sin eventos registrados para este circuito.
             </div>
             <ul v-else class="historial-timeline list-unstyled mb-0 px-3 py-3">
+              <li class="historial-fade-tope" aria-hidden="true"></li>
               <li v-for="(ev, idx) in historialEventos" :key="ev.id"
                   class="historial-item"
                   :class="['historial-item--' + tipoEvento(ev.accion), { 'historial-item--ultimo': idx === historialEventos.length - 1 }]">
-                <div class="historial-dot"></div>
                 <div class="historial-contenido">
                   <div class="historial-accion">{{ labelAccion(ev.accion) }}</div>
-                  <div v-if="limpiarDescripcion(ev.descripcion)" class="historial-desc">{{ limpiarDescripcion(ev.descripcion) }}</div>
-                  <div class="historial-meta mt-1">
-                    <i class="bi bi-person me-1"></i>{{ ev.usuario_nombre }}
-                    <span class="ms-2"><i class="bi bi-calendar3 me-1"></i>{{ formatHistorialFecha(ev.fecha) }}</span>
+                  <div v-if="limpiarDescripcion(ev.descripcion, ev.accion)" class="historial-desc"
+                       :class="{ 'fst-italic': tipoEvento(ev.accion) === 'rechazo' }">
+                    {{ limpiarDescripcion(ev.descripcion, ev.accion) }}
                   </div>
+                  <div class="historial-meta mt-1">{{ ev.usuario_nombre }} · {{ formatHistorialFecha(ev.fecha) }}</div>
                 </div>
               </li>
+              <li class="historial-fade-fondo" aria-hidden="true"></li>
             </ul>
           </div>
           <div class="modal-footer justify-content-end">
@@ -6710,12 +6711,59 @@
           return 'normal';
         };
 
-        const limpiarDescripcion = (desc) => {
+        const DESTINOS_LABEL = {
+          administracion: 'Administración', area: 'Área', st: 'Servicios Tecnológicos',
+        };
+
+        const limpiarDescripcion = (desc, accion) => {
           if (!desc) return '';
-          return desc
-            .replace(/[,—–-]*\s*circuito\s*#\d+/gi, '')
-            .replace(/[,—–-]+\s*$/, '')
-            .trim();
+          let d = desc;
+          // Fix internal identifiers
+          d = d.replace(/\bsolicitudIA\b/gi, 'inter-área');
+          d = d.replace(/\bcicloIA\b/gi, 'ciclo inter-área');
+          d = d.replace(/\binter[-\s]?area\b/g, 'inter-área');
+          // Remove "— circuito #N" and ", circuito #N"
+          d = d.replace(/[,]?\s*[—–-]+\s*circuito\s*#\d+/gi, '');
+          d = d.replace(/,\s*circuito\s*#\d+/gi, '');
+          d = d.replace(/\s*[—–]+\s*$/, '').trim();
+          if (!d) return '';
+          // Rejections: "… → dest — extra" → "Devuelto a Dest · extra"
+          if (d.includes('→')) {
+            const m = d.match(/→\s*(\w+)(?:\s*[—–-]+\s*(.+))?/);
+            if (m) {
+              const dl = DESTINOS_LABEL[m[1].toLowerCase()] || m[1];
+              const extra = m[2] ? ` · ${m[2].trim()}` : '';
+              return `Devuelto a ${dl}${extra}`;
+            }
+          }
+          // rechazar_interarea_principal: show note (after last ":")
+          if (accion === 'rechazar_interarea_principal') {
+            const ci = d.lastIndexOf(':');
+            if (ci >= 0) return d.slice(ci + 1).trim();
+          }
+          // If a "—" separator remains, the part after is the useful extra
+          const sepIdx = d.lastIndexOf('—');
+          if (sepIdx >= 0) {
+            const after = d.slice(sepIdx + 1).trim();
+            if (after) return after;
+          }
+          // Normalize helper
+          const norm = s => s.toLowerCase()
+            .replace(/[áä]/g, 'a').replace(/[éë]/g, 'e').replace(/[íï]/g, 'i')
+            .replace(/[óö]/g, 'o').replace(/[úü]/g, 'u')
+            .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+          const label = LABEL_ACCIONES[accion] || '';
+          if (norm(d) === norm(label)) return '';
+          // If desc is label + only numbers (e.g. "Informe inter-área #1 subido"), extract identifier
+          const normNoNums = s => norm(s).replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
+          if (normNoNums(d) === normNoNums(label)) {
+            const cicloM = d.match(/(?:(?:parcial|final|complementario|inter-área)\s*#?\d+)/i);
+            if (cicloM) return 'ciclo ' + cicloM[0].replace(/^ciclo\s*/i, '');
+            const refM = d.match(/(?:inter-área|legajo)\s+#?\d+/i);
+            if (refM) return refM[0];
+            return '';
+          }
+          return d;
         };
 
         const labelAccion = (accion) => LABEL_ACCIONES[accion] || accion;
@@ -6725,7 +6773,7 @@
           const d = new Date(fechaStr);
           return d.toLocaleString('es-AR', {
             day: '2-digit', month: '2-digit', year: 'numeric',
-            hour: '2-digit', minute: '2-digit',
+            hour: '2-digit', minute: '2-digit', hour12: false,
           });
         };
 
@@ -8306,72 +8354,62 @@
 .spin-icon { animation: spin 0.7s linear infinite; }
 
 /* Modal Historial — timeline */
-.historial-timeline { position: relative; }
+/* Timeline: línea corre por el centro de los puntos */
+.historial-timeline { position: relative; padding-left: 28px; }
 .historial-timeline::before {
   content: '';
   position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(to bottom, #026290, #9ecfe0);
-  border-radius: 2px;
+  left: 4px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: #D5DEE8;
 }
 .historial-item {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
   position: relative;
+  margin-bottom: 20px;
 }
-.historial-dot {
-  flex-shrink: 0;
-  width: 19px;
-  height: 19px;
+/* Dot: pseudo-elemento centrado en la línea */
+.historial-item::before {
+  content: '';
+  position: absolute;
+  left: -28px; top: 4px;
+  width: 10px; height: 10px;
   border-radius: 50%;
   background: #026290;
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 2px #026290;
-  margin-top: 2px;
-  z-index: 1;
+  box-shadow: 0 0 0 4px #fff;
 }
-/* Rechazo: dot ámbar */
-.historial-item--rechazo .historial-dot {
-  background: #e67e22;
-  box-shadow: 0 0 0 2px #e67e22;
+.historial-item--rutinario::before {
+  width: 8px; height: 8px; left: -27px;
+  background: #B8C4D0;
 }
-.historial-item--rechazo .historial-accion { color: #b8460b; }
-/* Firma: dot más grande */
-.historial-item--firma .historial-dot {
-  width: 21px;
-  height: 21px;
-  margin-top: 1px;
-}
-/* Rutinario: dot pequeño y gris */
-.historial-item--rutinario .historial-dot {
-  width: 13px;
-  height: 13px;
-  background: #bbb;
-  box-shadow: 0 0 0 2px #bbb;
-  margin-top: 5px;
-}
+.historial-item--rechazo::before { background: #D97706; }
+.historial-item--archivo::before { background: #6c757d; }
 .historial-item--rutinario .historial-accion { font-weight: 400; color: #777; font-size: 0.83rem; }
-/* Archivo */
-.historial-item--archivo .historial-dot {
-  background: #6c757d;
-  box-shadow: 0 0 0 2px #6c757d;
-}
 /* Último evento destacado */
 .historial-item--ultimo .historial-contenido {
   background: #e8f4f8;
   border-radius: 6px;
   padding: 6px 10px;
-  margin-left: -4px;
   border-left: 3px solid #026290;
+  margin-left: -4px;
 }
-.historial-contenido { flex: 1; }
 .historial-accion { font-weight: 600; font-size: 0.88rem; color: #1a1a1a; }
 .historial-desc { font-size: 0.82rem; margin-top: 3px; color: #555; }
 .historial-meta { font-size: 0.78rem; color: #888; }
+/* Fade top y bottom para cortes de scroll suaves */
+.historial-fade-tope {
+  position: sticky; top: 0;
+  height: 16px; list-style: none;
+  background: linear-gradient(to bottom, #fff 60%, transparent);
+  pointer-events: none;
+  margin-bottom: -16px; z-index: 2;
+}
+.historial-fade-fondo {
+  position: sticky; bottom: 0;
+  height: 16px; list-style: none;
+  background: linear-gradient(to top, #fff 60%, transparent);
+  pointer-events: none;
+  margin-top: -16px; z-index: 2;
+}
 
 /* Modal Archivar — opciones de motivo */
 .motivo-archivo-option {
