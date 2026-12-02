@@ -2943,9 +2943,13 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoArea"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted mb-3" style="font-size:13px;">
-              El informe volverá al paso seleccionado. El formato institucional se conserva en todos los casos.
-            </p>
+            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
+              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
+              <div>
+                <p style="margin:0 0 4px 0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
+                <p style="margin:0; font-size:13px; color:#555;">Tu firma se borra en todos los casos.</p>
+              </div>
+            </div>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
               <div class="d-flex flex-column gap-2">
@@ -2959,12 +2963,13 @@
                   <input type="radio" v-model="rechazoAreaDestino" value="st"> Servicios Tecnológicos
                 </label>
               </div>
+              <p v-if="errorMotivoRechazoArea === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoArea }}</p>
             </div>
             <div class="mb-2">
               <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoAreaNota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoArea" class="text-danger small mt-1">{{ errorMotivoRechazoArea }}</p>
+              <p v-if="errorMotivoRechazoArea === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoArea }}</p>
             </div>
           </div>
           <div class="modal-footer justify-content-between">
@@ -2984,9 +2989,13 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoAPIA"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted mb-3" style="font-size:13px;">
-              El informe volverá al paso seleccionado. La firma del Jefe Inter-Área se borra en todos los casos.
-            </p>
+            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
+              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
+              <div>
+                <p style="margin:0 0 4px 0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
+                <p style="margin:0; font-size:13px; color:#555;">Tu firma y la del Jefe Inter-Área se borran en todos los casos.</p>
+              </div>
+            </div>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
               <div class="d-flex flex-column gap-2">
@@ -3000,12 +3009,13 @@
                   <input type="radio" v-model="rechazoAPIADestino" value="st"> Servicios Tecnológicos
                 </label>
               </div>
+              <p v-if="errorMotivoRechazoAPIA === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoAPIA }}</p>
             </div>
             <div class="mb-2">
               <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoAPIANota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoAPIA" class="text-danger small mt-1">{{ errorMotivoRechazoAPIA }}</p>
+              <p v-if="errorMotivoRechazoAPIA === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoAPIA }}</p>
             </div>
           </div>
           <div class="modal-footer justify-content-between">
@@ -3207,9 +3217,12 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoST"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted mb-3" style="font-size:13px;">
-              El informe volverá al paso seleccionado para su corrección.
-            </p>
+            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
+              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
+              <div>
+                <p style="margin:0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
+              </div>
+            </div>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
               <div class="d-flex flex-column gap-2">
@@ -3220,12 +3233,13 @@
                   <input type="radio" v-model="rechazoSTDestino" value="administracion"> Administración
                 </label>
               </div>
+              <p v-if="errorMotivoRechazoST === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
             </div>
             <div class="mb-2">
               <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoSTNota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoST" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
+              <p v-if="errorMotivoRechazoST === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
             </div>
           </div>
           <div class="modal-footer justify-content-between">
@@ -3271,7 +3285,13 @@
             <button type="button" class="btn-close" @click="cerrarModalRechazoDireccion"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted mb-3" style="font-size:13px;">El informe volverá al paso seleccionado para su corrección.</p>
+            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
+              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
+              <div>
+                <p style="margin:0 0 4px 0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
+                <p style="margin:0; font-size:13px; color:#555;">Las firmas del Responsable de Área se eliminan en todos los casos.</p>
+              </div>
+            </div>
             <div class="mb-3">
               <label class="form-label fw-semibold">Enviar de vuelta a:</label>
               <div class="d-flex flex-column gap-2">
@@ -3285,12 +3305,13 @@
                   <input type="radio" v-model="rechazoDireccionDestino" value="st"> Servicios Tecnológicos
                 </label>
               </div>
+              <p v-if="errorMotivoRechazoDireccion === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoDireccion }}</p>
             </div>
             <div class="mb-2">
               <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoDireccionNota" class="form-control" rows="4"
                         placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoDireccion" class="text-danger small mt-1">{{ errorMotivoRechazoDireccion }}</p>
+              <p v-if="errorMotivoRechazoDireccion === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoDireccion }}</p>
             </div>
           </div>
           <div class="modal-footer justify-content-between">
