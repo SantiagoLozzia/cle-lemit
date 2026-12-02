@@ -1809,14 +1809,8 @@ class RechazarFirmaDireccionCiclo(APIView):
         ciclo.firma_responsable_area = False
         ciclo.revision_confirmada = False
 
-        # Si vuelve al área, borrar también informe de servicio e informe de área
+        # adjunto_informeServicio y adjunto_informeArea nunca se borran — el último informe con formato queda siempre
         if destino == 'area':
-            if ciclo.adjunto_informeServicio:
-                ciclo.adjunto_informeServicio.delete(save=False)
-                ciclo.adjunto_informeServicio = None
-            if ciclo.adjunto_informeArea:
-                ciclo.adjunto_informeArea.delete(save=False)
-                ciclo.adjunto_informeArea = None
             for registro in ciclo.registros_ensayo.all():
                 registro.archivo.delete(save=False)
                 registro.delete()
@@ -2506,16 +2500,7 @@ class RechazarFirmaDireccionCicloIA(APIView):
         ciclo_ia.firma_responsable_area = False
         ciclo_ia.revision_confirmada = False
 
-        if destino == 'area':
-            if ciclo_ia.adjunto_informeServicio:
-                ciclo_ia.adjunto_informeServicio.delete(save=False)
-                ciclo_ia.adjunto_informeServicio = None
-            if ciclo_ia.adjunto_informeArea:
-                ciclo_ia.adjunto_informeArea.delete(save=False)
-                ciclo_ia.adjunto_informeArea = None
-            for registro in ciclo_ia.registros_ensayo.all():
-                registro.archivo.delete(save=False)
-                registro.delete()
+        # adjunto_informeServicio y adjunto_informeArea nunca se borran — el último informe con formato queda siempre
 
         ciclo_ia.nota_rechazo_direccion = nota
         ciclo_ia.rechazo_destino = destino
