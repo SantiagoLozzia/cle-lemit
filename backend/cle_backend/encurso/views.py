@@ -2387,16 +2387,30 @@ class RechazarFirmaResponsableAPCicloIA(APIView):
             ciclo_ia.adjunto_firmado_area = None
         ciclo_ia.firma_responsable_area = False
 
-        if destino in ('administracion', 'st'):
+        if destino == 'area':
+            # Volver a Informe IA: borrar informe con formato y el informe original del inter-área
+            if ciclo_ia.adjunto_informeServicio:
+                ciclo_ia.adjunto_informeServicio.delete(save=False)
+                ciclo_ia.adjunto_informeServicio = None
+            if ciclo_ia.adjunto_informeArea:
+                ciclo_ia.adjunto_informeArea.delete(save=False)
+                ciclo_ia.adjunto_informeArea = None
+            if ciclo_ia.adjunto_informeServicio_pdf:
+                ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
+                ciclo_ia.adjunto_informeServicio_pdf = None
+            ciclo_ia.pdf_confirmado_admin = False
+            ciclo_ia.revision_confirmada = False
+
+        elif destino in ('administracion', 'st'):
             # Volver antes del PDF: borrar PDF generado
             if ciclo_ia.adjunto_informeServicio_pdf:
                 ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
                 ciclo_ia.adjunto_informeServicio_pdf = None
             ciclo_ia.pdf_confirmado_admin = False
 
-        if destino == 'st':
-            # Volver a revisión ST: resetear confirmación
-            ciclo_ia.revision_confirmada = False
+            if destino == 'st':
+                # Volver a revisión ST: resetear confirmación
+                ciclo_ia.revision_confirmada = False
 
         ciclo_ia.nota_rechazo_area = nota
         ciclo_ia.rechazo_area_destino = destino

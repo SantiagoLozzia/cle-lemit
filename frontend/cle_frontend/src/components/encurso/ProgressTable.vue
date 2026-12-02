@@ -2999,7 +2999,7 @@
                   <input type="radio" v-model="rechazoAPIADestino" value="administracion"> &nbsp;Administración
                 </label>
                 <label style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="area"> &nbsp;Jefe Inter-Área
+                  <input type="radio" v-model="rechazoAPIADestino" value="area"> &nbsp;Inter-Área
                 </label>
               </div>
             </div>
