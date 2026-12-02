@@ -2938,8 +2938,8 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#ffc107;">
-            <h5 class="modal-title" style="color:#b8860b;">Rechazar Informe — Responsable Área</h5>
+          <div class="modal-header" style="border-bottom-color:#026290;">
+            <h5 class="modal-title" style="color:#026290;">Rechazar Informe — Responsable Área</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoArea"></button>
           </div>
           <div class="modal-body">
@@ -2963,7 +2963,7 @@
             <div class="mb-2">
               <label class="form-label fw-semibold">Nota de corrección:</label>
               <textarea v-model="rechazoAreaNota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#ffc107;"></textarea>
+                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -3206,8 +3206,8 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#9c7cc7;">
-            <h5 class="modal-title" style="color:#9c7cc7;">Rechazar Informe — Servicios Tecnológicos</h5>
+          <div class="modal-header" style="border-bottom-color:#026290;">
+            <h5 class="modal-title" style="color:#026290;">Rechazar Informe — Servicios Tecnológicos</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoST"></button>
           </div>
           <div class="modal-body">
@@ -3228,7 +3228,7 @@
             <div class="mb-2">
               <label class="form-label fw-semibold">Nota de corrección:</label>
               <textarea v-model="rechazoSTNota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#9c7cc7;"></textarea>
+                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -3273,8 +3273,8 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" style="color:#dc3545;">Rechazar Informe</h5>
+          <div class="modal-header" style="border-bottom-color:#026290;">
+            <h5 class="modal-title" style="color:#026290;">Rechazar Informe</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoDireccion"></button>
           </div>
           <div class="modal-body">
@@ -3296,7 +3296,7 @@
             <div class="mb-2">
               <label class="form-label fw-semibold">Nota de corrección:</label>
               <textarea v-model="rechazoDireccionNota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#dc3545;"></textarea>
+                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
             </div>
           </div>
           <div class="modal-footer">
