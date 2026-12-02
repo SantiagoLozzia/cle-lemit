@@ -143,7 +143,7 @@
             <th class="add-border-right align-middle text-center">Firma</th>
             <!-- Subcolumnas de Archivo -->
             <th  v-if="isAdminOrTecnologicoOrDireccion" class="add-border-right align-middle text-center">Archivar</th>
-            <th class="align-middle text-center"></th>
+            <th class="align-middle text-center" style="width:52px; min-width:52px;"></th>
           </tr>
         </thead>
         <tbody >
@@ -1532,7 +1532,7 @@
             <!-- Columna Historial -->
             <td>
               <button @click="abrirModalHistorial(fila)" class="btn btn-link p-0" title="Ver historial del circuito">
-                <i class="bi bi-activity" style="font-size:1.1rem; color:#6c757d;"></i>
+                <i class="bi bi-activity" style="font-size:1.35rem; color:#026290;"></i>
               </button>
             </td>
             
@@ -8242,33 +8242,34 @@
 .historial-timeline::before {
   content: '';
   position: absolute;
-  left: 7px;
+  left: 8px;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background: #dee2e6;
+  width: 3px;
+  background: linear-gradient(to bottom, #026290, #9ecfe0);
+  border-radius: 2px;
 }
 .historial-item {
   display: flex;
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 22px;
   position: relative;
 }
 .historial-dot {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
-  background: #0d6efd;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 2px #dee2e6;
-  margin-top: 2px;
+  background: #026290;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #026290;
+  margin-top: 1px;
   z-index: 1;
 }
 .historial-contenido { flex: 1; }
-.historial-accion { font-weight: 600; font-size: 0.9rem; }
-.historial-desc { font-size: 0.82rem; margin-top: 2px; }
-.historial-meta { font-size: 0.78rem; }
+.historial-accion { font-weight: 600; font-size: 0.88rem; color: #1a1a1a; }
+.historial-desc { font-size: 0.82rem; margin-top: 3px; color: #555; }
+.historial-meta { font-size: 0.78rem; color: #888; }
 
 /* Modal Archivar — opciones de motivo */
 .motivo-archivo-option {
