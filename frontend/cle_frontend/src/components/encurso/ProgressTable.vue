@@ -6215,7 +6215,7 @@
         }
       };
 
-      const confirmarRevisionCicloIA = async (ia, fila) => {
+      const confirmarRevisionCicloIA = async (ia) => {
         const cicloIA = ultimoCicloIA(ia);
         if (!cicloIA) return;
         popupSTIAId.value = null;
