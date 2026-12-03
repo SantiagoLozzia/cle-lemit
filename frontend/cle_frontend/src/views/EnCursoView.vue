@@ -51,10 +51,7 @@ export default {
   margin-left: 0;
   max-width: 100%;
   padding: 0;
-  /* Ocupa exactamente lo que queda del viewport tras el navbar fijo,
-     sin generar scroll de página que haría que el navbar tape el botón */
-  height: calc(100vh - 170px); /* 130px header/menu fijo + 40px padding content-wrapper (20 top + 20 bottom) */
-  overflow: hidden;
+  /* Sin altura fija: el contenido puede scrollear en el content-wrapper */
 }
 
 .button-container {
@@ -62,8 +59,10 @@ export default {
 }
 
 .table-container {
-  flex: 1;
-  min-height: 0;
+  /* Sticky: se "pega" al tope del content-wrapper cuando el header + botón scrollean */
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 130px); /* 130px = header + menu fijos */
   display: flex;
   flex-direction: column;
   overflow: hidden;
