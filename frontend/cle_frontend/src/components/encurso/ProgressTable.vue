@@ -27,8 +27,8 @@
           <input type="date" v-model="filterHasta" class="fdr-input">
         </div>
         <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
-        <div class="filter-bar-action"><slot name="action" /></div>
-        <div class="d-flex gap-1 ms-auto">
+        <div class="d-flex gap-1 ms-auto align-items-center">
+          <div class="filter-bar-action"><slot name="action" /></div>
           <button @click="manualRefresh" class="btn btn-sm btn-outline-secondary" title="Actualizar datos">
             <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
           </button>
