@@ -3387,18 +3387,24 @@
       </div>
     </div>
 
+    <!-- Modal paso 1: selección de motivo -->
     <div class="modal" :class="{ 'show': mostrarModalArchivar }" id="mostrarModalArchivar">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header">
-            <h4 class="modal-title"><i class="bi bi-archive-fill me-2"></i>Archivar circuito #{{ numeroCircuitoGlobal }}</h4>
+          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+            <h4 class="modal-title"><i class="bi bi-archive-fill me-2" style="color:#026290;"></i>Archivar Legajo N°{{ nroLegajoArchivar }}</h4>
             <button type="button" class="btn-close" @click="cerrarModalArchivar"></button>
           </div>
           <div class="modal-body">
-            <p class="text-muted mb-3">Seleccioná el motivo de archivo:</p>
+            <p class="mb-3" style="font-size:14px; color:#444; font-weight:500;">Seleccioná el motivo</p>
             <div class="d-flex flex-column gap-2">
-              <label v-for="opt in motivosArchivo" :key="opt.value" class="motivo-archivo-option" :class="{ selected: motivoArchivar === opt.value }">
-                <input type="radio" :value="opt.value" v-model="motivoArchivar" class="me-2" />
+              <label
+                v-for="opt in motivosArchivo"
+                :key="opt.value"
+                class="motivo-archivo-option"
+                :class="{ selected: motivoArchivar === opt.value, 'motivo-normal': opt.value === 'exito' }"
+              >
+                <input type="radio" :value="opt.value" v-model="motivoArchivar" @change="errorArchivar = ''" />
                 <span>{{ opt.label }}</span>
               </label>
             </div>
@@ -3410,16 +3416,44 @@
               <label class="form-label text-muted small">Nota adicional (opcional)</label>
               <textarea v-model="notaArchivar" class="form-control" rows="2" maxlength="500" placeholder="Observaciones adicionales..."></textarea>
             </div>
+            <!-- Error inline si intenta archivar sin motivo -->
+            <div v-if="errorArchivar" class="alert alert-danger py-2 small mt-3 mb-0">
+              <i class="bi bi-exclamation-circle me-1"></i>{{ errorArchivar }}
+            </div>
+            <!-- Nota tranquilizadora -->
+            <p class="text-muted mt-3 mb-0" style="font-size:0.78rem;">
+              <i class="bi bi-info-circle me-1"></i>Podés recuperarlo desde la pestaña <strong>Archivo</strong>.
+            </p>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" @click="cerrarModalArchivar">Cancelar</button>
-            <button
-              type="button"
-              class="btn btn-danger"
-              @click="enviarArchivar"
-              :disabled="!motivoArchivar || (motivoArchivar === 'otro' && !notaArchivar.trim())"
-            >
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="cerrarModalArchivar">Cancelar</button>
+            <button type="button" class="btn-modal-archivar" @click="pedirConfirmacionArchivar">
               <i class="bi bi-archive me-1"></i>Archivar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal paso 2: confirmación -->
+    <div class="modal" :class="{ 'show': mostrarModalConfirmarArchivar }" id="mostrarModalConfirmarArchivar">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+            <h5 class="modal-title"><i class="bi bi-question-circle me-2" style="color:#026290;"></i>¿Confirmar archivo?</h5>
+            <button type="button" class="btn-close" @click="mostrarModalConfirmarArchivar = false"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-1" style="font-size:0.9rem;">Estás por archivar el <strong>Legajo N°{{ nroLegajoArchivar }}</strong>.</p>
+            <p class="mb-0" style="font-size:0.9rem;">
+              Motivo: <strong>{{ motivoArchivarLabel }}</strong>
+              <span v-if="notaArchivar.trim()" class="text-muted"> — {{ notaArchivar.trim() }}</span>
+            </p>
+          </div>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="mostrarModalConfirmarArchivar = false">Volver</button>
+            <button type="button" class="btn-modal-archivar" @click="enviarArchivar">
+              <i class="bi bi-archive me-1"></i>Confirmar y archivar
             </button>
           </div>
         </div>
@@ -6626,6 +6660,8 @@
         const handleEscRechazo = (e) => {
           if (e.key !== 'Escape') return;
           if (mostrarModalHistorial.value) cerrarModalHistorial();
+          else if (mostrarModalConfirmarArchivar.value) mostrarModalConfirmarArchivar.value = false;
+          else if (mostrarModalArchivar.value) cerrarModalArchivar();
           else if (mostrarModalRechazoDireccion.value) cerrarModalRechazoDireccion();
           else if (mostrarModalRechazoArea.value) cerrarModalRechazoArea();
           else if (mostrarModalRechazoST.value) cerrarModalRechazoST();
@@ -6822,8 +6858,11 @@
         };
 
         // Archivar
-        const motivoArchivar = ref('');
-        const notaArchivar = ref('');
+        const motivoArchivar              = ref('');
+        const notaArchivar                = ref('');
+        const nroLegajoArchivar           = ref(null);
+        const errorArchivar               = ref('');
+        const mostrarModalConfirmarArchivar = ref(false);
 
         const motivosArchivo = [
           { value: 'exito',                label: 'Finalizado con éxito' },
@@ -6832,6 +6871,10 @@
           { value: 'desistimiento',        label: 'Desistimiento del cliente' },
           { value: 'otro',                 label: 'Otro' },
         ];
+
+        const motivoArchivarLabel = computed(() =>
+          motivosArchivo.find(o => o.value === motivoArchivar.value)?.label || motivoArchivar.value
+        );
 
         const alertasPlazos = computed(() => {
           const alertas = [];
@@ -6862,15 +6905,19 @@
 
         const abrirModalArchivar = (fila) => {
           numeroCircuitoGlobal.value = fila.nro_circuito;
-          motivoArchivar.value = '';
-          notaArchivar.value = '';
+          nroLegajoArchivar.value    = fila.nro_legajo || fila.nro_circuito;
+          motivoArchivar.value       = 'exito';
+          notaArchivar.value         = '';
+          errorArchivar.value        = '';
           mostrarModalArchivar.value = true;
         };
 
         const abrirModalArchivarConMotivo = (alerta) => {
           numeroCircuitoGlobal.value = alerta.nro_circuito;
-          motivoArchivar.value = alerta.motivo;
-          notaArchivar.value = '';
+          nroLegajoArchivar.value    = alerta.nro_legajo || alerta.nro_circuito;
+          motivoArchivar.value       = alerta.motivo;
+          notaArchivar.value         = '';
+          errorArchivar.value        = '';
           mostrarModalArchivar.value = true;
         };
 
@@ -6883,11 +6930,24 @@
 
         const cerrarModalArchivar = () => {
           mostrarModalArchivar.value = false;
+          mostrarModalConfirmarArchivar.value = false;
+        };
+
+        const pedirConfirmacionArchivar = () => {
+          if (!motivoArchivar.value) {
+            errorArchivar.value = 'Elegí un motivo para archivar.';
+            return;
+          }
+          if (motivoArchivar.value === 'otro' && !notaArchivar.value.trim()) {
+            errorArchivar.value = 'Describí el motivo antes de continuar.';
+            return;
+          }
+          errorArchivar.value = '';
+          mostrarModalConfirmarArchivar.value = true;
         };
 
         const enviarArchivar = async () => {
-          if (!motivoArchivar.value) return;
-          if (motivoArchivar.value === 'otro' && !notaArchivar.value.trim()) return;
+          mostrarModalConfirmarArchivar.value = false;
           const nroCircuito = numeroCircuitoGlobal.value;
           try {
               await api.put(
@@ -7317,10 +7377,15 @@
         imprimirOS,
         fechaLegajoFormateada,
         mostrarModalArchivar,
+        mostrarModalConfirmarArchivar,
         enviarArchivar,
+        pedirConfirmacionArchivar,
         motivoArchivar,
+        motivoArchivarLabel,
         notaArchivar,
         motivosArchivo,
+        nroLegajoArchivar,
+        errorArchivar,
         alertasPlazos,
         abrirModalArchivarConMotivo,
         extenderPlazoPorAlerta,
@@ -8448,6 +8513,7 @@
 .motivo-archivo-option {
   display: flex;
   align-items: center;
+  gap: 10px;
   padding: 10px 14px;
   border: 1.5px solid #dee2e6;
   border-radius: 8px;
@@ -8457,17 +8523,58 @@
   user-select: none;
 }
 .motivo-archivo-option:hover {
-  border-color: #adb5bd;
-  background-color: #f8f9fa;
+  border-color: #94b8c8;
+  background-color: #f4f9fc;
 }
 .motivo-archivo-option.selected {
-  border-color: #dc3545;
-  background-color: #fff5f5;
+  border-color: #026290;
+  background-color: #eaf4f9;
   font-weight: 500;
 }
-.motivo-archivo-option input[type="radio"] {
-  accent-color: #dc3545;
+.motivo-archivo-option.motivo-normal {
+  border-color: #c3d9e4;
+  background: #f6fbfd;
 }
+.motivo-archivo-option.motivo-normal.selected {
+  border-color: #026290;
+  background-color: #d8eef7;
+}
+.motivo-archivo-option input[type="radio"] {
+  accent-color: #026290;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Botones del modal archivar */
+.btn-modal-archivar {
+  background: #026290;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.15s;
+}
+.btn-modal-archivar:hover { background: #014f73; }
+.btn-modal-secundario {
+  background: #fff;
+  color: #444;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn-modal-secundario:hover { border-color: #888; background: #f8f9fa; }
 
 /* Lab picker — grilla estilo almanaque */
 .lab-cal-trigger {
