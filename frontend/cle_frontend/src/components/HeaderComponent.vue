@@ -229,11 +229,11 @@ export default {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  height: 70px;
+  height: 52px;
   z-index: 1000;
 }
 
-.logo { width: 40px; }
+.logo { width: 32px; }
 
 .user-info {
   position: relative;

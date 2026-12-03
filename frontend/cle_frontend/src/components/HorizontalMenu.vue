@@ -65,6 +65,8 @@ nav {
   width: 100%;
   position: relative;
   z-index: 999;
+  height: 40px;
+  align-items: stretch;
 }
 
 .router-link-item {
@@ -79,8 +81,10 @@ nav {
 
 .router-link-item div {
   color: #026290;
-  padding: 10px;
-  display: block;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  height: 100%;
   cursor: pointer;
   margin: 0 10px;
 }

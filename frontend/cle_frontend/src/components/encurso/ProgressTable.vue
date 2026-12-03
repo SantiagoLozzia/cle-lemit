@@ -27,6 +27,7 @@
           <input type="date" v-model="filterHasta" class="fdr-input">
         </div>
         <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
+        <div class="filter-bar-action"><slot name="action" /></div>
         <div class="d-flex gap-1 ms-auto">
           <button @click="manualRefresh" class="btn btn-sm btn-outline-secondary" title="Actualizar datos">
             <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
@@ -72,7 +73,12 @@
         </div>
       </div>
 
-      <div class="table-scroll-wrapper">
+      <div class="table-scroll-wrapper"
+           @mousedown="onDragStart"
+           @mousemove="onDragMove"
+           @mouseup="onDragEnd"
+           @mouseleave="onDragEnd"
+           :class="{ 'is-dragging': isDragging }">
       <table class="table table-hover mb-0">
         <thead class="text-center sticky-thead">
           <tr>
@@ -102,7 +108,7 @@
             <th v-if="isTecnologicoOrDireccion" class="align-middle text-center">Data Servicio</th>
             <th v-if="isTecnologicoOrDireccion" class="add-border-right align-middle text-center">ST-02 Solicitud</th>
             <!-- Subcolumnas de Legajo -->
-            <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center sortable" @click="setSort('nro_legajo')">N° <span class="sort-icon">{{ sortKey === 'nro_legajo' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
+            <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center sortable th-nr-legajo" @click="setSort('nro_legajo')">N° <span class="sort-icon">{{ sortKey === 'nro_legajo' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Fecha</th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Legajo</th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Factura</th>
@@ -221,7 +227,7 @@
 
             <!-- Columna Legajo -->
 
-            <td v-if="isAdminOrTecnologicoOrDireccion">{{ fila.nro_legajo }}</td>
+            <td v-if="isAdminOrTecnologicoOrDireccion" class="td-nr-legajo">{{ fila.nro_legajo }}</td>
             <td v-if="isAdminOrTecnologicoOrDireccion" class="fecha-columna">{{ fila.fecha_legajo }}</td>
             <td v-if="isAdminOrTecnologicoOrDireccion">
               <template v-if="fila.dataServicio_completo && !fila.nro_legajo">
@@ -3534,6 +3540,34 @@
         filterTipoFecha.value = 'solicitud';
       };
       const numeroCircuitoGlobal = ref(null);
+
+      // Drag-to-scroll horizontal
+      const tableScrollWrapperRef = ref(null);
+      const isDragging  = ref(false);
+      const dragStartX  = ref(0);
+      const dragScrollX = ref(0);
+
+      const onDragStart = (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('button, a, input, select, textarea, label')) return;
+        dragStartX.value  = e.clientX;
+        dragScrollX.value = e.currentTarget.scrollLeft;
+        isDragging.value  = false;
+        e.currentTarget._dragPending = true;
+      };
+      const onDragMove = (e) => {
+        if (!e.currentTarget._dragPending && !isDragging.value) return;
+        const delta = e.clientX - dragStartX.value;
+        if (!isDragging.value && Math.abs(delta) < 5) return;
+        isDragging.value = true;
+        e.currentTarget.scrollLeft = dragScrollX.value - delta;
+        e.preventDefault();
+      };
+      const onDragEnd = (e) => {
+        e.currentTarget._dragPending = false;
+        isDragging.value = false;
+      };
+
       const showSuccessAlert = ref(false);
       const successAlertMsg = ref('');
       const showErrorAlert = ref(false);
@@ -6981,6 +7015,7 @@
         formatDate,
         formatArancel,
         desformatearAreaTematica,
+        tableScrollWrapperRef, isDragging, onDragStart, onDragMove, onDragEnd,
         showSuccessAlert,
         successAlertMsg,
         showErrorAlert,
@@ -7403,6 +7438,40 @@
     min-height: 0;
     overflow-x: auto;
     overflow-y: scroll; /* siempre visible para evitar layout shift al aparecer */
+  }
+  .table-scroll-wrapper.is-dragging {
+    user-select: none;
+    cursor: grabbing;
+  }
+  .table-scroll-wrapper.is-dragging * {
+    cursor: grabbing !important;
+    pointer-events: none;
+  }
+  .table-scroll-wrapper tbody td {
+    cursor: grab;
+  }
+
+  /* Botón de acción (+Data Servicio) alineado en la filter-bar */
+  .filter-bar-action {
+    display: flex;
+    align-items: center;
+  }
+
+  /* N° Legajo fijo al scrollear horizontalmente */
+  .th-nr-legajo {
+    position: sticky;
+    left: 0;
+    z-index: 26;
+    background: #026290;
+    box-shadow: 3px 0 6px rgba(2,98,144,0.22);
+  }
+  .td-nr-legajo {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: #fff;
+    box-shadow: 3px 0 5px rgba(2,98,144,0.12);
+    font-weight: 600;
   }
 
   /* border-collapse:separate evita el bug de alineación sticky + collapse de Chromium */

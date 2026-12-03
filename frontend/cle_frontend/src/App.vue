@@ -129,18 +129,18 @@ body {
 
 .menu-fixed {
   position: fixed;
-  top: 70px; /* Ajustar este valor al tamaño del header */
+  top: 52px;
   left: 0;
   width: 100%;
   z-index: 999;
 }
 
 .content-wrapper {
-  margin-top: 130px;
-  padding: 10px 20px 20px;
+  margin-top: 92px;
+  padding: 8px 20px 16px;
   width: 100%;
   box-sizing: border-box;
-  height: calc(100vh - 130px);
+  height: calc(100vh - 92px);
   overflow-y: auto;
 }
 
@@ -399,7 +399,7 @@ tr.row-selected td {
 .alert-success,
 .alert-danger {
   position: fixed !important;
-  top: 135px;
+  top: 97px;
   left: 50%;
   transform: translateX(-50%);
   width: auto;
