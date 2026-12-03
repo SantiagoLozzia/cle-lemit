@@ -72,31 +72,20 @@
         </div>
       </div>
 
-      <!-- Barra de navegación rápida por sección -->
-      <div class="section-nav">
-        <span class="snav-label">Ir a:</span>
-        <button v-if="isTecnologicoOrDireccion" class="snav-btn" @click="scrollToSection(thSolicitud)">Solicitud</button>
-        <button v-if="isAdminOrTecnologicoOrDireccion" class="snav-btn" @click="scrollToSection(thLegajo)">Legajo</button>
-        <button v-if="isTecnologicoOrDireccion" class="snav-btn" @click="scrollToSection(thRecepcion)">Recepción</button>
-        <button v-if="isTecnologicoOrDireccionOrArea" class="snav-btn" @click="scrollToSection(thInterArea)">Inter Área</button>
-        <button class="snav-btn" @click="scrollToSection(thInforme)">Informe</button>
-        <button class="snav-btn" @click="scrollToSection(thAprobaciones)">Aprobaciones</button>
-      </div>
-
-      <div class="table-scroll-wrapper" ref="tableScrollWrapper">
+      <div class="table-scroll-wrapper">
       <table class="table table-hover mb-0">
         <thead class="text-center sticky-thead">
           <tr>
-            <th v-if="isTecnologicoOrDireccion" ref="thSolicitud" colspan="6" class="add-border-right align-middle text-center">Solicitud de Servicio</th>
-            <th v-if="isAdminOrTecnologicoOrDireccion" ref="thLegajo" colspan="6" class="add-border-right align-middle text-center">Legajo</th>
-            <th v-if="isTecnologicoOrDireccion" ref="thRecepcion" colspan="3" class="add-border-right align-middle text-center">Recepcion</th>
+            <th v-if="isTecnologicoOrDireccion" colspan="6" class="add-border-right align-middle text-center">Solicitud de Servicio</th>
+            <th v-if="isAdminOrTecnologicoOrDireccion" colspan="6" class="add-border-right align-middle text-center">Legajo</th>
+            <th v-if="isTecnologicoOrDireccion" colspan="3" class="add-border-right align-middle text-center">Recepcion</th>
             <th v-if="isTecnologicoOrDireccion" colspan="2" class="add-border-right align-middle text-center">Orden de Servicio</th>
             <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="align-middle text-center">Legajo</th>
             <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="add-border-right align-middle text-center">Orden de Servicio</th>
-            <th v-if="isTecnologicoOrDireccionOrArea" ref="thInterArea" colspan="5" class="add-border-right align-middle text-center">Inter Area</th>
-            <th ref="thInforme" colspan="6" class="add-border-right align-middle text-center">Informe de Area</th>
+            <th v-if="isTecnologicoOrDireccionOrArea" colspan="5" class="add-border-right align-middle text-center">Inter Area</th>
+            <th colspan="6" class="add-border-right align-middle text-center">Informe de Area</th>
             <!-- <th colspan="1" class="add-border-right align-middle text-center">Informe Area</th> -->
-            <th ref="thAprobaciones" colspan="1" class="add-border-right align-middle text-center">Administracion</th>
+            <th colspan="1" class="add-border-right align-middle text-center">Administracion</th>
             <th colspan="1" class="add-border-right align-middle text-center">Servicios Tecnologicos</th>
             <th colspan="1" class="add-border-right align-middle text-center">Administracion</th>
             <th colspan="1" class="add-border-right align-middle text-center">Responsable Area</th>
@@ -3545,24 +3534,6 @@
         filterTipoFecha.value = 'solicitud';
       };
       const numeroCircuitoGlobal = ref(null);
-
-      /* Refs para navegación rápida entre secciones de la tabla */
-      const tableScrollWrapper = ref(null);
-      const thSolicitud   = ref(null);
-      const thLegajo      = ref(null);
-      const thRecepcion   = ref(null);
-      const thInterArea   = ref(null);
-      const thInforme     = ref(null);
-      const thAprobaciones = ref(null);
-
-      const scrollToSection = (thRef) => {
-        const wrapper = tableScrollWrapper.value;
-        const th = thRef?.value ?? thRef;
-        if (!wrapper || !th) return;
-        const offset = th.getBoundingClientRect().left - wrapper.getBoundingClientRect().left;
-        wrapper.scrollLeft += offset;
-      };
-
       const showSuccessAlert = ref(false);
       const successAlertMsg = ref('');
       const showErrorAlert = ref(false);
@@ -7010,9 +6981,6 @@
         formatDate,
         formatArancel,
         desformatearAreaTematica,
-        tableScrollWrapper,
-        thSolicitud, thLegajo, thRecepcion, thInterArea, thInforme, thAprobaciones,
-        scrollToSection,
         showSuccessAlert,
         successAlertMsg,
         showErrorAlert,
@@ -7428,36 +7396,6 @@
     flex-direction: column;
     height: 100%;
   }
-
-  /* Barra de navegación rápida entre secciones */
-  .section-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    background: #f0f7fb;
-    border-bottom: 1px solid #c3dce8;
-    flex-shrink: 0;
-  }
-  .snav-label {
-    font-size: 0.72rem;
-    color: #6c757d;
-    margin-right: 4px;
-    white-space: nowrap;
-  }
-  .snav-btn {
-    background: none;
-    border: 1px solid #94b8c8;
-    border-radius: 4px;
-    color: #026290;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 2px 9px;
-    cursor: pointer;
-    transition: background 0.12s, color 0.12s;
-    white-space: nowrap;
-  }
-  .snav-btn:hover { background: #026290; color: #fff; border-color: #026290; }
 
   /* Contenedor de tabla: crece para llenar el espacio restante bajo los filtros */
   .table-scroll-wrapper {

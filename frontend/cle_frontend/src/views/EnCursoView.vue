@@ -47,7 +47,7 @@ export default {
 .container {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   margin-left: 0;
   max-width: 100%;
   padding: 0;
