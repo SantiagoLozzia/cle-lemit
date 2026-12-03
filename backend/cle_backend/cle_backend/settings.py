@@ -131,6 +131,9 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
     ],
     'UPLOADED_FILES_USE_URL': False,
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '10/hour',
+    },
 }
 
 SIMPLE_JWT = {

@@ -11,7 +11,12 @@ from .serializers import UserSerializer, MyTokenObtainPairSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework import status
+
+
+class LoginRateThrottle(AnonRateThrottle):
+    scope = 'login'
 
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all().select_related('userprofile')
@@ -142,11 +147,14 @@ class ForgotPassword(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        email = request.data.get('email', '').strip().lower()
-        # Siempre responder OK para no revelar si el email existe
+        username = request.data.get('username', '').strip()
+        # Siempre responder OK para no revelar si el usuario existe
         try:
-            user = User.objects.get(email__iexact=email)
+            user = User.objects.get(username__iexact=username)
         except User.DoesNotExist:
+            return Response({'ok': True})
+
+        if not user.email:
             return Response({'ok': True})
 
         uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -199,3 +207,4 @@ class ResetPassword(APIView):
 
 class MyTokenObtainPairView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+    throttle_classes = [LoginRateThrottle]
