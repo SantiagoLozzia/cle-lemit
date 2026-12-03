@@ -6713,6 +6713,27 @@
           administracion: 'Administración', area: 'Área', st: 'Servicios Tecnológicos',
         };
 
+        const formatarExtra = (text) => {
+          const t = (text || '').trim();
+          if (!t) return '';
+          // "ciclo inter-área #N" → "Inter-área · ciclo N"
+          const cicloIA = t.match(/ciclo\s+inter-área\s+#?(\d+)/i);
+          if (cicloIA) return `Inter-área · ciclo ${cicloIA[1]}`;
+          // "inter-área #N" (anywhere in the text) → "Inter-área #N"
+          const ia = t.match(/inter-área\s+#(\d+)/i);
+          if (ia) return `Inter-área #${ia[1]}`;
+          // "ciclo parcial/final/complementario #N" or "parcial/final/complementario #N"
+          const cicloTipo = t.match(/(?:ciclo\s+)?(parcial|final|complementario)\s*#?(\d+)/i);
+          if (cicloTipo) {
+            const tipo = cicloTipo[1].charAt(0).toUpperCase() + cicloTipo[1].slice(1).toLowerCase();
+            return `Informe ${tipo} #${cicloTipo[2]}`;
+          }
+          // "legajo #N"
+          const leg = t.match(/legajo\s+#?(\d+)/i);
+          if (leg) return `Legajo #${leg[1]}`;
+          return t;
+        };
+
         const limpiarDescripcion = (desc, accion) => {
           if (!desc) return '';
           let d = desc;
@@ -6730,7 +6751,7 @@
             const m = d.match(/→\s*(\w+)(?:\s*[—–-]+\s*(.+))?/);
             if (m) {
               const dl = DESTINOS_LABEL[m[1].toLowerCase()] || m[1];
-              const extra = m[2] ? ` · ${m[2].trim()}` : '';
+              const extra = m[2] ? ` · ${formatarExtra(m[2].trim())}` : '';
               return `Devuelto a ${dl}${extra}`;
             }
           }
@@ -6743,25 +6764,27 @@
           const sepIdx = d.lastIndexOf('—');
           if (sepIdx >= 0) {
             const after = d.slice(sepIdx + 1).trim();
-            if (after) return after;
+            if (after) return formatarExtra(after);
           }
-          // Normalize helper
+          // Normalize helper: strip accents + non-alphanumeric
           const norm = s => s.toLowerCase()
             .replace(/[áä]/g, 'a').replace(/[éë]/g, 'e').replace(/[íï]/g, 'i')
             .replace(/[óö]/g, 'o').replace(/[úü]/g, 'u')
             .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
           const label = LABEL_ACCIONES[accion] || '';
           if (norm(d) === norm(label)) return '';
-          // If desc is label + only numbers (e.g. "Informe inter-área #1 subido"), extract identifier
-          const normNoNums = s => norm(s).replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
-          if (normNoNums(d) === normNoNums(label)) {
-            const cicloM = d.match(/(?:(?:parcial|final|complementario|inter-área)\s*#?\d+)/i);
-            if (cicloM) return 'ciclo ' + cicloM[0].replace(/^ciclo\s*/i, '');
-            const refM = d.match(/(?:inter-área|legajo)\s+#?\d+/i);
-            if (refM) return refM[0];
-            return '';
+          // cambiar_tipo_ia: show "Inter-área #N → Tipo"
+          if (accion === 'cambiar_tipo_ia') {
+            const iaM = d.match(/inter-área\s+#(\d+)/i);
+            const tipoM = d.match(/cambiado\s+a\s+(\w+)/i);
+            if (iaM && tipoM) {
+              const tipos = { parcial: 'Parcial', complementario: 'Complementario', resultado: 'Resultado', final: 'Final' };
+              const tl = tipos[tipoM[1].toLowerCase()] || tipoM[1];
+              return `Inter-área #${iaM[1]} → ${tl}`;
+            }
           }
-          return d;
+          // Extract known identifier patterns from full description
+          return formatarExtra(d);
         };
 
         const labelAccion = (accion) => LABEL_ACCIONES[accion] || accion;
@@ -8375,13 +8398,10 @@
   background: #026290;
   box-shadow: 0 0 0 4px #fff;
 }
-.historial-item--rutinario::before {
-  width: 8px; height: 8px; left: -27px;
-  background: #B8C4D0;
-}
+.historial-item--rutinario::before { background: #9AA8B6; }
 .historial-item--rechazo::before { background: #D97706; }
 .historial-item--archivo::before { background: #6c757d; }
-.historial-item--rutinario .historial-accion { font-weight: 400; color: #777; font-size: 0.83rem; }
+.historial-item--rutinario .historial-accion { font-weight: 400; color: #666; font-size: 0.83rem; }
 /* Último evento destacado */
 .historial-item--ultimo .historial-contenido {
   background: #e8f4f8;
@@ -8392,7 +8412,7 @@
 }
 .historial-accion { font-weight: 600; font-size: 0.88rem; color: #1a1a1a; }
 .historial-desc { font-size: 0.82rem; margin-top: 3px; color: #555; }
-.historial-meta { font-size: 0.78rem; color: #888; }
+.historial-meta { font-size: 12px; color: #666; }
 /* Fade top y bottom para cortes de scroll suaves */
 .historial-fade-tope {
   position: sticky; top: 0;
