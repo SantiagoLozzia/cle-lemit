@@ -137,7 +137,7 @@ body {
 
 .content-wrapper {
   margin-top: 130px;
-  padding: 20px;
+  padding: 10px 20px 20px;
   width: 100%;
   box-sizing: border-box;
   height: calc(100vh - 130px);

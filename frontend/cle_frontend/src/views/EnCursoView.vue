@@ -47,11 +47,13 @@ export default {
 .container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   margin-left: 0;
   max-width: 100%;
   padding: 0;
-  /* Sin altura fija: el contenido puede scrollear en el content-wrapper */
+  /* 130px navbar + 10px padding-top + 20px padding-bottom = 160px */
+  height: calc(100vh - 160px);
+  overflow: hidden;
 }
 
 .button-container {
@@ -59,10 +61,8 @@ export default {
 }
 
 .table-container {
-  /* Sticky: se "pega" al tope del content-wrapper cuando el header + botón scrollean */
-  position: sticky;
-  top: 0;
-  height: calc(100vh - 130px); /* 130px = header + menu fijos */
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
