@@ -418,6 +418,7 @@ export default {
         formatAreaTematica,
         formatArancel,
         mostrarModalPresupuesto,
+        fetchPresupuestos,
         cerrarModalPresupuesto,
         imprimirPresupuesto,
         abrirPresupuesto,
