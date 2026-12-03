@@ -7373,40 +7373,55 @@
     overflow-y: scroll; /* siempre visible para evitar layout shift al aparecer */
   }
 
+  /* border-collapse:separate evita el bug de alineación sticky + collapse de Chromium */
+  .table-scroll-wrapper .table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+  }
+
+  /* Mantener borde inferior entre filas de datos (Bootstrap lo hace via collapse; acá lo reponemos) */
+  .table-scroll-wrapper .table tbody tr td {
+    border-bottom: 1px solid #dee2e6;
+  }
+
   /* Headers pegados al tope al hacer scroll vertical */
-  /* Usamos box-shadow INSET en lugar de border para evitar el bug border-collapse + sticky */
   .sticky-thead th {
     position: sticky;
     z-index: 20;
     background-color: #026290;
     border: none !important;
+    color: #fff;
+    font-weight: 600;
   }
 
-  /* Fila 1: pegada al tope — separador inferior inset (no empuja fila 2) */
+  /* Fila 1: etiquetas de grupo — altura fija, separador inferior */
   .sticky-thead tr:first-child th {
     top: 0;
-    height: 42px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 0.78rem;
     z-index: 25;
-    background-color: #026290;
-    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.15);
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.2);
   }
 
-  /* Fila 2: pegada debajo de fila 1 — todos los th tienen separador vertical sutil */
+  /* Fila 2: columnas individuales — no wrappea, se pega justo bajo fila 1 */
   .sticky-thead tr:nth-child(2) th {
-    top: 42px;
+    top: 34px;
+    padding: 5px 6px;
+    font-size: 0.72rem;
+    white-space: nowrap;
     z-index: 20;
-    background-color: #026290;
-    box-shadow: inset -1px 0 0 rgba(255,255,255,0.15), inset 0 -2px 0 #014f73;
+    box-shadow: inset -1px 0 0 rgba(255,255,255,0.12), inset 0 -2px 0 #014f73;
   }
 
-  /* Separador de sección (más prominente) en fila 1 */
+  /* Separador de grupo prominente — fila 1 */
   .sticky-thead tr:first-child th.add-border-right {
-    box-shadow: inset -1px 0 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.15);
+    box-shadow: inset -2px 0 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(255,255,255,0.2);
   }
 
-  /* Separador de sección (más prominente) en fila 2 */
+  /* Separador de grupo prominente — fila 2 */
   .sticky-thead tr:nth-child(2) th.add-border-right {
-    box-shadow: inset -1px 0 0 rgba(255,255,255,0.4), inset 0 -2px 0 #014f73;
+    box-shadow: inset -2px 0 0 rgba(255,255,255,0.45), inset 0 -2px 0 #014f73;
   }
 
   /* Agrega un borde vertical a la derecha de las subcolumnas en el cuerpo */
