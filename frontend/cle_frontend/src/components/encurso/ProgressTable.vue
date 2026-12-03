@@ -1,6 +1,6 @@
 <template>
      <div class="alert alert-success" role="alert" v-if="showSuccessAlert">
-      ¡Éxito! Se ha creado correctamente.
+      {{ successAlertMsg || '¡Operación realizada con éxito!' }}
     </div>
     <div class="alert alert-danger" role="alert" v-if="showErrorAlert">
       ¡Error! Ha ocurrido un problema al guardar. Por favor, inténtalo de nuevo.
@@ -3427,41 +3427,14 @@
           </div>
           <div class="modal-footer gap-2">
             <button type="button" class="btn-modal-secundario" @click="cerrarModalArchivar">Cancelar</button>
-            <button type="button" class="btn-modal-archivar" @click="pedirConfirmacionArchivar">
-              <i class="bi bi-archive me-1"></i>Archivar
-            </button>
+            <button type="button" class="btn-modal-archivar" @click="enviarArchivar">Archivar</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal paso 2: confirmación -->
-    <div class="modal" :class="{ 'show': mostrarModalConfirmarArchivar }" id="mostrarModalConfirmarArchivar">
-      <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-          <div class="modal-header" style="border-bottom: 2px solid #026290;">
-            <h5 class="modal-title"><i class="bi bi-question-circle me-2" style="color:#026290;"></i>¿Confirmar archivo?</h5>
-            <button type="button" class="btn-close" @click="mostrarModalConfirmarArchivar = false"></button>
-          </div>
-          <div class="modal-body">
-            <p class="mb-1" style="font-size:0.9rem;">Estás por archivar el <strong>Legajo N°{{ nroLegajoArchivar }}</strong>.</p>
-            <p class="mb-0" style="font-size:0.9rem;">
-              Motivo: <strong>{{ motivoArchivarLabel }}</strong>
-              <span v-if="notaArchivar.trim()" class="text-muted"> — {{ notaArchivar.trim() }}</span>
-            </p>
-          </div>
-          <div class="modal-footer gap-2">
-            <button type="button" class="btn-modal-secundario" @click="mostrarModalConfirmarArchivar = false">Volver</button>
-            <button type="button" class="btn-modal-archivar" @click="enviarArchivar">
-              <i class="bi bi-archive me-1"></i>Confirmar y archivar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
 
-   
-    
+
 </template>
   
 <script>
@@ -3562,6 +3535,7 @@
       };
       const numeroCircuitoGlobal = ref(null);
       const showSuccessAlert = ref(false);
+      const successAlertMsg = ref('');
       const showErrorAlert = ref(false);
       const showWarningAlert = ref(false);
       const warningAlertMsg = ref('');
@@ -6660,7 +6634,6 @@
         const handleEscRechazo = (e) => {
           if (e.key !== 'Escape') return;
           if (mostrarModalHistorial.value) cerrarModalHistorial();
-          else if (mostrarModalConfirmarArchivar.value) mostrarModalConfirmarArchivar.value = false;
           else if (mostrarModalArchivar.value) cerrarModalArchivar();
           else if (mostrarModalRechazoDireccion.value) cerrarModalRechazoDireccion();
           else if (mostrarModalRechazoArea.value) cerrarModalRechazoArea();
@@ -6858,11 +6831,10 @@
         };
 
         // Archivar
-        const motivoArchivar              = ref('');
-        const notaArchivar                = ref('');
-        const nroLegajoArchivar           = ref(null);
-        const errorArchivar               = ref('');
-        const mostrarModalConfirmarArchivar = ref(false);
+        const motivoArchivar    = ref('');
+        const notaArchivar      = ref('');
+        const nroLegajoArchivar = ref(null);
+        const errorArchivar     = ref('');
 
         const motivosArchivo = [
           { value: 'exito',                label: 'Finalizado con éxito' },
@@ -6930,10 +6902,9 @@
 
         const cerrarModalArchivar = () => {
           mostrarModalArchivar.value = false;
-          mostrarModalConfirmarArchivar.value = false;
         };
 
-        const pedirConfirmacionArchivar = () => {
+        const enviarArchivar = async () => {
           if (!motivoArchivar.value) {
             errorArchivar.value = 'Elegí un motivo para archivar.';
             return;
@@ -6943,12 +6914,8 @@
             return;
           }
           errorArchivar.value = '';
-          mostrarModalConfirmarArchivar.value = true;
-        };
-
-        const enviarArchivar = async () => {
-          mostrarModalConfirmarArchivar.value = false;
           const nroCircuito = numeroCircuitoGlobal.value;
+          const nroLegajo   = nroLegajoArchivar.value;
           try {
               await api.put(
                   `/encurso/archivar_circuito/${nroCircuito}/`,
@@ -6956,8 +6923,9 @@
               );
               mostrarModalArchivar.value = false;
               fetchData();
+              successAlertMsg.value = `Legajo N°${nroLegajo} archivado.`;
               showSuccessAlert.value = true;
-              setTimeout(() => { showSuccessAlert.value = false; }, 3000);
+              setTimeout(() => { showSuccessAlert.value = false; successAlertMsg.value = ''; }, 4000);
           } catch (error) {
               console.error('Error al archivar:', error);
               mostrarModalArchivar.value = false;
@@ -7014,6 +6982,7 @@
         formatArancel,
         desformatearAreaTematica,
         showSuccessAlert,
+        successAlertMsg,
         showErrorAlert,
         showWarningAlert,
         warningAlertMsg,
@@ -7377,9 +7346,7 @@
         imprimirOS,
         fechaLegajoFormateada,
         mostrarModalArchivar,
-        mostrarModalConfirmarArchivar,
         enviarArchivar,
-        pedirConfirmacionArchivar,
         motivoArchivar,
         motivoArchivarLabel,
         notaArchivar,
