@@ -2,7 +2,7 @@
     <div>
       <div>
         <div class="button-container">
-          <button class="btn btn-primary float-start ms-2 mt-4 custom-shadow-btn" @click="mostrarFormulario">+ Data Servicio</button>
+          <button class="btn btn-primary" @click="mostrarFormulario">+ Data Servicio</button>
         </div>
 
         <div class="modal" :class="{ 'show': mostrarModal }" id="modalNuevoDataServicio">
