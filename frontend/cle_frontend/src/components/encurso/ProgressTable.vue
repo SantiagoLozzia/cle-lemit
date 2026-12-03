@@ -11,30 +11,32 @@
 
     <div class="pt-inner">
       <div class="filter-bar">
-        <select v-if="isAdminOrTecnologicoOrDireccion" v-model="filterArea" class="filter-ctrl">
-          <option value="">Todas las áreas</option>
-          <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
-        </select>
-        <select v-model="filterTipoFecha" class="filter-ctrl">
-          <option value="solicitud">Solicitud de Servicio</option>
-          <option value="orden">Orden de Servicio</option>
-        </select>
-        <div class="filter-date-range">
-          <span class="fdr-label">Desde</span>
-          <input type="date" v-model="filterDesde" class="fdr-input">
-          <span class="fdr-sep"></span>
-          <span class="fdr-label">Hasta</span>
-          <input type="date" v-model="filterHasta" class="fdr-input">
+        <div class="toolbar-filtros">
+          <select v-if="isAdminOrTecnologicoOrDireccion" v-model="filterArea" class="filter-ctrl">
+            <option value="">Todas las áreas</option>
+            <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
+          </select>
+          <select v-model="filterTipoFecha" class="filter-ctrl">
+            <option value="solicitud">Solicitud de Servicio</option>
+            <option value="orden">Orden de Servicio</option>
+          </select>
+          <div class="filter-date-range">
+            <span class="fdr-label">Desde</span>
+            <input type="date" v-model="filterDesde" class="fdr-input">
+            <span class="fdr-sep"></span>
+            <span class="fdr-label">Hasta</span>
+            <input type="date" v-model="filterHasta" class="fdr-input">
+          </div>
+          <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
         </div>
-        <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
-        <div class="d-flex gap-1 ms-auto align-items-center">
-          <div class="filter-bar-action"><slot name="action" /></div>
-          <button @click="manualRefresh" class="btn btn-sm btn-outline-secondary" title="Actualizar datos">
+        <div class="toolbar-acciones">
+          <slot name="action" />
+          <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
             <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
           </button>
           <button @click="toggleSilencio"
-                  class="btn btn-sm"
-                  :class="silenciado ? 'btn-outline-danger' : 'btn-outline-secondary'"
+                  class="btn-icono"
+                  :class="silenciado ? 'btn-icono--danger' : ''"
                   :title="silenciado ? 'Alertas de sonido silenciadas — click para activar' : 'Silenciar alertas de sonido'">
             <i :class="silenciado ? 'bi bi-bell-slash' : 'bi bi-bell'"></i>
           </button>
@@ -7451,11 +7453,6 @@
     cursor: grab;
   }
 
-  /* Botón de acción (+Data Servicio) alineado en la filter-bar */
-  .filter-bar-action {
-    display: flex;
-    align-items: center;
-  }
 
   /* N° Legajo fijo al scrollear horizontalmente */
   .th-nr-legajo {
@@ -8723,16 +8720,40 @@
   pointer-events: none;
 }
 
-/* ── Filter bar ─────────────────────────────────────────── */
+/* ── Toolbar / Filter bar ───────────────────────────────── */
 .filter-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 4px 8px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0 8px;
   flex-wrap: wrap;
 }
+.toolbar-filtros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.toolbar-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Normaliza altura de todos los controles a 36px */
+.filter-ctrl,
+.filter-date-range,
+.filter-clear,
+.btn-icono {
+  height: 36px;
+}
+/* Normaliza el botón del slot (NewCircuit) sin conocer su clase */
+.toolbar-acciones :deep(.btn),
+.toolbar-acciones :deep(button:not(.btn-icono)) {
+  height: 36px;
+  box-shadow: none !important;
+}
 .filter-ctrl {
-  height: 34px;
   padding: 0 28px 0 10px;
   border: 1px solid #ced4da;
   border-radius: 6px;
@@ -8750,7 +8771,6 @@
 .filter-date-range {
   display: flex;
   align-items: center;
-  height: 34px;
   border: 1px solid #ced4da;
   border-radius: 6px;
   background: #fff;
@@ -8784,7 +8804,6 @@
   min-width: 110px;
 }
 .filter-clear {
-  height: 34px;
   padding: 0 12px;
   border: 1px solid #ced4da;
   border-radius: 6px;
@@ -8799,5 +8818,21 @@
   color: #343a40;
   border-color: #adb5bd;
 }
+.btn-icono {
+  width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  background: #fff;
+  color: #6c757d;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn-icono:hover { border-color: #026290; color: #026290; }
+.btn-icono--danger { border-color: #dc3545; color: #dc3545; }
+.btn-icono--danger:hover { background: #fff5f5; }
 </style>
   
