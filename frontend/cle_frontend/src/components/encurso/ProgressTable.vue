@@ -31,15 +31,17 @@
         </div>
         <div class="toolbar-acciones">
           <slot name="action" />
-          <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
-            <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
-          </button>
-          <button @click="toggleSilencio"
-                  class="btn-icono"
-                  :class="silenciado ? 'btn-icono--danger' : ''"
-                  :title="silenciado ? 'Alertas de sonido silenciadas — click para activar' : 'Silenciar alertas de sonido'">
-            <i :class="silenciado ? 'bi bi-bell-slash' : 'bi bi-bell'"></i>
-          </button>
+          <div class="toolbar-iconos">
+            <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
+              <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
+            </button>
+            <button @click="toggleSilencio"
+                    class="btn-icono"
+                    :class="silenciado ? 'btn-icono--danger' : ''"
+                    :title="silenciado ? 'Alertas de sonido silenciadas — click para activar' : 'Silenciar alertas de sonido'">
+              <i :class="silenciado ? 'bi bi-bell-slash' : 'bi bi-bell'"></i>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -8726,7 +8728,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 0 8px;
+  padding: 16px 0 10px; /* 16px tabs→filtros, 10px filtros→tabla */
   flex-wrap: wrap;
 }
 .toolbar-filtros {
@@ -8738,7 +8740,12 @@
 .toolbar-acciones {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px; /* 12px entre botón y grupo de iconos */
+}
+.toolbar-iconos {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* 8px entre actualizar y campana */
 }
 /* Normaliza altura de todos los controles a 36px */
 .filter-ctrl,
