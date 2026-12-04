@@ -218,7 +218,7 @@ export default {
   height: 36px;
   align-items: stretch;
   position: sticky;
-  top: 0;
+  top: 8px;
   z-index: 10;
 }
 
