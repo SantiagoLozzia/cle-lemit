@@ -43,7 +43,7 @@ def obtener_modulo(request):
 
 @api_view(['GET'])
 def historial_modulo(request):
-    historial = Modulo.objects.order_by('-fecha')[:15]
+    historial = Modulo.objects.order_by('-fecha')[:100]
     data = [
         {'valor': m.valor, 'fecha': m.fecha.isoformat(), 'usuario': m.usuario or ''}
         for m in historial

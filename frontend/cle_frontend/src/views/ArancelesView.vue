@@ -9,6 +9,9 @@
       <div class="submenu-item" :class="{ active: tabActivo === 'conceptos' }" @click="tabActivo = 'conceptos'">
         Concepto de Facturación
       </div>
+      <div class="submenu-item" :class="{ active: tabActivo === 'historial' }" @click="tabActivo = 'historial'">
+        Historial de Módulo
+      </div>
     </nav>
 
     <div class="aranceles-content">
@@ -16,10 +19,52 @@
       <template v-if="tabActivo === 'libro'">
         <ArancelesTable :data="arancelesData" :module-value="moduloActual ? moduloActual.valor : null" @arancel-editado="fetchAranceles">
           <template v-if="!isAdmin" #acciones>
-            <UpdateModule :modulo-actual="moduloActual" @modulo-actualizado="fetchModulo" />
+            <UpdateModule :modulo-actual="moduloActual" @modulo-actualizado="() => { fetchModulo(); if (historialModulo.length > 0) fetchHistorialModulo(); }" />
             <NewService @arancel-creado="fetchAranceles" />
           </template>
         </ArancelesTable>
+      </template>
+
+      <!-- Tab: Historial de Módulo -->
+      <template v-else-if="tabActivo === 'historial'">
+        <div class="historial-container">
+          <div v-if="historialLoading" class="text-center text-muted py-5" style="font-size:0.9rem">Cargando historial...</div>
+          <table v-else class="table table-bordered historial-table">
+            <thead>
+              <tr>
+                <th style="width:36px">#</th>
+                <th>Fecha</th>
+                <th class="text-end">Valor del Módulo</th>
+                <th class="text-end" style="width:110px">Variación</th>
+                <th style="width:130px">Vigencia</th>
+                <th>Modificado por</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="historialModulo.length === 0">
+                <td colspan="6" class="text-center text-muted py-3">Sin historial registrado.</td>
+              </tr>
+              <tr v-for="(h, i) in historialModulo" :key="i" :class="{ 'fila-vigente': i === 0 }">
+                <td class="text-muted" style="font-size:0.8rem">{{ i + 1 }}</td>
+                <td>{{ formatFechaHistorial(h.fecha) }}</td>
+                <td class="text-end"><strong>${{ h.valor.toLocaleString('es-AR') }}</strong></td>
+                <td class="text-end">
+                  <template v-if="i < historialModulo.length - 1">
+                    <span :class="calcVariacion(h, historialModulo[i + 1]) >= 0 ? 'var-pos' : 'var-neg'">
+                      {{ calcVariacion(h, historialModulo[i + 1]) >= 0 ? '+' : '' }}{{ calcVariacion(h, historialModulo[i + 1]) }}%
+                    </span>
+                  </template>
+                  <span v-else class="text-muted">—</span>
+                </td>
+                <td>
+                  <span v-if="i === 0" class="badge-vigente">vigente</span>
+                  <span v-else class="text-muted" style="font-size:0.82rem">{{ diasVigente(historialModulo, i) }} días</span>
+                </td>
+                <td style="font-size:0.88rem">{{ h.usuario || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </template>
 
       <!-- Tab: Concepto de Facturación -->
@@ -83,7 +128,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import api from '@/api.js';
 import UpdateModule     from '../components/aranceles/UpdateModule.vue';
 import ArancelesTable   from '../components/aranceles/ArancelesTable.vue';
@@ -124,6 +169,44 @@ export default {
       } catch (err) {
         console.error('Error fetching modulo:', err.message);
       }
+    };
+
+    const historialModulo  = ref([]);
+    const historialLoading = ref(false);
+
+    const fetchHistorialModulo = async () => {
+      historialLoading.value = true;
+      try {
+        const res = await api.get('/aranceles/historial_modulo/');
+        historialModulo.value = res.data;
+      } catch (err) {
+        console.error('Error cargando historial módulo:', err.message);
+      } finally {
+        historialLoading.value = false;
+      }
+    };
+
+    watch(tabActivo, (val) => {
+      if (val === 'historial') fetchHistorialModulo();
+    });
+
+    const formatFechaHistorial = (iso) => {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleString('es-AR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+      });
+    };
+
+    const calcVariacion = (current, previous) => {
+      if (!previous) return 0;
+      return Math.round(((current.valor - previous.valor) / previous.valor) * 100);
+    };
+
+    const diasVigente = (entries, i) => {
+      if (i === 0) return null;
+      const ms = new Date(entries[i - 1].fecha) - new Date(entries[i].fecha);
+      return Math.round(ms / 86400000);
     };
 
     const fetchConceptos = async () => {
@@ -201,6 +284,7 @@ export default {
     return {
       moduloData, servicioData, arancelesData, fetchAranceles, moduloActual, fetchModulo,
       tabActivo, isST, isAdmin,
+      historialModulo, historialLoading, formatFechaHistorial, calcVariacion, diasVigente,
       catalogoConceptos, modalConceptoAbierto, editandoConcepto, formConcepto,
       abrirModalNuevoConcepto, abrirModalEditarConcepto, guardarConcepto, eliminarConcepto,
     };
@@ -265,4 +349,33 @@ export default {
   justify-content: space-between;
   padding: 6px 0 8px;
 }
+
+.historial-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.historial-table {
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.fila-vigente td {
+  background-color: #e8f4fd !important;
+}
+
+.badge-vigente {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #0a6640;
+  background: #d1f0e0;
+  border-radius: 4px;
+  padding: 2px 7px;
+  letter-spacing: 0.03em;
+}
+
+.var-pos { color: #198754; font-weight: 600; }
+.var-neg { color: #dc3545; font-weight: 600; }
 </style>
