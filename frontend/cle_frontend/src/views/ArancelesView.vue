@@ -201,14 +201,16 @@ export default {
 .aranceles-view {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  height: 100%;
+  gap: 16px;
 }
 
 .aranceles-content {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin-top: 16px;
+  overflow: hidden;
 }
 
 .aranceles-submenu {

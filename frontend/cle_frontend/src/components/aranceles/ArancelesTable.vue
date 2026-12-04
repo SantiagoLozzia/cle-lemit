@@ -1,20 +1,30 @@
 <template>
   <div class="aranceles-container">
-    <div class="table-container">
-      <div class="filter-bar">
-        <div class="toolbar-filtros">
-          <select v-model="filterArea" class="filter-ctrl">
-            <option value="">Todas las áreas</option>
-            <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
-          </select>
-          <input v-model="filterServicio" type="text" placeholder="Buscar servicio..." class="filter-text" style="min-width:180px">
-          <input v-model="filterNorma" type="text" placeholder="Buscar norma..." class="filter-text" style="min-width:140px">
-          <button v-if="filterArea || filterServicio || filterNorma" @click="clearFilter" class="filter-clear">✕ Limpiar</button>
+    <div class="filter-bar">
+      <div class="toolbar-filtros">
+        <select v-model="filterArea" class="filter-ctrl">
+          <option value="">Todas las áreas</option>
+          <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
+        </select>
+        <div class="search-wrap" style="min-width:180px">
+          <i class="bi bi-search search-icon"></i>
+          <input v-model="filterServicioRaw" type="text" placeholder="Buscar servicio..." class="filter-text">
+          <button v-if="filterServicioRaw" @click="filterServicioRaw = ''" class="filter-x" tabindex="-1">✕</button>
         </div>
-        <div class="toolbar-acciones">
-          <slot name="acciones" />
+        <div class="search-wrap" style="min-width:140px">
+          <i class="bi bi-search search-icon"></i>
+          <input v-model="filterNormaRaw" type="text" placeholder="Buscar norma..." class="filter-text">
+          <button v-if="filterNormaRaw" @click="filterNormaRaw = ''" class="filter-x" tabindex="-1">✕</button>
         </div>
+        <button v-if="filterArea || filterServicioRaw || filterNormaRaw" @click="clearFilter" class="filter-clear">✕ Limpiar</button>
+        <span class="result-count">{{ sortedData.length }} servicios</span>
       </div>
+      <div class="toolbar-acciones">
+        <slot name="acciones" />
+      </div>
+    </div>
+
+    <div class="table-container">
       <table class="table aranceles-table">
         <colgroup>
           <col class="col-nro">
@@ -34,21 +44,21 @@
             <th class="add-border-right text-start">Servicio</th>
             <th class="add-border-right">Norma</th>
             <th class="add-border-right sortable" @click="setSort('arancel')">Valor (M) <span class="sort-icon">{{ sortKey === 'arancel' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
-            <th class="add-border-right">Área Temática</th>
+            <th class="add-border-right text-start">Área Temática</th>
             <th v-if="esST"></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(arancel, index) in sortedData" :key="index">
             <td class="add-border-right">{{ arancel.nro_servicio }}</td>
-            <td class="text-start add-border-right">{{ arancel.categoria }}</td>
-            <td class="text-start add-border-right">{{ arancel.subcategoria }}</td>
+            <td class="text-start add-border-right">{{ arancel.categoria || '—' }}</td>
+            <td class="text-start add-border-right">{{ arancel.subcategoria || '—' }}</td>
             <td class="text-start add-border-right">{{ arancel.servicio }}</td>
-            <td class="add-border-right">{{ arancel.norma }}</td>
+            <td class="add-border-right">{{ arancel.norma || '—' }}</td>
             <td class="add-border-right">{{ arancel.arancel }}</td>
-            <td class="add-border-right">{{ formatAreaTematica(arancel.area_tematica) }}</td>
+            <td class="text-start add-border-right">{{ formatAreaTematica(arancel.area_tematica) }}</td>
             <td v-if="esST" class="text-center">
-              <button class="btn btn-sm btn-outline-secondary py-0 px-1" @click="abrirEditar(arancel)" title="Editar">
+              <button class="btn-circle-edit" @click="abrirEditar(arancel)" title="Editar">
                 <i class="bi bi-pencil-fill"></i>
               </button>
             </td>
@@ -67,7 +77,6 @@
           </div>
           <div class="modal-body">
             <div v-if="errorEdicion" class="alert alert-danger py-2">{{ errorEdicion }}</div>
-
             <div class="mb-3">
               <label class="form-label fw-semibold">Nombre del servicio</label>
               <input v-model="servicioEnEdicion.servicio" type="text" class="form-control" />
@@ -113,7 +122,7 @@
 </template>
 
 <script>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import api from '@/api.js';
 import { AREAS_TEMATICAS } from '@/constants/areas.js';
 
@@ -149,12 +158,19 @@ export default {
     };
 
     // --- Filters ---
-    const filterArea     = ref('');
-    const filterServicio = ref('');
-    const filterNorma    = ref('');
-    const uniqueAreas    = AREAS_TEMATICAS;
+    const filterArea        = ref('');
+    const filterServicioRaw = ref('');
+    const filterNormaRaw    = ref('');
+    const filterServicio    = ref('');
+    const filterNorma       = ref('');
+    const uniqueAreas       = AREAS_TEMATICAS;
+
+    let _debServ = null, _debNorm = null;
+    watch(filterServicioRaw, v => { clearTimeout(_debServ); _debServ = setTimeout(() => { filterServicio.value = v; }, 250); });
+    watch(filterNormaRaw,    v => { clearTimeout(_debNorm); _debNorm = setTimeout(() => { filterNorma.value    = v; }, 250); });
 
     const formatAreaTematica = (areaTematica) => {
+      if (!areaTematica) return '—';
       return areaTematica.replace(/_/g, ' ').replace(/\w\S*/g, txt =>
         txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase()
       );
@@ -180,7 +196,13 @@ export default {
       });
     });
 
-    const clearFilter = () => { filterArea.value = ''; filterServicio.value = ''; filterNorma.value = ''; };
+    const clearFilter = () => {
+      filterArea.value        = '';
+      filterServicioRaw.value = '';
+      filterNormaRaw.value    = '';
+      filterServicio.value    = '';
+      filterNorma.value       = '';
+    };
 
     // --- Edit ---
     const mostrarModalEditar = ref(false);
@@ -219,7 +241,7 @@ export default {
     return {
       esST, areaChoices,
       sortKey, sortDir, sortedData, setSort,
-      filterArea, filterServicio, filterNorma, uniqueAreas, clearFilter,
+      filterArea, filterServicioRaw, filterNormaRaw, uniqueAreas, clearFilter,
       formatAreaTematica,
       mostrarModalEditar, servicioEnEdicion, errorEdicion, guardandoEdicion,
       abrirEditar, cerrarModalEditar, guardarEdicion,
@@ -229,16 +251,31 @@ export default {
 </script>
 
 <style scoped>
+.aranceles-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
 .table-container {
-  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   overflow-x: auto;
-  margin: 0;
 }
 
 .aranceles-table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
+}
+
+.aranceles-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.25);
 }
 
 .aranceles-table td,
@@ -255,9 +292,7 @@ export default {
 .col-area         { width: 14%; }
 .col-acciones     { width: 44px; }
 
-.add-border-right {
-  border-right: 1px solid gainsboro;
-}
+.add-border-right { border-right: 1px solid gainsboro; }
 
 .modal {
   display: none;
@@ -272,14 +307,62 @@ export default {
   align-items: center;
   justify-content: center;
 }
-.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 8px; }
+
+/* ── Filter bar ── */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 8px; flex-shrink: 0; }
 .toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .toolbar-acciones { display: flex; align-items: center; gap: 8px; }
 .aranceles-table th { font-size: 0.95rem; }
-.filter-ctrl { height: 34px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
+
+.filter-ctrl {
+  height: 34px; padding: 0 28px 0 10px;
+  border: 1px solid #ced4da; border-radius: 6px;
+  font-size: 0.84rem; color: #495057; background: #fff;
+  appearance: auto; cursor: pointer; outline: none;
+}
 .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-.filter-text { height: 34px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
+
+/* Search input with icon + X */
+.search-wrap { position: relative; display: inline-flex; align-items: center; width: 100%; }
+.search-icon { position: absolute; left: 9px; color: #adb5bd; font-size: 0.78rem; pointer-events: none; z-index: 1; }
+.filter-text {
+  width: 100%; height: 34px;
+  padding: 0 26px 0 28px;
+  border: 1px solid #ced4da; border-radius: 6px;
+  font-size: 0.84rem; color: #495057; background: #fff;
+  outline: none; box-sizing: border-box;
+}
 .filter-text:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-.filter-clear { height: 34px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
+.filter-x {
+  position: absolute; right: 7px;
+  border: none; background: transparent;
+  color: #adb5bd; cursor: pointer;
+  font-size: 0.72rem; padding: 0; line-height: 1;
+}
+.filter-x:hover { color: #495057; }
+
+.filter-clear {
+  height: 34px; padding: 0 12px;
+  border: 1px solid #ced4da; border-radius: 6px;
+  font-size: 0.83rem; background: #fff; color: #6c757d;
+  cursor: pointer; white-space: nowrap;
+}
 .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
+
+.result-count { font-size: 0.8rem; color: #9ca3af; white-space: nowrap; }
+
+/* ── Circle edit button ── */
+.btn-circle-edit {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #6c8ebf;
+  background: #fff;
+  color: #6c8ebf;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  padding: 0;
+}
+.btn-circle-edit:hover { background: #6c8ebf; color: #fff; }
 </style>
