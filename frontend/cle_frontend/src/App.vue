@@ -71,11 +71,19 @@ export default {
     const EVENTOS_ACTIVIDAD = ['click', 'keydown', 'touchstart', 'mousemove'];
     let intervaloCheck = null;
 
+    const clearRowSelection = () => {
+      document.querySelectorAll('tr.row-selected').forEach(r => r.classList.remove('row-selected'));
+    };
+
     const handleRowSelection = (e) => {
       const tr = e.target.closest('tbody tr');
-      if (!tr) return;
-      document.querySelectorAll('tr.row-selected').forEach(r => r.classList.remove('row-selected'));
+      if (!tr) { clearRowSelection(); return; }
+      clearRowSelection();
       tr.classList.add('row-selected');
+    };
+
+    const handleEscDeselect = (e) => {
+      if (e.key === 'Escape') clearRowSelection();
     };
 
     onMounted(() => {
@@ -90,6 +98,7 @@ export default {
         checkInactividad();
       }, 60000);
       document.addEventListener('click', handleRowSelection);
+      document.addEventListener('keydown', handleEscDeselect);
     });
 
     onUnmounted(() => {
@@ -98,6 +107,7 @@ export default {
       );
       clearInterval(intervaloCheck);
       document.removeEventListener('click', handleRowSelection);
+      document.removeEventListener('keydown', handleEscDeselect);
     });
 
     return {
