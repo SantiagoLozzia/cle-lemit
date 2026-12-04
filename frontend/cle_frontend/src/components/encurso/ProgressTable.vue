@@ -3040,116 +3040,156 @@
     <div class="modal" :class="{ 'show': mostrarModalFacturacion }" id="mostrarModalFacturacion">
       <div class="modal-dialog modal-dialog-md">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#198754;">
-            <h5 class="modal-title" style="color:#198754;">Datos de Facturación</h5>
+          <div class="modal-header">
+            <div>
+              <h4 class="modal-title">
+                <i class="bi bi-receipt me-2" style="color:#026290;"></i>
+                Datos de Facturación
+              </h4>
+              <div class="fac-header-sub">
+                Legajo N°{{ filaFacturacion?.nro_legajo }}
+                <span v-if="datosFacturacion.nro_presupuesto"> · Presupuesto #{{ datosFacturacion.nro_presupuesto }}</span>
+              </div>
+            </div>
             <button type="button" class="btn-close" @click="mostrarModalFacturacion = false"></button>
           </div>
-          <div class="modal-body">
-            <h6 class="text-muted fw-bold mb-2">Empresa</h6>
-            <div class="ds-grid mb-3">
-              <div class="ds-field">
-                <span class="ds-label">ID Solicitante</span>
-                <span class="ds-val">#{{ datosFacturacion.empresa?.nro_solicitante }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Nombre</span>
-                <span class="ds-val">{{ datosFacturacion.empresa?.nombre }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">CUIT</span>
-                <span class="ds-val">{{ datosFacturacion.empresa?.cuit }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Dirección</span>
-                <span class="ds-val">{{ datosFacturacion.empresa?.direccion }}, {{ datosFacturacion.empresa?.localidad }}, {{ datosFacturacion.empresa?.provincia }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Teléfono</span>
-                <span class="ds-val">{{ datosFacturacion.empresa?.telefono }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Email empresa</span>
-                <span class="ds-val">{{ datosFacturacion.empresa?.email || '—' }}</span>
-              </div>
-            </div>
-            <h6 class="text-muted fw-bold mb-2">Contactos del servicio</h6>
-            <div class="ds-grid mb-3">
-              <div class="ds-field">
-                <span class="ds-label">N° Presupuesto</span>
-                <span class="ds-val fw-bold">#{{ datosFacturacion.nro_presupuesto }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Email factura</span>
-                <span class="ds-val">{{ datosFacturacion.email_factura || '—' }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Email informe técnico</span>
-                <span class="ds-val">{{ datosFacturacion.email_informe_tecnico || '—' }}</span>
+          <div class="modal-body fac-modal-body">
+
+            <!-- Empresa -->
+            <div class="fac-seccion">
+              <div class="fac-seccion-titulo">Empresa</div>
+              <div class="fac-grid">
+                <div class="fac-campo">
+                  <span class="fac-label">Nombre</span>
+                  <span class="fac-val">{{ datosFacturacion.empresa?.nombre || '—' }}</span>
+                </div>
+                <div class="fac-campo">
+                  <span class="fac-label">
+                    CUIT
+                    <button v-if="datosFacturacion.empresa?.cuit" class="btn-copy" @click="copiar(datosFacturacion.empresa.cuit)" title="Copiar CUIT"><i class="bi bi-copy"></i></button>
+                  </span>
+                  <span class="fac-val">{{ datosFacturacion.empresa?.cuit || '—' }}</span>
+                </div>
+                <div class="fac-campo fac-campo--full">
+                  <span class="fac-label">Dirección</span>
+                  <span class="fac-val">{{ [datosFacturacion.empresa?.direccion, datosFacturacion.empresa?.localidad, datosFacturacion.empresa?.provincia].filter(Boolean).join(', ') || '—' }}</span>
+                </div>
+                <div class="fac-campo">
+                  <span class="fac-label">
+                    Teléfono
+                    <button v-if="datosFacturacion.empresa?.telefono" class="btn-copy" @click="copiar(datosFacturacion.empresa.telefono)" title="Copiar teléfono"><i class="bi bi-copy"></i></button>
+                  </span>
+                  <span class="fac-val">{{ datosFacturacion.empresa?.telefono || '—' }}</span>
+                </div>
+                <div class="fac-campo">
+                  <span class="fac-label">
+                    Email empresa
+                    <button v-if="datosFacturacion.empresa?.email" class="btn-copy" @click="copiar(datosFacturacion.empresa.email)" title="Copiar email"><i class="bi bi-copy"></i></button>
+                  </span>
+                  <span class="fac-val">
+                    {{ datosFacturacion.empresa?.email || '—' }}
+                    <i v-if="emailSospechoso(datosFacturacion.empresa?.email)" class="bi bi-exclamation-triangle-fill fac-warn-email" title="Posible error de escritura en el dominio"></i>
+                  </span>
+                </div>
               </div>
             </div>
-            <hr>
-            <div class="ds-grid mb-3">
-              <div class="ds-field">
-                <span class="ds-label">Total Data Servicio</span>
-                <span class="ds-val fw-bold">{{ formatArancel(datosFacturacion.total_dataservicio) }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Total facturado</span>
-                <span class="ds-val fw-bold" style="color:#198754;">{{ formatArancel(datosFacturacion.total_facturado) }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Pendiente</span>
-                <span class="ds-val fw-bold" :style="parseFloat(datosFacturacion.pendiente) > 0 ? 'color:#dc3545;' : 'color:#198754;'">
-                  {{ formatArancel(datosFacturacion.pendiente) }}
-                </span>
+
+            <!-- Contactos del servicio -->
+            <div class="fac-seccion">
+              <div class="fac-seccion-titulo">Contactos del servicio</div>
+              <div class="fac-grid">
+                <div class="fac-campo">
+                  <span class="fac-label">
+                    Email factura
+                    <button v-if="datosFacturacion.email_factura" class="btn-copy" @click="copiar(datosFacturacion.email_factura)" title="Copiar email"><i class="bi bi-copy"></i></button>
+                  </span>
+                  <span class="fac-val">
+                    {{ datosFacturacion.email_factura || '—' }}
+                    <i v-if="emailSospechoso(datosFacturacion.email_factura)" class="bi bi-exclamation-triangle-fill fac-warn-email" title="Posible error de escritura en el dominio"></i>
+                  </span>
+                </div>
+                <div class="fac-campo">
+                  <span class="fac-label">
+                    Email informe técnico
+                    <button v-if="datosFacturacion.email_informe_tecnico" class="btn-copy" @click="copiar(datosFacturacion.email_informe_tecnico)" title="Copiar email"><i class="bi bi-copy"></i></button>
+                  </span>
+                  <span class="fac-val">
+                    {{ datosFacturacion.email_informe_tecnico || '—' }}
+                    <i v-if="emailSospechoso(datosFacturacion.email_informe_tecnico)" class="bi bi-exclamation-triangle-fill fac-warn-email" title="Posible error de escritura en el dominio"></i>
+                  </span>
+                </div>
               </div>
             </div>
-            <div v-if="datosFacturacion.conceptos_facturacion && datosFacturacion.conceptos_facturacion.length > 0" class="mb-3">
-              <h6 class="text-muted fw-bold mb-2">Conceptos de Facturación</h6>
-              <div class="d-flex flex-wrap gap-1">
-                <span v-for="c in datosFacturacion.conceptos_facturacion" :key="c.id"
-                      class="badge" style="background:#026290; font-size:12px; padding:5px 10px;">
+
+            <!-- Totales -->
+            <div class="fac-seccion fac-totales-seccion">
+              <div class="fac-totales">
+                <div class="fac-total-item">
+                  <span class="fac-label">Total Data Servicio</span>
+                  <span class="fac-val fac-monto">{{ formatArancel(datosFacturacion.total_dataservicio) }}</span>
+                </div>
+                <div class="fac-total-item">
+                  <span class="fac-label">Total facturado</span>
+                  <span class="fac-val fac-monto">{{ formatArancel(datosFacturacion.total_facturado) }}</span>
+                </div>
+                <div class="fac-total-item">
+                  <span class="fac-label">Pendiente</span>
+                  <span class="fac-val fac-monto" :class="parseFloat(datosFacturacion.pendiente) > 0 ? 'fac-monto-amber' : 'fac-monto-ok'">
+                    {{ formatArancel(datosFacturacion.pendiente) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Conceptos de Facturación -->
+            <div v-if="datosFacturacion.conceptos_facturacion && datosFacturacion.conceptos_facturacion.length > 0" class="fac-seccion">
+              <div class="fac-seccion-titulo">Conceptos de Facturación</div>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <span v-for="c in datosFacturacion.conceptos_facturacion" :key="c.id" class="fac-chip">
                   {{ c.nombre }}
                 </span>
               </div>
             </div>
-            <hr v-if="datosFacturacion.conceptos_facturacion && datosFacturacion.conceptos_facturacion.length > 0">
-            <h6 class="text-muted fw-bold mb-2">Facturas cargadas</h6>
-            <div v-if="!datosFacturacion.facturas || datosFacturacion.facturas.length === 0"
-                 class="text-muted" style="font-size:13px; margin-bottom:8px;">
-              Sin facturas cargadas.
+
+            <!-- Facturas cargadas -->
+            <div class="fac-seccion">
+              <div class="fac-seccion-titulo">Facturas cargadas</div>
+              <div v-if="!datosFacturacion.facturas || datosFacturacion.facturas.length === 0"
+                   class="text-muted mt-2" style="font-size:0.85rem;">Sin facturas cargadas.</div>
+              <table v-else class="table table-sm table-bordered mt-2" style="font-size:0.85rem;">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th class="text-end">Monto</th>
+                    <th style="width:60px; text-align:center;">Archivo</th>
+                    <th v-if="isAdministracion" style="width:36px;"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="f in datosFacturacion.facturas" :key="f.id">
+                    <td>{{ f.fecha }}</td>
+                    <td class="text-end">{{ f.monto ? formatArancel(f.monto) : '—' }}</td>
+                    <td class="text-center">
+                      <button class="btn-circle-file" @click="abrirArchivo(f.archivo)" title="Ver factura">
+                        <i class="bi bi-file-earmark"></i>
+                      </button>
+                    </td>
+                    <td v-if="isAdministracion" class="text-center">
+                      <i class="bi bi-trash" style="cursor:pointer; color:#dc3545; font-size:0.9rem;"
+                         @click="eliminarFacturaDeModal(f.id)" title="Eliminar"></i>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <table v-else class="table table-sm table-bordered" style="font-size:13px;">
-              <thead>
-                <tr>
-                  <th>Fecha</th>
-                  <th>Monto</th>
-                  <th>Archivo</th>
-                  <th v-if="isAdministracion"></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="f in datosFacturacion.facturas" :key="f.id">
-                  <td>{{ f.fecha }}</td>
-                  <td>{{ f.monto ? formatArancel(f.monto) : '—' }}</td>
-                  <td>
-                    <i class="bi bi-file-earmark" style="cursor:pointer; font-size:18px;"
-                       @click="abrirArchivo(f.archivo)" title="Ver factura"></i>
-                  </td>
-                  <td v-if="isAdministracion">
-                    <i class="bi bi-trash" style="cursor:pointer; color:#dc3545; font-size:16px;"
-                       @click="eliminarFacturaDeModal(f.id)" title="Eliminar"></i>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+
           </div>
-          <div class="modal-footer">
-            <button v-if="isAdministracion" type="button" class="btn btn-primary"
+          <div class="modal-footer" style="justify-content:flex-end; gap:8px; padding:10px 16px;">
+            <button v-if="isAdministracion" type="button" class="btn btn-primary btn-toolbar"
                     @click="mostrarModalFacturacion = false; abrirSubirFactura(filaFacturacion)">
-              <i class="bi bi-upload" style="font-size:14px;"></i> Cargar factura
+              <i class="bi bi-upload me-1" style="font-size:0.85rem;"></i> Cargar factura
             </button>
-            <button type="button" class="btn btn-secondary" @click="mostrarModalFacturacion = false">Cerrar</button>
+            <button type="button" class="btn-modal-sec-sm" @click="mostrarModalFacturacion = false">Cerrar</button>
           </div>
         </div>
       </div>
@@ -6027,6 +6067,16 @@
         if (opening) document.dispatchEvent(new Event('speed-dial-open'));
       };
 
+      const copiar = (texto) => {
+        if (!texto) return;
+        navigator.clipboard.writeText(String(texto)).catch(() => {});
+      };
+
+      const emailSospechoso = (email) => {
+        if (!email) return false;
+        return /\.(con|vom|cmo|ocm|og|corm|cpm)$/i.test(email) || /gmial|gmal|yaho\b|hotmal/i.test(email);
+      };
+
       const abrirDatosFacturacion = (fila) => {
         filaFacturacion.value = fila;
         api.get(`/encurso/datos_facturacion/${fila.nro_dataServicio}/`)
@@ -7294,6 +7344,8 @@
         datosFacturacion,
         filaFacturacion,
         abrirDatosFacturacion,
+        copiar,
+        emailSospechoso,
         mostrarModalSubirFactura,
         subirFacturaData,
         abrirSubirFactura,
@@ -8197,6 +8249,56 @@
 .ds-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: #026290; margin-bottom: 2px; }
 .ds-val   { font-weight: 600; font-size: 0.92rem; }
 .ds-arancel { color: #198754; font-size: 1rem; }
+
+/* ── Modal Datos de Facturación ── */
+.fac-modal-body { overflow-y: auto; max-height: calc(80vh - 140px); padding: 16px 20px; }
+.fac-header-sub { font-size: 0.8rem; color: #6c757d; margin-top: 2px; }
+.fac-seccion { margin-bottom: 20px; }
+.fac-seccion-titulo {
+  font-size: 0.72rem; font-weight: 700; color: #6c757d;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 10px; padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.fac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+.fac-campo { display: flex; flex-direction: column; gap: 2px; }
+.fac-campo--full { grid-column: 1 / -1; }
+.fac-label { font-size: 0.72rem; color: #6c757d; display: flex; align-items: center; gap: 4px; }
+.fac-val { font-size: 0.9rem; font-weight: 500; color: #212529; display: flex; align-items: center; gap: 4px; }
+.fac-warn-email { color: #f59e0b; font-size: 0.78rem; }
+.btn-copy {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border: none; background: transparent;
+  padding: 0; color: #adb5bd; cursor: pointer; font-size: 0.65rem;
+  transition: color 0.15s;
+}
+.btn-copy:hover { color: #026290; }
+.fac-totales-seccion { background: #f8f9fa; border-radius: 8px; padding: 12px 16px; }
+.fac-totales { display: flex; gap: 0; }
+.fac-total-item { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.fac-monto { font-size: 1rem; font-weight: 700; }
+.fac-monto-ok    { color: #198754; }
+.fac-monto-amber { color: #d97706; }
+.fac-chip {
+  font-size: 0.8rem; font-weight: 500;
+  color: #026290; background: #e8f4fd;
+  border-radius: 4px; padding: 3px 10px;
+}
+.btn-circle-file {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid #6c8ebf; background: #fff; color: #6c8ebf;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; cursor: pointer; padding: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-circle-file:hover { background: #6c8ebf; color: #fff; }
+.btn-modal-sec-sm {
+  background: #fff; color: #6c757d; border: 1px solid #dee2e6;
+  border-radius: 6px; padding: 5px 14px; font-size: 0.85rem;
+  font-weight: 500; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-modal-sec-sm:hover { background: #f8f9fa; border-color: #adb5bd; color: #495057; }
 
 /* ── Legajo carátula ── */
 .lg-body {
