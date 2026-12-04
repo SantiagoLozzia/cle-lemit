@@ -33,12 +33,22 @@ def obtener_todos_los_aranceles(request):
 @api_view(['GET'])
 def obtener_modulo(request):
     try:
-        modulo = Modulo.obtener_ultimo_modulo()  # Obtiene la última instancia de Modulo
-        return JsonResponse({'valor': modulo.valor})
+        modulo = Modulo.obtener_ultimo_modulo()
+        return JsonResponse({'valor': modulo.valor, 'fecha': modulo.fecha.isoformat()})
     except Modulo.DoesNotExist:
         return JsonResponse({'error': 'No se encontró ningún módulo'}, status=404)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+
+
+@api_view(['GET'])
+def historial_modulo(request):
+    historial = Modulo.objects.order_by('-fecha')[:15]
+    data = [
+        {'valor': m.valor, 'fecha': m.fecha.isoformat(), 'usuario': m.usuario or ''}
+        for m in historial
+    ]
+    return JsonResponse(data, safe=False)
 
 class ConceptoFacturacionListCreate(APIView):
     permission_classes = [IsAuthenticated]
@@ -83,9 +93,9 @@ def actualizar_modulo(request):
 
     try:
         nuevo_valor = int(request.data.get('nuevo_valor', 1000))
-        Modulo.actualizar_modulo(nuevo_valor)
-        modulo = Modulo.obtener_ultimo_modulo()
-        return JsonResponse({'mensaje': 'Valor actualizado', 'nuevo_valor': modulo.valor})
+        username = request.user.username if request.user.is_authenticated else ''
+        Modulo.objects.create(valor=nuevo_valor, usuario=username)
+        return JsonResponse({'mensaje': 'Valor actualizado', 'nuevo_valor': nuevo_valor})
     except ValueError:
         return JsonResponse({'error': 'Valor no válido'}, status=400)
     except Exception:

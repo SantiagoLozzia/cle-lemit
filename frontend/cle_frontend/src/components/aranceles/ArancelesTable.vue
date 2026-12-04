@@ -24,7 +24,13 @@
       </div>
     </div>
 
-    <div class="table-container">
+    <Transition name="fade">
+      <button v-if="showScrollTop" class="scroll-top-btn" @click="scrollToTop" title="Volver al inicio">
+        <i class="bi bi-arrow-up"></i>
+      </button>
+    </Transition>
+
+    <div class="table-container" ref="tableContainer" @scroll="onTableScroll">
       <table class="table aranceles-table">
         <colgroup>
           <col class="col-nro">
@@ -43,7 +49,7 @@
             <th class="add-border-right text-start">Subcategoría</th>
             <th class="add-border-right text-start">Servicio</th>
             <th class="add-border-right">Norma</th>
-            <th class="add-border-right sortable" @click="setSort('arancel')">Valor (M) <span class="sort-icon">{{ sortKey === 'arancel' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
+            <th class="add-border-right text-end sortable" @click="setSort('arancel')">Valor (M) <span class="sort-icon">{{ sortKey === 'arancel' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
             <th class="add-border-right text-start">Área Temática</th>
             <th v-if="esST"></th>
           </tr>
@@ -55,11 +61,11 @@
             <td class="text-start add-border-right">{{ arancel.subcategoria || '—' }}</td>
             <td class="text-start add-border-right">{{ arancel.servicio }}</td>
             <td class="add-border-right">{{ arancel.norma || '—' }}</td>
-            <td class="add-border-right">{{ arancel.arancel }}</td>
+            <td class="text-end add-border-right" :title="moduleValue ? `$${(arancel.arancel * moduleValue).toLocaleString('es-AR')}` : ''">{{ arancel.arancel }}</td>
             <td class="text-start add-border-right">{{ formatAreaTematica(arancel.area_tematica) }}</td>
             <td v-if="esST" class="text-center">
               <button class="btn-circle-edit" @click="abrirEditar(arancel)" title="Editar">
-                <i class="bi bi-pencil-fill"></i>
+                <i class="bi bi-pencil"></i>
               </button>
             </td>
           </tr>
@@ -122,7 +128,7 @@
 </template>
 
 <script>
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import api from '@/api.js';
 import { AREAS_TEMATICAS } from '@/constants/areas.js';
 
@@ -143,7 +149,8 @@ const areaChoices = [
 export default {
   components: {},
   props: {
-    data: { type: Array, required: true }
+    data:        { type: Array,  required: true },
+    moduleValue: { type: Number, default: null },
   },
   emits: ['arancel-editado'],
   setup(props, { emit }) {
@@ -238,6 +245,13 @@ export default {
       }
     };
 
+    // --- Scroll to top ---
+    const tableContainer = ref(null);
+    const showScrollTop  = ref(false);
+    const onTableScroll  = () => { showScrollTop.value = (tableContainer.value?.scrollTop ?? 0) > 200; };
+    const scrollToTop    = () => { tableContainer.value?.scrollTo({ top: 0, behavior: 'smooth' }); };
+    onBeforeUnmount(() => { tableContainer.value?.removeEventListener('scroll', onTableScroll); });
+
     return {
       esST, areaChoices,
       sortKey, sortDir, sortedData, setSort,
@@ -245,6 +259,7 @@ export default {
       formatAreaTematica,
       mostrarModalEditar, servicioEnEdicion, errorEdicion, guardandoEdicion,
       abrirEditar, cerrarModalEditar, guardarEdicion,
+      tableContainer, showScrollTop, onTableScroll, scrollToTop,
     };
   }
 };
@@ -349,7 +364,28 @@ export default {
 }
 .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
 
-.result-count { font-size: 0.8rem; color: #9ca3af; white-space: nowrap; }
+.result-count { font-size: 0.82rem; color: #6c757d; white-space: nowrap; font-weight: 500; }
+
+/* ── Scroll-to-top button (posición absoluta en aranceles-container) ── */
+.scroll-top-btn {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid #ced4da;
+  background: #fff;
+  color: #6c757d;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  z-index: 10;
+}
+.scroll-top-btn:hover { background: #026290; color: #fff; border-color: #026290; }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 
 /* ── Circle edit button ── */
 .btn-circle-edit {

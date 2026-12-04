@@ -342,8 +342,9 @@ class UltimoNumero(models.Model):
             self.save()
 
 class Modulo(models.Model):
-    fecha = models.DateTimeField(default=timezone.now)
-    valor = models.IntegerField(default=1000)
+    fecha   = models.DateTimeField(default=timezone.now)
+    valor   = models.IntegerField(default=1000)
+    usuario = models.CharField(max_length=150, blank=True, default='')
 
     @classmethod
     def obtener_ultimo_modulo(cls):

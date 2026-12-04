@@ -14,9 +14,9 @@
     <div class="aranceles-content">
       <!-- Tab: Libro de Aranceles -->
       <template v-if="tabActivo === 'libro'">
-        <ArancelesTable :data="arancelesData" @arancel-editado="fetchAranceles">
+        <ArancelesTable :data="arancelesData" :module-value="moduloActual ? moduloActual.valor : null" @arancel-editado="fetchAranceles">
           <template v-if="!isAdmin" #acciones>
-            <UpdateModule />
+            <UpdateModule :modulo-actual="moduloActual" @modulo-actualizado="fetchModulo" />
             <NewService @arancel-creado="fetchAranceles" />
           </template>
         </ArancelesTable>
@@ -96,6 +96,7 @@ export default {
     const moduloData    = ref([]);
     const servicioData  = ref([]);
     const arancelesData = ref([]);
+    const moduloActual  = ref(null);
 
     const tabActivo = ref('libro');
     const userRole = sessionStorage.getItem('role') || '';
@@ -113,6 +114,15 @@ export default {
         arancelesData.value = response.data;
       } catch (err) {
         console.error('Fetch error:', err.message);
+      }
+    };
+
+    const fetchModulo = async () => {
+      try {
+        const res = await api.get('/aranceles/obtener_modulo/');
+        moduloActual.value = res.data;
+      } catch (err) {
+        console.error('Error fetching modulo:', err.message);
       }
     };
 
@@ -184,11 +194,12 @@ export default {
     onMounted(() => {
       fetchAranceles();
       fetchConceptos();
+      fetchModulo();
       initSocket();
     });
 
     return {
-      moduloData, servicioData, arancelesData, fetchAranceles,
+      moduloData, servicioData, arancelesData, fetchAranceles, moduloActual, fetchModulo,
       tabActivo, isST, isAdmin,
       catalogoConceptos, modalConceptoAbierto, editandoConcepto, formConcepto,
       abrirModalNuevoConcepto, abrirModalEditarConcepto, guardarConcepto, eliminarConcepto,
