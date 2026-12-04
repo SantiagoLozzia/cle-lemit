@@ -13,20 +13,20 @@
 
     <!-- Tab: Libro de Aranceles -->
     <template v-if="tabActivo === 'libro'">
-      <PageHeader title="Libro de Aranceles" :subtitle="arancelesData.length + ' servicios'" icon="bi bi-clipboard-data" />
-      <div class="actions-bar">
-        <UpdateModule v-if="!isAdmin" />
-        <NewService v-if="!isAdmin" @arancel-creado="fetchAranceles" />
-      </div>
-      <ArancelesTable :data="arancelesData" @arancel-editado="fetchAranceles" />
+      <ArancelesTable :data="arancelesData" @arancel-editado="fetchAranceles">
+        <template v-if="!isAdmin" #acciones>
+          <UpdateModule />
+          <NewService @arancel-creado="fetchAranceles" />
+        </template>
+      </ArancelesTable>
     </template>
 
     <!-- Tab: Concepto de Facturación -->
     <template v-else>
-      <PageHeader title="Concepto de Facturación" :subtitle="catalogoConceptos.length + ' conceptos'" icon="bi bi-tags" />
-      <div class="actions-bar" v-if="isST">
-        <button class="btn btn-primary custom-shadow-btn" @click="abrirModalNuevoConcepto">
-          <i class="bi bi-plus-circle me-1" style="font-size:1rem"></i> Nuevo Concepto
+      <div v-if="isST" class="concepto-toolbar">
+        <div></div>
+        <button class="btn btn-primary btn-toolbar" @click="abrirModalNuevoConcepto">
+          <i class="bi bi-plus-circle me-1"></i> Nuevo Concepto
         </button>
       </div>
 
@@ -86,10 +86,9 @@ import api from '@/api.js';
 import UpdateModule     from '../components/aranceles/UpdateModule.vue';
 import ArancelesTable   from '../components/aranceles/ArancelesTable.vue';
 import NewService       from '../components/aranceles/NewService.vue';
-import PageHeader       from '../components/PageHeader.vue';
 
 export default {
-  components: { UpdateModule, NewService, ArancelesTable, PageHeader },
+  components: { UpdateModule, NewService, ArancelesTable },
 
   setup() {
     const moduloData    = ref([]);
@@ -206,38 +205,43 @@ export default {
 
 .aranceles-submenu {
   background-color: #fff;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid #dee2e6;
   display: flex;
+  height: 36px;
+  align-items: stretch;
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
 .submenu-item {
-  color: #026290;
-  padding: 10px 20px;
+  color: #6c757d;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
   cursor: pointer;
+  font-size: 1rem;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .submenu-item:hover {
-  color: #fff;
-  background-color: #026290;
+  color: #026290;
+  border-bottom-color: rgba(2,98,144,0.4);
+  background-color: transparent;
 }
 
 .submenu-item.active {
-  color: #fff;
-  background-color: #026290;
+  color: #026290;
+  font-weight: 600;
+  border-bottom: 2px solid #026290;
+  background-color: transparent;
 }
 
-.actions-bar {
+.concepto-toolbar {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 4px 0;
-}
-
-.actions-bar :deep(.btn) {
-  min-width: 160px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 8px;
 }
 </style>

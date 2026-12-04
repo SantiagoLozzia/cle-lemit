@@ -2,13 +2,18 @@
   <div class="aranceles-container">
     <div class="table-container">
       <div class="filter-bar">
-        <select v-model="filterArea" class="filter-ctrl">
-          <option value="">Todas las áreas</option>
-          <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
-        </select>
-        <input v-model="filterServicio" type="text" placeholder="Buscar servicio..." class="filter-text" style="min-width:180px">
-        <input v-model="filterNorma" type="text" placeholder="Buscar norma..." class="filter-text" style="min-width:140px">
-        <button v-if="filterArea || filterServicio || filterNorma" @click="clearFilter" class="filter-clear">✕ Limpiar</button>
+        <div class="toolbar-filtros">
+          <select v-model="filterArea" class="filter-ctrl">
+            <option value="">Todas las áreas</option>
+            <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
+          </select>
+          <input v-model="filterServicio" type="text" placeholder="Buscar servicio..." class="filter-text" style="min-width:180px">
+          <input v-model="filterNorma" type="text" placeholder="Buscar norma..." class="filter-text" style="min-width:140px">
+          <button v-if="filterArea || filterServicio || filterNorma" @click="clearFilter" class="filter-clear">✕ Limpiar</button>
+        </div>
+        <div class="toolbar-acciones">
+          <slot name="acciones" />
+        </div>
       </div>
       <table class="table aranceles-table">
         <colgroup>
@@ -267,7 +272,10 @@ export default {
   align-items: center;
   justify-content: center;
 }
-.filter-bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 8px; flex-wrap: wrap; }
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 8px; }
+.toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar-acciones { display: flex; align-items: center; gap: 8px; }
+.aranceles-table th { font-size: 0.95rem; }
 .filter-ctrl { height: 34px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
 .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
 .filter-text { height: 34px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
