@@ -142,6 +142,7 @@ body {
   box-sizing: border-box;
   height: calc(100vh - 92px);
   overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 
