@@ -6,14 +6,14 @@
           <option value="">Todas las áreas</option>
           <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
         </select>
-        <div class="search-wrap" style="min-width:180px">
+        <div class="search-wrap">
           <i class="bi bi-search search-icon"></i>
-          <input v-model="filterServicioRaw" type="text" placeholder="Buscar servicio..." class="filter-text">
+          <input v-model="filterServicioRaw" type="text" placeholder="Buscar servicio..." class="filter-text" style="min-width:180px">
           <button v-if="filterServicioRaw" @click="filterServicioRaw = ''" class="filter-x" tabindex="-1">✕</button>
         </div>
-        <div class="search-wrap" style="min-width:140px">
+        <div class="search-wrap">
           <i class="bi bi-search search-icon"></i>
-          <input v-model="filterNormaRaw" type="text" placeholder="Buscar norma..." class="filter-text">
+          <input v-model="filterNormaRaw" type="text" placeholder="Buscar norma..." class="filter-text" style="min-width:140px">
           <button v-if="filterNormaRaw" @click="filterNormaRaw = ''" class="filter-x" tabindex="-1">✕</button>
         </div>
         <button v-if="filterArea || filterServicioRaw || filterNormaRaw" @click="clearFilter" class="filter-clear">✕ Limpiar</button>
@@ -323,10 +323,10 @@ export default {
 .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
 
 /* Search input with icon + X */
-.search-wrap { position: relative; display: inline-flex; align-items: center; width: 100%; }
+.search-wrap { position: relative; display: inline-flex; align-items: center; }
 .search-icon { position: absolute; left: 9px; color: #adb5bd; font-size: 0.78rem; pointer-events: none; z-index: 1; }
 .filter-text {
-  width: 100%; height: 34px;
+  height: 34px;
   padding: 0 26px 0 28px;
   border: 1px solid #ced4da; border-radius: 6px;
   font-size: 0.84rem; color: #495057; background: #fff;

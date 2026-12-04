@@ -1,6 +1,6 @@
 <template>
   <div>
-    <button class="btn btn-outline-primary btn-toolbar" @click="abrirModal">Actualizar Módulo</button>
+    <button class="btn btn-outline-primary btn-toolbar" style="background:#fff" @click="abrirModal">Actualizar Módulo</button>
 
     <div class="modal" :class="{ 'show': mostrarModal }" id="modalActualizarModulo">
       <div class="modal-dialog">
