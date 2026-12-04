@@ -19,8 +19,38 @@
         <button v-if="filterArea || filterServicioRaw || filterNormaRaw" @click="clearFilter" class="filter-clear">✕ Limpiar</button>
         <span class="result-count">{{ sortedData.length }} servicios</span>
       </div>
-      <div class="toolbar-acciones">
+      <div class="toolbar-right">
+        <div class="col-picker-wrap" ref="colPickerRef">
+          <button class="btn-toolbar-icon" @click="showColPicker = !showColPicker" title="Columnas visibles">
+            <i class="bi bi-layout-three-columns"></i>
+          </button>
+          <div v-if="showColPicker" class="col-picker-dropdown">
+            <div class="col-picker-title">Columnas visibles</div>
+            <label v-for="(col, key) in cols" :key="key" class="col-picker-item">
+              <input type="checkbox" v-model="col.visible" />
+              <span>{{ col.label }}</span>
+            </label>
+          </div>
+        </div>
+        <button class="btn-toolbar-icon" @click="printTable" title="Imprimir">
+          <i class="bi bi-printer"></i>
+        </button>
         <slot name="acciones" />
+      </div>
+    </div>
+
+    <!-- Encabezado solo visible al imprimir -->
+    <div class="print-header">
+      <div class="print-header-top">
+        <span class="print-header-title">Libro de Aranceles</span>
+        <span class="print-header-date">{{ printDate }}</span>
+      </div>
+      <div class="print-header-filters">
+        <span v-if="filterArea">Área: <strong>{{ filterArea }}</strong></span>
+        <span v-if="filterServicio">Servicio: <strong>"{{ filterServicio }}"</strong></span>
+        <span v-if="filterNorma">Norma: <strong>"{{ filterNorma }}"</strong></span>
+        <span v-if="moduleValue">Módulo: <strong>${{ moduleValue.toLocaleString('es-AR') }}</strong></span>
+        <span>{{ sortedData.length }} servicios</span>
       </div>
     </div>
 
@@ -33,36 +63,39 @@
     <div class="table-container" ref="tableContainer" @scroll="onTableScroll">
       <table class="table aranceles-table">
         <colgroup>
-          <col class="col-nro">
-          <col class="col-categoria">
-          <col class="col-subcategoria">
-          <col class="col-servicio">
-          <col class="col-norma">
-          <col class="col-valor">
-          <col class="col-area">
+          <col v-if="cols.nro.visible" class="col-nro">
+          <col v-if="cols.categoria.visible" class="col-categoria">
+          <col v-if="cols.subcategoria.visible" class="col-subcategoria">
+          <col v-if="cols.servicio.visible" class="col-servicio">
+          <col v-if="cols.norma.visible" class="col-norma">
+          <col v-if="cols.valor_m.visible" class="col-valor">
+          <col v-if="cols.valor_pesos.visible" class="col-valor-pesos">
+          <col v-if="cols.area.visible" class="col-area">
           <col v-if="esST" class="col-acciones">
         </colgroup>
         <thead>
           <tr>
-            <th class="add-border-right sortable" @click="setSort('nro_servicio')">Nro <span class="sort-icon">{{ sortKey === 'nro_servicio' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
-            <th class="add-border-right text-start">Categoría</th>
-            <th class="add-border-right text-start">Subcategoría</th>
-            <th class="add-border-right text-start">Servicio</th>
-            <th class="add-border-right">Norma</th>
-            <th class="add-border-right text-end sortable" @click="setSort('arancel')">Valor (M) <span class="sort-icon">{{ sortKey === 'arancel' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
-            <th class="add-border-right text-start">Área Temática</th>
+            <th v-if="cols.nro.visible" class="add-border-right sortable" @click="setSort('nro_servicio')">Nro <span class="sort-icon">{{ sortKey === 'nro_servicio' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
+            <th v-if="cols.categoria.visible" class="add-border-right text-start">Categoría</th>
+            <th v-if="cols.subcategoria.visible" class="add-border-right text-start">Subcategoría</th>
+            <th v-if="cols.servicio.visible" class="add-border-right text-start">Servicio</th>
+            <th v-if="cols.norma.visible" class="add-border-right">Norma</th>
+            <th v-if="cols.valor_m.visible" class="add-border-right text-end sortable" @click="setSort('arancel')">Valor (M) <span class="sort-icon">{{ sortKey === 'arancel' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
+            <th v-if="cols.valor_pesos.visible" class="add-border-right text-end">Valor ($)</th>
+            <th v-if="cols.area.visible" class="add-border-right text-start">Área Temática</th>
             <th v-if="esST"></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(arancel, index) in sortedData" :key="index">
-            <td class="add-border-right">{{ arancel.nro_servicio }}</td>
-            <td class="text-start add-border-right">{{ arancel.categoria || '—' }}</td>
-            <td class="text-start add-border-right">{{ arancel.subcategoria || '—' }}</td>
-            <td class="text-start add-border-right">{{ arancel.servicio }}</td>
-            <td class="add-border-right">{{ arancel.norma || '—' }}</td>
-            <td class="text-end add-border-right" :title="moduleValue ? `$${(arancel.arancel * moduleValue).toLocaleString('es-AR')}` : ''" style="cursor:pointer">{{ arancel.arancel }}</td>
-            <td class="text-start add-border-right">{{ formatAreaTematica(arancel.area_tematica) }}</td>
+            <td v-if="cols.nro.visible" class="add-border-right">{{ arancel.nro_servicio }}</td>
+            <td v-if="cols.categoria.visible" class="text-start add-border-right">{{ arancel.categoria || '—' }}</td>
+            <td v-if="cols.subcategoria.visible" class="text-start add-border-right">{{ arancel.subcategoria || '—' }}</td>
+            <td v-if="cols.servicio.visible" class="text-start add-border-right">{{ arancel.servicio }}</td>
+            <td v-if="cols.norma.visible" class="add-border-right">{{ arancel.norma || '—' }}</td>
+            <td v-if="cols.valor_m.visible" class="text-end add-border-right" :title="moduleValue ? `$${(arancel.arancel * moduleValue).toLocaleString('es-AR')}` : ''" style="cursor:pointer">{{ arancel.arancel }}</td>
+            <td v-if="cols.valor_pesos.visible" class="text-end add-border-right">{{ moduleValue ? `$${(arancel.arancel * moduleValue).toLocaleString('es-AR')}` : '—' }}</td>
+            <td v-if="cols.area.visible" class="text-start add-border-right">{{ formatAreaTematica(arancel.area_tematica) }}</td>
             <td v-if="esST" class="text-center">
               <button class="btn-circle-edit" @click="abrirEditar(arancel)" title="Editar">
                 <i class="bi bi-pencil"></i>
@@ -127,7 +160,7 @@
 </template>
 
 <script>
-import { ref, computed, watch, onBeforeUnmount } from 'vue';
+import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue';
 import api from '@/api.js';
 import { AREAS_TEMATICAS } from '@/constants/areas.js';
 
@@ -154,6 +187,49 @@ export default {
   emits: ['arancel-editado'],
   setup(props, { emit }) {
     const esST = computed(() => sessionStorage.getItem('role') === 'servicios_tecnologicos');
+
+    // --- Column visibility ---
+    const cols = reactive({
+      nro:          { label: 'Nro',           visible: true },
+      categoria:    { label: 'Categoría',     visible: true },
+      subcategoria: { label: 'Subcategoría',  visible: true },
+      servicio:     { label: 'Servicio',      visible: true },
+      norma:        { label: 'Norma',         visible: true },
+      valor_m:      { label: 'Valor (M)',     visible: true },
+      valor_pesos:  { label: 'Valor ($)',     visible: false },
+      area:         { label: 'Área Temática', visible: true },
+    });
+
+    const showColPicker  = ref(false);
+    const colPickerRef   = ref(null);
+    const closeColPicker = (e) => {
+      if (colPickerRef.value && !colPickerRef.value.contains(e.target)) {
+        showColPicker.value = false;
+      }
+    };
+    watch(showColPicker, (val) => {
+      if (val) document.addEventListener('mousedown', closeColPicker);
+      else     document.removeEventListener('mousedown', closeColPicker);
+    });
+
+    const printDate = computed(() =>
+      new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+    );
+
+    const printTable = () => {
+      document.body.classList.add('print-aranceles');
+      const pageStyle = document.createElement('style');
+      pageStyle.id = 'print-aranceles-page';
+      pageStyle.textContent = '@page { size: A4 landscape; margin: 1cm; }';
+      document.head.appendChild(pageStyle);
+      window.print();
+      const cleanup = () => {
+        document.body.classList.remove('print-aranceles');
+        document.getElementById('print-aranceles-page')?.remove();
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+    };
 
     // --- Sorting ---
     const sortKey = ref('');
@@ -249,12 +325,18 @@ export default {
     const showScrollTop  = ref(false);
     const onTableScroll  = () => { showScrollTop.value = (tableContainer.value?.scrollTop ?? 0) > 200; };
     const scrollToTop    = () => { tableContainer.value?.scrollTo({ top: 0, behavior: 'smooth' }); };
-    onBeforeUnmount(() => { tableContainer.value?.removeEventListener('scroll', onTableScroll); });
+
+    onBeforeUnmount(() => {
+      tableContainer.value?.removeEventListener('scroll', onTableScroll);
+      document.removeEventListener('mousedown', closeColPicker);
+    });
 
     return {
       esST, areaChoices,
+      cols, showColPicker, colPickerRef,
+      printTable, printDate,
       sortKey, sortDir, sortedData, setSort,
-      filterArea, filterServicioRaw, filterNormaRaw, uniqueAreas, clearFilter,
+      filterArea, filterServicioRaw, filterNormaRaw, filterServicio, filterNorma, uniqueAreas, clearFilter,
       formatAreaTematica,
       mostrarModalEditar, servicioEnEdicion, errorEdicion, guardandoEdicion,
       abrirEditar, cerrarModalEditar, guardarEdicion,
@@ -270,6 +352,7 @@ export default {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  position: relative;
 }
 
 .table-container {
@@ -303,6 +386,7 @@ export default {
 .col-subcategoria { width: 18%; }
 .col-norma        { width: 140px; }
 .col-valor        { width: 80px; }
+.col-valor-pesos  { width: 90px; }
 .col-area         { width: 14%; }
 .col-acciones     { width: 44px; }
 
@@ -325,7 +409,7 @@ export default {
 /* ── Filter bar ── */
 .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0 8px; flex-shrink: 0; }
 .toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.toolbar-acciones { display: flex; align-items: center; gap: 8px; }
+.toolbar-right   { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .aranceles-table th { font-size: 0.95rem; }
 
 .filter-ctrl {
@@ -365,7 +449,53 @@ export default {
 
 .result-count { font-size: 0.82rem; color: #6c757d; white-space: nowrap; font-weight: 500; }
 
-/* ── Scroll-to-top button (posición absoluta en aranceles-container) ── */
+/* ── Column picker + print buttons ── */
+.btn-toolbar-icon {
+  width: 34px; height: 34px;
+  border: 1px solid #ced4da; border-radius: 6px;
+  background: #fff; color: #6c757d;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.88rem; cursor: pointer; padding: 0;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn-toolbar-icon:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
+
+.col-picker-wrap { position: relative; }
+.col-picker-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  padding: 8px 0;
+  min-width: 170px;
+  z-index: 100;
+}
+.col-picker-title {
+  font-size: 0.72rem;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0 14px 6px;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 4px;
+}
+.col-picker-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 14px;
+  font-size: 0.84rem; color: #495057;
+  cursor: pointer;
+  user-select: none;
+}
+.col-picker-item:hover { background: #f8f9fa; }
+.col-picker-item input[type="checkbox"] { margin: 0; cursor: pointer; }
+
+/* ── Print header (oculto en pantalla, visible al imprimir) ── */
+.print-header { display: none; }
+
+/* ── Scroll-to-top button ── */
 .scroll-top-btn {
   position: absolute;
   bottom: 20px;
@@ -415,4 +545,56 @@ export default {
   padding: 0;
 }
 .btn-circle-edit:hover { background: #6c8ebf; color: #fff; }
+</style>
+
+<!-- Estilos globales solo para impresión (no scoped) -->
+<style>
+@media print {
+  body.print-aranceles .header-fixed,
+  body.print-aranceles .menu-fixed,
+  body.print-aranceles .aranceles-submenu,
+  body.print-aranceles .filter-bar,
+  body.print-aranceles .scroll-top-btn,
+  body.print-aranceles .btn-circle-edit,
+  body.print-aranceles .btn-toolbar-icon { display: none !important; }
+
+  body.print-aranceles .content-wrapper {
+    margin-top: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    scrollbar-gutter: unset !important;
+  }
+
+  body.print-aranceles .aranceles-view    { height: auto !important; gap: 0 !important; }
+  body.print-aranceles .aranceles-content { overflow: visible !important; height: auto !important; flex: none !important; }
+  body.print-aranceles .aranceles-container { height: auto !important; overflow: visible !important; position: static !important; }
+  body.print-aranceles .table-container   { overflow: visible !important; height: auto !important; flex: none !important; max-height: none !important; }
+
+  body.print-aranceles .print-header {
+    display: block !important;
+    margin-bottom: 10pt;
+    padding-bottom: 6pt;
+    border-bottom: 1pt solid #dee2e6;
+  }
+  body.print-aranceles .print-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 3pt;
+  }
+  body.print-aranceles .print-header-title { font-size: 12pt; font-weight: 700; color: #000; }
+  body.print-aranceles .print-header-date  { font-size: 8pt; color: #6c757d; }
+  body.print-aranceles .print-header-filters {
+    display: flex;
+    gap: 10pt;
+    flex-wrap: wrap;
+    font-size: 8pt;
+    color: #495057;
+  }
+
+  body.print-aranceles .aranceles-table { font-size: 8pt; }
+  body.print-aranceles .aranceles-table th,
+  body.print-aranceles .aranceles-table td { padding: 3px 5px !important; }
+}
 </style>
