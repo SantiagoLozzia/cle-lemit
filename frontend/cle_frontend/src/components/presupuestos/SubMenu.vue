@@ -36,8 +36,10 @@ export default {
 <style scoped>
 nav {
   background-color: #fff;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid #dee2e6;
   display: flex;
+  height: 36px;
+  align-items: stretch;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -47,30 +49,36 @@ nav {
   list-style-type: none;
   padding: 0;
   margin: 0;
+  display: flex;
 }
 
 .router-link-item a {
   text-decoration: none;
+  display: flex;
+  height: 100%;
 }
 
 .router-link-item div {
-  color: #026290;
-  padding: 10px;
-  display: block;
+  color: #6c757d;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
   cursor: pointer;
-  margin: 0 10px; 
+  font-size: 0.84rem;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 
 .router-link-item div:hover {
-  color: #fff;
-  background-color: #026290;
-  text-decoration: none;
+  color: #026290;
+  border-bottom-color: rgba(2,98,144,0.4);
 }
 
 .active div {
-  color: #fff;
-  background-color: #026290;
-  text-decoration: none; 
+  color: #026290;
+  font-weight: 600;
+  border-bottom: 2px solid #026290;
+  background-color: transparent;
 }
 
 .router-link-item a.router-link-exact-active {
@@ -78,6 +86,6 @@ nav {
 }
 
 a {
-    color: transparent;
-  }
+  color: transparent;
+}
 </style>

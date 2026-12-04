@@ -1,6 +1,5 @@
 <template>
     <div class="aceptados-container">
-      <PageHeader title="Presupuestos aceptados" :subtitle="sortedPresupuestos.length + ' presupuestos'" icon="bi bi-check-circle-fill" />
       <div class="table-container">
         <div class="filter-bar">
           <select v-model="filterArea" class="filter-ctrl">
@@ -36,7 +35,11 @@
               <td>{{ presupuesto.area_tematica }}</td>
               <td>{{ presupuesto.nro_dataServicio || '—' }}</td>
               <td>{{ presupuesto.nro_legajo || '—' }}</td>
-              <td><i class="bi bi-file-earmark-check-fill text-success"  style="cursor: pointer;" @click="abrirPresupuesto(presupuesto.nro_presupuesto)"></i></td>
+              <td>
+                <button class="pres-icon-btn" @click="abrirPresupuesto(presupuesto.nro_presupuesto)" title="Ver ST-01 Presupuesto">
+                  <i class="bi bi-file-earmark-check"></i>
+                </button>
+              </td>
             </tr>
             <!-- Fila para mensaje cuando no hay datos -->
             <tr v-if="presupuestos.length === 0" class="no-results">
@@ -190,11 +193,10 @@
   import { ref, computed, onMounted } from 'vue';
   import api from '@/api.js';
   import { AREAS_TEMATICAS } from '@/constants/areas.js';
-  import PageHeader from '@/components/PageHeader.vue';
   import ISOHeader from '@/components/ISOHeader.vue';
 
   export default {
-    components: { PageHeader, ISOHeader },
+    components: { ISOHeader },
     setup() {
         const presupuestos = ref([]);
 
@@ -365,12 +367,8 @@
   </script>
   
   <style scoped>
-  .title-container {
-    position: relative;
-    top: 50px;
-  }
   .table-container {
-    margin-top: 80px;
+    margin-top: 0;
   }
   .menu {
     position: absolute;
@@ -445,17 +443,18 @@
     padding: 4px !important;
     font-size: 0.75rem;
   }
-  .filter-bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 8px; flex-wrap: wrap; }
-  .filter-ctrl { height: 34px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
+  .filter-bar { display: flex; align-items: center; gap: 8px; padding: 16px 0 10px; flex-wrap: wrap; }
+  .filter-ctrl { height: 36px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
   .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-  .filter-text { height: 34px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
-  .filter-text:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-  .filter-date-range { display: flex; align-items: center; height: 34px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
+  .filter-date-range { display: flex; align-items: center; height: 36px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
   .filter-date-range:focus-within { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
   .fdr-label { font-size: 0.78rem; color: #6c757d; white-space: nowrap; user-select: none; }
   .fdr-sep { width: 1px; height: 55%; background: #ced4da; flex-shrink: 0; }
   .fdr-input { border: none; outline: none; font-size: 0.83rem; color: #495057; background: transparent; height: 100%; padding: 0; min-width: 110px; }
-  .filter-clear { height: 34px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
+  .filter-clear { height: 36px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
   .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
+  .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
+  .pres-icon-btn:hover { background: #026290; color: white; }
+  .presupuestos-table th { font-size: 0.84rem; }
   </style>
   

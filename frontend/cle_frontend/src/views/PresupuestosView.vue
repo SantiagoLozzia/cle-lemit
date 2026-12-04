@@ -25,7 +25,8 @@
   .container-submenu {
     display: flex;
     flex-direction: column;
-    gap: 20px; /* Controla el espacio entre los elementos */
-    margin-left: 120;
+    gap: 0;
+    margin-left: 0;
+    padding: 0;
   }
 </style>

@@ -1,7 +1,5 @@
 <template>
   <div>
-    <PageHeader title="Historial de Presupuestos" :subtitle="buscado && resultados.length > 0 ? resultados.length + ' resultados' : ''" icon="bi bi-clock-history" />
-
     <!-- Barra de filtros -->
     <div class="filter-bar histo-bar">
       <div class="histo-field">
@@ -89,7 +87,9 @@
           <td>{{ p.nro_dataServicio || '—' }}</td>
           <td>{{ p.nro_legajo || '—' }}</td>
           <td>
-            <i class="bi bi-file-earmark-check-fill text-success" style="cursor:pointer" @click="abrirPresupuesto(p.nro_presupuesto)"></i>
+            <button class="pres-icon-btn" @click="abrirPresupuesto(p.nro_presupuesto)" title="Ver ST-01 Presupuesto">
+              <i class="bi bi-file-earmark-check"></i>
+            </button>
           </td>
         </tr>
       </tbody>
@@ -212,7 +212,6 @@
 <script>
 import { ref, reactive } from 'vue';
 import api from '@/api.js';
-import PageHeader from '@/components/PageHeader.vue';
 import ISOHeader from '@/components/ISOHeader.vue';
 
 const AREAS_TEMATICAS = [
@@ -248,7 +247,7 @@ const ESTADO_BADGES = {
 };
 
 export default {
-  components: { PageHeader, ISOHeader },
+  components: { ISOHeader },
   setup() {
     const filtros = reactive({ nro: '', solicitante: '', desde: '', hasta: '', area: '', estado: '' });
     const resultados = ref([]);
@@ -372,7 +371,7 @@ export default {
   font-weight: 700;
   background-color: #f0f0f0;
 }
-.filter-bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 8px; flex-wrap: wrap; }
+.filter-bar { display: flex; align-items: center; gap: 8px; padding: 16px 0 10px; flex-wrap: wrap; }
 .filter-ctrl { height: 34px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
 .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
 .filter-text { height: 34px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
@@ -388,4 +387,7 @@ export default {
 .histo-field { display: flex; flex-direction: column; gap: 4px; }
 .histo-label { font-size: 0.75rem; color: #6c757d; white-space: nowrap; }
 .histo-actions { flex-direction: row; align-items: center; gap: 6px; }
+.pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
+.pres-icon-btn:hover { background: #026290; color: white; }
+.table th { font-size: 0.84rem; }
 </style>
