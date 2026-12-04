@@ -7456,20 +7456,7 @@
   }
 
 
-  /* N° Legajo fijo al scrollear horizontalmente */
-  .th-nr-legajo {
-    position: sticky;
-    left: 0;
-    z-index: 26;
-    background: #026290;
-    box-shadow: 3px 0 6px rgba(2,98,144,0.22);
-  }
   .td-nr-legajo {
-    position: sticky;
-    left: 0;
-    z-index: 10;
-    background: #fff;
-    box-shadow: 3px 0 5px rgba(2,98,144,0.12);
     font-weight: 600;
   }
 
