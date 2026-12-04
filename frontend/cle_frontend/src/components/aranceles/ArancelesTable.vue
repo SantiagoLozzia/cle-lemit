@@ -61,7 +61,7 @@
             <td class="text-start add-border-right">{{ arancel.subcategoria || '—' }}</td>
             <td class="text-start add-border-right">{{ arancel.servicio }}</td>
             <td class="add-border-right">{{ arancel.norma || '—' }}</td>
-            <td class="text-end add-border-right" :title="moduleValue ? `$${(arancel.arancel * moduleValue).toLocaleString('es-AR')}` : ''">{{ arancel.arancel }}</td>
+            <td class="text-end add-border-right" :title="moduleValue ? `$${(arancel.arancel * moduleValue).toLocaleString('es-AR')}` : ''" style="cursor:pointer">{{ arancel.arancel }}</td>
             <td class="text-start add-border-right">{{ formatAreaTematica(arancel.area_tematica) }}</td>
             <td v-if="esST" class="text-center">
               <button class="btn-circle-edit" @click="abrirEditar(arancel)" title="Editar">
@@ -78,7 +78,10 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Editar servicio #{{ servicioEnEdicion.nro_servicio }}</h5>
+            <h4 class="modal-title">
+              <i class="bi bi-pencil-fill me-2" style="color:#026290;"></i>
+              Editar servicio #{{ servicioEnEdicion.nro_servicio }}
+            </h4>
             <button type="button" class="btn-close" @click="cerrarModalEditar"></button>
           </div>
           <div class="modal-body">
@@ -91,34 +94,30 @@
               <label class="form-label fw-semibold">Norma</label>
               <input v-model="servicioEnEdicion.norma" type="text" class="form-control" />
             </div>
-            <div class="row g-3 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-semibold">Categoría</label>
-                <input v-model="servicioEnEdicion.categoria" type="text" class="form-control" />
-              </div>
-              <div class="col-6">
-                <label class="form-label fw-semibold">Subcategoría</label>
-                <input v-model="servicioEnEdicion.subcategoria" type="text" class="form-control" />
-              </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Categoría</label>
+              <input v-model="servicioEnEdicion.categoria" type="text" class="form-control" />
             </div>
-            <div class="row g-3 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-semibold">Valor (M)</label>
-                <input v-model.number="servicioEnEdicion.arancel" type="number" min="0" class="form-control" />
-              </div>
-              <div class="col-6">
-                <label class="form-label fw-semibold">Área Temática</label>
-                <select v-model="servicioEnEdicion.area_tematica" class="form-select">
-                  <option v-for="opt in areaChoices" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
-                </select>
-              </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Subcategoría</label>
+              <input v-model="servicioEnEdicion.subcategoria" type="text" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Valor (M)</label>
+              <input v-model.number="servicioEnEdicion.arancel" type="number" min="0" class="form-control" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Área Temática</label>
+              <select v-model="servicioEnEdicion.area_tematica" class="form-select">
+                <option v-for="opt in areaChoices" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+              </select>
             </div>
           </div>
           <div class="modal-footer" style="gap:8px">
-            <button class="btn btn-primary" style="flex:1" :disabled="guardandoEdicion" @click="guardarEdicion">
-              {{ guardandoEdicion ? 'Guardando...' : 'Guardar' }}
+            <button class="btn-modal-cancelar" @click="cerrarModalEditar">Cancelar</button>
+            <button class="btn-modal-guardar" :disabled="guardandoEdicion" @click="guardarEdicion">
+              {{ guardandoEdicion ? 'Guardando...' : 'Guardar cambios' }}
             </button>
-            <button class="btn btn-secondary" style="flex:1" @click="cerrarModalEditar">Cancelar</button>
           </div>
         </div>
       </div>
@@ -386,6 +385,21 @@ export default {
 .scroll-top-btn:hover { background: #026290; color: #fff; border-color: #026290; }
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+
+/* ── Modal buttons (estilo archivar) ── */
+.btn-modal-guardar {
+  background: #026290; color: #fff; border: none; border-radius: 6px;
+  padding: 7px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; transition: background 0.15s;
+}
+.btn-modal-guardar:hover { background: #014f73; }
+.btn-modal-guardar:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-modal-cancelar {
+  background: #fff; color: #6c757d; border: 1px solid #dee2e6; border-radius: 6px;
+  padding: 7px 18px; font-size: 0.9rem; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; transition: background 0.15s, border-color 0.15s;
+}
+.btn-modal-cancelar:hover { background: #f8f9fa; border-color: #adb5bd; color: #495057; }
 
 /* ── Circle edit button ── */
 .btn-circle-edit {

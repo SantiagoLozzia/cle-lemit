@@ -164,7 +164,7 @@ export default {
 <style scoped>
 .modulo-wrapper { display: inline-flex; align-items: center; gap: 10px; }
 .modulo-info { font-size: 0.82rem; color: #6c757d; white-space: nowrap; }
-.modulo-fecha { color: #9ca3af; }
+.modulo-fecha { color: #6c757d; font-size: 0.82rem; }
 
 /* Modal */
 .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1050; }
