@@ -183,11 +183,7 @@ tr.row-selected td {
 }
 
 .btn-toolbar {
-  height: 36px !important;
   font-size: 0.84rem;
-  padding: 0 14px;
-  box-shadow: none !important;
-  line-height: 1;
 }
 
 .fecha-columna {

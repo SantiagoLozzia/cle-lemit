@@ -42,7 +42,7 @@
             </button>
           </td>
           <td>
-            <button @click="abrirModalDescartar(presupuesto)" class="pres-discard-btn" title="Descartar">
+            <button @click="abrirModalDescartar(presupuesto)" class="pres-action-btn" title="Descartar">
               <i class="bi bi-x-circle"></i>
             </button>
           </td>
@@ -195,23 +195,31 @@
   <div class="modal" :class="{ 'show': mostrarModalDescartar }">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h5>
+        <div class="modal-header" style="border-bottom: 2px solid #026290;">
+          <h4 class="modal-title">Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h4>
           <button type="button" class="btn-close" @click="cerrarModalDescartar"></button>
         </div>
         <div class="modal-body">
-          <label class="form-label fw-bold">Motivo</label>
-          <select v-model="motivoDescarte" class="form-select">
-            <option value="" disabled>— Seleccionar motivo —</option>
-            <option value="nuevo_presupuesto">Se generó un nuevo presupuesto</option>
-            <option value="rechazo">Rechazado por el cliente</option>
-            <option value="sin_respuesta">Sin respuesta del cliente</option>
-            <option value="otro">Otro</option>
-          </select>
+          <p class="mb-3" style="font-size:14px; color:#444; font-weight:500;">Seleccioná el motivo</p>
+          <div class="d-flex flex-column gap-2">
+            <label
+              v-for="opt in motivosDescarte"
+              :key="opt.value"
+              class="motivo-descarte-option"
+              :class="{ selected: motivoDescarte === opt.value }"
+            >
+              <input type="radio" :value="opt.value" v-model="motivoDescarte" />
+              <span>{{ opt.label }}</span>
+            </label>
+          </div>
+          <div v-if="motivoDescarte" class="mt-3">
+            <label class="form-label text-muted small">Nota adicional (opcional)</label>
+            <textarea v-model="notaDescarte" class="form-control" rows="2" maxlength="500" placeholder="Observaciones adicionales..."></textarea>
+          </div>
         </div>
-        <div class="modal-footer">
-          <button @click="cerrarModalDescartar" class="btn btn-secondary">Cancelar</button>
-          <button @click="confirmarDescarte" class="btn btn-danger" :disabled="!motivoDescarte">Descartar</button>
+        <div class="modal-footer gap-2">
+          <button @click="cerrarModalDescartar" class="btn-modal-secundario">Cancelar</button>
+          <button @click="confirmarDescarte" class="btn-modal-descartar" :disabled="!motivoDescarte">Descartar</button>
         </div>
       </div>
     </div>
@@ -366,6 +374,13 @@ export default {
       const mostrarModalDescartar = ref(false);
       const presupuestoADescartar = ref(null);
       const motivoDescarte = ref('');
+      const notaDescarte = ref('');
+      const motivosDescarte = [
+        { value: 'nuevo_presupuesto', label: 'Se generó un nuevo presupuesto' },
+        { value: 'rechazo', label: 'Rechazado por el cliente' },
+        { value: 'sin_respuesta', label: 'Sin respuesta del cliente' },
+        { value: 'otro', label: 'Otro' },
+      ];
 
       const abrirModalDescartar = (presupuesto) => {
           presupuestoADescartar.value = presupuesto;
@@ -377,6 +392,7 @@ export default {
           mostrarModalDescartar.value = false;
           presupuestoADescartar.value = null;
           motivoDescarte.value = '';
+          notaDescarte.value = '';
       };
 
       const confirmarDescarte = async () => {
@@ -429,6 +445,8 @@ export default {
         mostrarModalDescartar,
         presupuestoADescartar,
         motivoDescarte,
+        notaDescarte,
+        motivosDescarte,
         abrirModalDescartar,
         cerrarModalDescartar,
         confirmarDescarte,
@@ -526,7 +544,17 @@ export default {
 .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
 .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
 .pres-icon-btn:hover { background: #026290; color: white; }
-.pres-discard-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #5a7a9a; background: white; color: #5a7a9a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-.pres-discard-btn:hover { border-color: #dc3545; color: #dc3545; }
+.pres-action-btn { background: none; border: none; color: #5a7a9a; cursor: pointer; padding: 4px 6px; border-radius: 4px; transition: color 0.15s; display: inline-flex; align-items: center; }
+.pres-action-btn:hover { color: #dc3545; }
+.pres-action-btn .bi { font-size: 1.1rem; }
 .table th { font-size: 0.95rem; }
+.motivo-descarte-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid #dee2e6; border-radius: 8px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; font-size: 0.9rem; user-select: none; }
+.motivo-descarte-option:hover { border-color: #94b8c8; background-color: #f4f9fc; }
+.motivo-descarte-option.selected { border-color: #026290; background-color: #eaf4f9; font-weight: 500; }
+.motivo-descarte-option input[type="radio"] { accent-color: #026290; width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+.btn-modal-descartar { background: #dc3545; color: #fff; border: none; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; transition: background 0.15s; }
+.btn-modal-descartar:hover { background: #b02a37; }
+.btn-modal-descartar:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-modal-secundario { background: #fff; color: #444; border: 1.5px solid #ccc; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; transition: border-color 0.15s, background 0.15s; }
+.btn-modal-secundario:hover { border-color: #888; background: #f8f9fa; }
 </style>
