@@ -11,50 +11,52 @@
       </div>
     </nav>
 
-    <!-- Tab: Libro de Aranceles -->
-    <template v-if="tabActivo === 'libro'">
-      <ArancelesTable :data="arancelesData" @arancel-editado="fetchAranceles">
-        <template v-if="!isAdmin" #acciones>
-          <UpdateModule />
-          <NewService @arancel-creado="fetchAranceles" />
-        </template>
-      </ArancelesTable>
-    </template>
+    <div class="aranceles-content">
+      <!-- Tab: Libro de Aranceles -->
+      <template v-if="tabActivo === 'libro'">
+        <ArancelesTable :data="arancelesData" @arancel-editado="fetchAranceles">
+          <template v-if="!isAdmin" #acciones>
+            <UpdateModule />
+            <NewService @arancel-creado="fetchAranceles" />
+          </template>
+        </ArancelesTable>
+      </template>
 
-    <!-- Tab: Concepto de Facturación -->
-    <template v-else>
-      <div v-if="isST" class="concepto-toolbar">
-        <div></div>
-        <button class="btn btn-primary btn-toolbar" @click="abrirModalNuevoConcepto">
-          <i class="bi bi-plus-circle me-1"></i> Nuevo Concepto
-        </button>
-      </div>
+      <!-- Tab: Concepto de Facturación -->
+      <template v-else>
+        <div v-if="isST" class="concepto-toolbar">
+          <div></div>
+          <button class="btn btn-primary btn-toolbar" @click="abrirModalNuevoConcepto">
+            <i class="bi bi-plus-circle me-1"></i> Nuevo Concepto
+          </button>
+        </div>
 
-      <table class="table table-bordered table-hover">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th v-if="isST" style="width:120px">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="catalogoConceptos.length === 0">
-            <td :colspan="isST ? 2 : 1" class="text-center text-muted">Sin conceptos registrados.</td>
-          </tr>
-          <tr v-for="c in catalogoConceptos" :key="c.id">
-            <td class="text-start">{{ c.nombre }}</td>
-            <td v-if="isST">
-              <button class="btn btn-sm btn-outline-secondary me-1" @click="abrirModalEditarConcepto(c)">
-                <i class="bi bi-pencil" style="font-size:0.9rem"></i>
-              </button>
-              <button class="btn btn-sm btn-outline-danger" @click="eliminarConcepto(c)">
-                <i class="bi bi-trash" style="font-size:0.9rem"></i>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </template>
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th v-if="isST" style="width:120px">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="catalogoConceptos.length === 0">
+              <td :colspan="isST ? 2 : 1" class="text-center text-muted">Sin conceptos registrados.</td>
+            </tr>
+            <tr v-for="c in catalogoConceptos" :key="c.id">
+              <td class="text-start">{{ c.nombre }}</td>
+              <td v-if="isST">
+                <button class="btn btn-sm btn-outline-secondary me-1" @click="abrirModalEditarConcepto(c)">
+                  <i class="bi bi-pencil" style="font-size:0.9rem"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" @click="eliminarConcepto(c)">
+                  <i class="bi bi-trash" style="font-size:0.9rem"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+    </div>
 
     <!-- Modal Nuevo / Editar Concepto -->
     <div class="modal" :class="{ show: modalConceptoAbierto }" tabindex="-1" @click.self="modalConceptoAbierto = false">
@@ -199,8 +201,14 @@ export default {
 .aranceles-view {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: 100%;
+  gap: 0;
+}
+
+.aranceles-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 16px;
 }
 
 .aranceles-submenu {
