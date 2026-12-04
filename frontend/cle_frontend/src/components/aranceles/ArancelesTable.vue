@@ -550,51 +550,67 @@ export default {
 <!-- Estilos globales solo para impresión (no scoped) -->
 <style>
 @media print {
+  /* Ocultar chrome de la app */
   body.print-aranceles .header-fixed,
   body.print-aranceles .menu-fixed,
   body.print-aranceles .aranceles-submenu,
   body.print-aranceles .filter-bar,
   body.print-aranceles .scroll-top-btn,
   body.print-aranceles .btn-circle-edit,
-  body.print-aranceles .btn-toolbar-icon { display: none !important; }
+  body.print-aranceles .btn-toolbar-icon,
+  body.print-aranceles .modal { display: none !important; }
 
+  /* Aplanar el layout flex a flujo de bloque natural */
   body.print-aranceles .content-wrapper {
+    display: block !important;
     margin-top: 0 !important;
     padding: 0 !important;
     height: auto !important;
     overflow: visible !important;
     scrollbar-gutter: unset !important;
   }
+  body.print-aranceles .aranceles-view    { display: block !important; height: auto !important; }
+  body.print-aranceles .aranceles-content { display: block !important; height: auto !important; overflow: visible !important; }
+  body.print-aranceles .aranceles-container { display: block !important; height: auto !important; overflow: visible !important; position: static !important; }
+  body.print-aranceles .table-container   { display: block !important; overflow: visible !important; height: auto !important; max-height: none !important; }
 
-  body.print-aranceles .aranceles-view    { height: auto !important; gap: 0 !important; }
-  body.print-aranceles .aranceles-content { overflow: visible !important; height: auto !important; flex: none !important; }
-  body.print-aranceles .aranceles-container { height: auto !important; overflow: visible !important; position: static !important; }
-  body.print-aranceles .table-container   { overflow: visible !important; height: auto !important; flex: none !important; max-height: none !important; }
-
+  /* Encabezado de impresión */
   body.print-aranceles .print-header {
     display: block !important;
     margin-bottom: 10pt;
     padding-bottom: 6pt;
-    border-bottom: 1pt solid #dee2e6;
+    border-bottom: 1pt solid #aaa;
   }
   body.print-aranceles .print-header-top {
-    display: flex;
+    display: flex !important;
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: 3pt;
   }
-  body.print-aranceles .print-header-title { font-size: 12pt; font-weight: 700; color: #000; }
-  body.print-aranceles .print-header-date  { font-size: 8pt; color: #6c757d; }
+  body.print-aranceles .print-header-title { font-size: 12pt; font-weight: 700; color: #000 !important; }
+  body.print-aranceles .print-header-date  { font-size: 8pt; color: #555 !important; }
   body.print-aranceles .print-header-filters {
-    display: flex;
+    display: flex !important;
     gap: 10pt;
     flex-wrap: wrap;
     font-size: 8pt;
-    color: #495057;
+    color: #333 !important;
   }
 
-  body.print-aranceles .aranceles-table { font-size: 8pt; }
+  /* Tabla */
+  body.print-aranceles .aranceles-table { font-size: 8pt; width: 100% !important; }
+  body.print-aranceles .aranceles-table thead th {
+    position: static !important;
+    box-shadow: none !important;
+    background-color: #dee2e6 !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   body.print-aranceles .aranceles-table th,
-  body.print-aranceles .aranceles-table td { padding: 3px 5px !important; }
+  body.print-aranceles .aranceles-table td {
+    padding: 3px 5px !important;
+    color: #000 !important;
+  }
 }
 </style>
