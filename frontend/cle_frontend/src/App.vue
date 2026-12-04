@@ -182,6 +182,14 @@ tr.row-selected td {
   box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.4);
 }
 
+.btn-toolbar {
+  height: 36px !important;
+  font-size: 0.84rem;
+  padding: 0 14px;
+  box-shadow: none !important;
+  line-height: 1;
+}
+
 .fecha-columna {
   white-space: nowrap; /* Evita que el contenido de la columna se divida en múltiples líneas */
   overflow: hidden; /* Oculta el contenido excedente */

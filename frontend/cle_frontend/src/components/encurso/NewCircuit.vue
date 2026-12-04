@@ -2,7 +2,7 @@
     <div>
       <div>
         <div class="button-container">
-          <button class="btn btn-primary" @click="mostrarFormulario">+ Data Servicio</button>
+          <button class="btn btn-primary btn-toolbar" @click="mostrarFormulario">+ Data Servicio</button>
         </div>
 
         <div class="modal" :class="{ 'show': mostrarModal }" id="modalNuevoDataServicio">

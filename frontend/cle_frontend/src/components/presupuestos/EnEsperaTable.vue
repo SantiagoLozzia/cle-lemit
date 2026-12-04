@@ -526,7 +526,7 @@ export default {
 .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
 .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
 .pres-icon-btn:hover { background: #026290; color: white; }
-.pres-discard-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #6c757d; background: white; color: #6c757d; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: border-color 0.15s, color 0.15s; }
+.pres-discard-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #5a7a9a; background: white; color: #5a7a9a; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: border-color 0.15s, color 0.15s, background 0.15s; }
 .pres-discard-btn:hover { border-color: #dc3545; color: #dc3545; }
-.table th { font-size: 0.84rem; }
+.table th { font-size: 0.95rem; }
 </style>

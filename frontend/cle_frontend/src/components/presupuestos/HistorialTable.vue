@@ -389,5 +389,5 @@ export default {
 .histo-actions { flex-direction: row; align-items: center; gap: 6px; }
 .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
 .pres-icon-btn:hover { background: #026290; color: white; }
-.table th { font-size: 0.84rem; }
+.table th { font-size: 0.95rem; }
 </style>

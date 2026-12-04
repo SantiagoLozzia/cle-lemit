@@ -2,18 +2,20 @@
     <div class="aceptados-container">
       <div class="table-container">
         <div class="filter-bar">
-          <select v-model="filterArea" class="filter-ctrl">
-            <option value="">Todas las áreas</option>
-            <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
-          </select>
-          <div class="filter-date-range">
-            <span class="fdr-label">Desde</span>
-            <input type="date" v-model="filterDesde" class="fdr-input">
-            <span class="fdr-sep"></span>
-            <span class="fdr-label">Hasta</span>
-            <input type="date" v-model="filterHasta" class="fdr-input">
+          <div class="toolbar-filtros">
+            <select v-model="filterArea" class="filter-ctrl">
+              <option value="">Todas las áreas</option>
+              <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
+            </select>
+            <div class="filter-date-range">
+              <span class="fdr-label">Desde</span>
+              <input type="date" v-model="filterDesde" class="fdr-input">
+              <span class="fdr-sep"></span>
+              <span class="fdr-label">Hasta</span>
+              <input type="date" v-model="filterHasta" class="fdr-input">
+            </div>
+            <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
           </div>
-          <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
         </div>
         <table class="table presupuestos-table">
           <thead>
@@ -443,7 +445,8 @@
     padding: 4px !important;
     font-size: 0.75rem;
   }
-  .filter-bar { display: flex; align-items: center; gap: 8px; padding: 16px 0 10px; flex-wrap: wrap; }
+  .filter-bar { display: flex; align-items: center; padding: 16px 0 10px; }
+  .toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .filter-ctrl { height: 36px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
   .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
   .filter-date-range { display: flex; align-items: center; height: 36px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
@@ -455,6 +458,6 @@
   .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
   .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
   .pres-icon-btn:hover { background: #026290; color: white; }
-  .presupuestos-table th { font-size: 0.84rem; }
+  .presupuestos-table th { font-size: 0.95rem; }
   </style>
   

@@ -64,7 +64,7 @@ nav {
   display: flex;
   align-items: center;
   cursor: pointer;
-  font-size: 0.84rem;
+  font-size: 1rem;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
 }
