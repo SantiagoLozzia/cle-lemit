@@ -196,7 +196,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header" style="border-bottom: 2px solid #026290;">
-          <h4 class="modal-title">Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h4>
+          <h4 class="modal-title"><i class="bi bi-trash3-fill me-2" style="color:#026290;"></i>Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h4>
           <button type="button" class="btn-close" @click="cerrarModalDescartar"></button>
         </div>
         <div class="modal-body">
@@ -212,14 +212,21 @@
               <span>{{ opt.label }}</span>
             </label>
           </div>
-          <div v-if="motivoDescarte" class="mt-3">
+          <div v-if="motivoDescarte === 'otro'" class="mt-3">
+            <label class="form-label text-muted small">Descripción <span class="text-danger">*</span></label>
+            <textarea v-model="notaDescarte" class="form-control" rows="3" maxlength="500" placeholder="Describí el motivo..."></textarea>
+          </div>
+          <div v-else-if="motivoDescarte" class="mt-3">
             <label class="form-label text-muted small">Nota adicional (opcional)</label>
             <textarea v-model="notaDescarte" class="form-control" rows="2" maxlength="500" placeholder="Observaciones adicionales..."></textarea>
           </div>
+          <p class="text-muted mt-3 mb-0" style="font-size:0.78rem;">
+            <i class="bi bi-info-circle me-1"></i>El presupuesto quedará en la solapa <strong>Descartados</strong>.
+          </p>
         </div>
         <div class="modal-footer gap-2">
           <button @click="cerrarModalDescartar" class="btn-modal-secundario">Cancelar</button>
-          <button @click="confirmarDescarte" class="btn-modal-descartar" :disabled="!motivoDescarte">Descartar</button>
+          <button @click="confirmarDescarte" class="btn-modal-descartar" :disabled="!motivoDescarte || (motivoDescarte === 'otro' && !notaDescarte)">Descartar</button>
         </div>
       </div>
     </div>
@@ -228,7 +235,7 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import api from '@/api.js';
 import { AREAS_TEMATICAS } from '@/constants/areas.js';
 import ISOHeader from '@/components/ISOHeader.vue';
@@ -397,10 +404,12 @@ export default {
 
       const confirmarDescarte = async () => {
           if (!motivoDescarte.value || !presupuestoADescartar.value) return;
+          if (motivoDescarte.value === 'otro' && !notaDescarte.value.trim()) return;
           try {
               const response = await api.put(`/presupuestos/actualizar_estado/${presupuestoADescartar.value.nro_presupuesto}/`, {
                   estado_presupuesto: 'descartado',
                   motivo_descarte: motivoDescarte.value,
+                  nota_descarte: notaDescarte.value,
               });
               if (response.status === 200) {
                   cerrarModalDescartar();
@@ -411,7 +420,18 @@ export default {
           }
       };
 
-      onMounted(fetchPresupuestos); // Utilizamos onMounted para llamar a fetchPresupuestos en la creación del componente
+      const handleKeydownDescartar = (e) => {
+        if (e.key === 'Escape' && mostrarModalDescartar.value) cerrarModalDescartar();
+      };
+
+      onMounted(() => {
+        fetchPresupuestos();
+        document.addEventListener('keydown', handleKeydownDescartar);
+      });
+
+      onUnmounted(() => {
+        document.removeEventListener('keydown', handleKeydownDescartar);
+      });
   
       return {
         presupuestos,
@@ -552,8 +572,8 @@ export default {
 .motivo-descarte-option:hover { border-color: #94b8c8; background-color: #f4f9fc; }
 .motivo-descarte-option.selected { border-color: #026290; background-color: #eaf4f9; font-weight: 500; }
 .motivo-descarte-option input[type="radio"] { accent-color: #026290; width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
-.btn-modal-descartar { background: #dc3545; color: #fff; border: none; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; transition: background 0.15s; }
-.btn-modal-descartar:hover { background: #b02a37; }
+.btn-modal-descartar { background: #026290; color: #fff; border: none; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; transition: background 0.15s; }
+.btn-modal-descartar:hover { background: #014f73; }
 .btn-modal-descartar:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-modal-secundario { background: #fff; color: #444; border: 1.5px solid #ccc; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; transition: border-color 0.15s, background 0.15s; }
 .btn-modal-secundario:hover { border-color: #888; background: #f8f9fa; }
