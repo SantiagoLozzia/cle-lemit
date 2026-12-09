@@ -3666,9 +3666,32 @@
 
         if (isAreaJefe.value || isAreaStandard.value) {
           return filas.value.filter(f => {
-            if (!f.ordenServicio_completo || (f.estado_recepcion !== 'parcial' && f.estado_recepcion !== 'total')) return false;
-            if (esSoloInterAreaEnFila(f) || !esMiAreaEsteFila(f)) return false;
-            return slotsParaFila(f).some(slot => !slot.ciclo || !slot.ciclo.adjunto_informeArea);
+            // Informe pendiente de subir (todos los roles de área)
+            const informePend = (() => {
+              if (!f.ordenServicio_completo || (f.estado_recepcion !== 'parcial' && f.estado_recepcion !== 'total')) return false;
+              if (esSoloInterAreaEnFila(f) || !esMiAreaEsteFila(f)) return false;
+              return slotsParaFila(f).some(slot => !slot.ciclo || !slot.ciclo.adjunto_informeArea);
+            })();
+
+            // Firma responsable área en ciclos propios (solo jefe de área)
+            const firmaCicloPend = isAreaJefe.value && !esSoloInterAreaEnFila(f) && esMiAreaEsteFila(f) &&
+              f.ciclos && f.ciclos.some(c =>
+                c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir
+              );
+
+            // Firma en pipeline IA (solo jefe de área)
+            const ias = f.solicitudes_interarea || [];
+            const firmaIAPend = isAreaJefe.value && ias.some(ia => {
+              const uc = ultimoCicloIA(ia);
+              if (!ia.genera_informe_parcial || !ia.confirmado_ap || !uc || uc.corregir) return false;
+              // Jefe de área inter-area: firma como responsable inter-area
+              if (uc.pdf_confirmado_admin && !uc.firma_responsable_area && esInterAreaDeIA(ia)) return true;
+              // Jefe de área principal: firma como responsable AP después de que inter-area firmó
+              if (uc.firma_responsable_area && !uc.firma_responsable_ap && esPrincipalDeIA(ia)) return true;
+              return false;
+            });
+
+            return informePend || firmaCicloPend || firmaIAPend;
           }).length;
         }
 
