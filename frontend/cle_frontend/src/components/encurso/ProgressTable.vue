@@ -38,6 +38,7 @@
           <div v-if="pendientesCount > 0" class="pendientes-wrap">
             <div class="pendientes-badge">{{ pendientesCount }}</div>
             <div class="pendientes-tooltip">
+              <div class="pendientes-tooltip-header">Pendientes</div>
               <div v-for="(item, i) in pendientesDetalle" :key="i" class="pendientes-tooltip-item">{{ item }}</div>
             </div>
           </div>
@@ -9219,6 +9220,16 @@
   overflow-y: auto;
   z-index: 2000;
   white-space: nowrap;
+}
+.pendientes-tooltip-header {
+  padding: 6px 14px 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #026290;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #dee2e6;
+  text-align: left;
 }
 .pendientes-tooltip-item {
   padding: 5px 14px;
