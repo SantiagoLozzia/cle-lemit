@@ -35,9 +35,8 @@
         </div>
         <div class="toolbar-acciones">
           <slot name="action" />
-          <div v-if="pendientesCount > 0" class="pendientes-badge">
-            <span class="pendientes-count">{{ pendientesCount }}</span>
-            <span class="pendientes-label">pendiente{{ pendientesCount > 1 ? 's' : '' }}</span>
+          <div v-if="pendientesCount > 0" class="pendientes-badge" :title="pendientesCount + ' pendiente' + (pendientesCount > 1 ? 's' : '')">
+            {{ pendientesCount }}
           </div>
           <div class="toolbar-iconos">
             <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
@@ -9000,31 +8999,16 @@
 .pendientes-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: #fff3cd;
-  border: 1px solid #ffc107;
-  border-radius: 20px;
-  padding: 0 12px;
-  height: 36px;
-  white-space: nowrap;
-}
-.pendientes-count {
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 22px;
+  height: 22px;
   background: #dc3545;
   color: #fff;
   border-radius: 50%;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   padding: 0 4px;
-}
-.pendientes-label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #856404;
+  cursor: default;
 }
 </style>
   
