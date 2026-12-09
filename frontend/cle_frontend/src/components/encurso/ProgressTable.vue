@@ -3666,32 +3666,65 @@
 
         if (isAreaJefe.value || isAreaStandard.value) {
           return filas.value.filter(f => {
-            // Informe pendiente de subir (todos los roles de área)
-            const informePend = (() => {
-              if (!f.ordenServicio_completo || (f.estado_recepcion !== 'parcial' && f.estado_recepcion !== 'total')) return false;
-              if (esSoloInterAreaEnFila(f) || !esMiAreaEsteFila(f)) return false;
-              return slotsParaFila(f).some(slot => !slot.ciclo || !slot.ciclo.adjunto_informeArea);
-            })();
+            const ias = f.solicitudes_interarea || [];
 
-            // Firma responsable área en ciclos propios (solo jefe de área)
-            const firmaCicloPend = isAreaJefe.value && !esSoloInterAreaEnFila(f) && esMiAreaEsteFila(f) &&
-              f.ciclos && f.ciclos.some(c =>
+            // === ÁREA PRINCIPAL (mi área es la dueña de la fila) ===
+            if (esMiAreaEsteFila(f) && f.ordenServicio_completo &&
+                (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) {
+
+              // Informe pendiente de subir
+              const informePend = slotsParaFila(f).some(slot => !slot.ciclo || !slot.ciclo.adjunto_informeArea);
+
+              // Registros de ensayo pendientes (informe subido pero sin registros)
+              const registrosPend = slotsParaFila(f).some(slot =>
+                slot.ciclo && slot.ciclo.adjunto_informeArea &&
+                (!slot.ciclo.registros_ensayo || slot.ciclo.registros_ensayo.length === 0)
+              );
+
+              // Firma ciclo propio (solo jefe)
+              const firmaCicloPend = isAreaJefe.value && f.ciclos && f.ciclos.some(c =>
                 c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir
               );
 
-            // Firma en pipeline IA (solo jefe de área)
-            const ias = f.solicitudes_interarea || [];
-            const firmaIAPend = isAreaJefe.value && ias.some(ia => {
+              // Revisar informe o registros del inter-area
+              const revisarIAPend = ias.some(ia => {
+                const uc = ultimoCicloIA(ia);
+                if (!esPrincipalDeIA(ia) || !uc || ia.confirmado_ap) return false;
+                const revisarInforme = uc.adjunto_informeArea &&
+                  ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado';
+                const revisarRegistros = uc.registros_ensayo && uc.registros_ensayo.length > 0 &&
+                  ia.estado_correc_registros !== 'confirmado';
+                return revisarInforme || revisarRegistros;
+              });
+
+              // Firma AP (solo jefe, después de que inter-area firmó)
+              const firmaAPPend = isAreaJefe.value && ias.some(ia => {
+                const uc = ultimoCicloIA(ia);
+                return esPrincipalDeIA(ia) && uc && ia.genera_informe_parcial && ia.confirmado_ap &&
+                  uc.firma_responsable_area && !uc.firma_responsable_ap && !uc.corregir;
+              });
+
+              if (informePend || registrosPend || firmaCicloPend || revisarIAPend || firmaAPPend) return true;
+            }
+
+            // === INTER-AREA (mi área actúa como inter-area en alguna IA de esta fila) ===
+            return ias.some(ia => {
+              if (!esInterAreaDeIA(ia)) return false;
               const uc = ultimoCicloIA(ia);
-              if (!ia.genera_informe_parcial || !ia.confirmado_ap || !uc || uc.corregir) return false;
-              // Jefe de área inter-area: firma como responsable inter-area
-              if (uc.pdf_confirmado_admin && !uc.firma_responsable_area && esInterAreaDeIA(ia)) return true;
-              // Jefe de área principal: firma como responsable AP después de que inter-area firmó
-              if (uc.firma_responsable_area && !uc.firma_responsable_ap && esPrincipalDeIA(ia)) return true;
+
+              // Informe IA pendiente de subir
+              if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) return true;
+
+              // Registros IA pendientes (informe subido pero sin registros)
+              if (!ia.confirmado_ap && uc && uc.adjunto_informeArea &&
+                  (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) return true;
+
+              // Firma inter-area (solo jefe)
+              if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc &&
+                  uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) return true;
+
               return false;
             });
-
-            return informePend || firmaCicloPend || firmaIAPend;
           }).length;
         }
 
