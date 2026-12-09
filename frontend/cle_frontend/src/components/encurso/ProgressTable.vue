@@ -16,6 +16,10 @@
             <option value="">Todas las áreas</option>
             <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
           </select>
+          <select v-if="isTecnologicoOrDireccion || isAdministracion" v-model="filterSolicitante" class="filter-ctrl">
+            <option value="">Todos los solicitantes</option>
+            <option v-for="sol in uniqueSolicitantes" :key="sol" :value="sol">{{ sol }}</option>
+          </select>
           <select v-model="filterTipoFecha" class="filter-ctrl">
             <option value="solicitud">Solicitud de Servicio</option>
             <option value="orden">Orden de Servicio</option>
@@ -27,7 +31,7 @@
             <span class="fdr-label">Hasta</span>
             <input type="date" v-model="filterHasta" class="fdr-input">
           </div>
-          <button v-if="filterArea || filterDesde || filterHasta" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
+          <button v-if="filterArea || filterDesde || filterHasta || filterSolicitante" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
         </div>
         <div class="toolbar-acciones">
           <slot name="action" />
@@ -86,14 +90,15 @@
       <table class="table table-hover mb-0">
         <thead class="text-center sticky-thead">
           <tr>
-            <th v-if="isTecnologicoOrDireccion" colspan="6" class="add-border-right align-middle text-center">Solicitud de Servicio</th>
+            <th v-if="isTecnologicoOrDireccion" colspan="7" class="add-border-right align-middle text-center">Solicitud de Servicio</th>
             <th v-if="isAdminOrTecnologicoOrDireccion" colspan="6" class="add-border-right align-middle text-center">Legajo</th>
             <th v-if="isTecnologicoOrDireccion" colspan="3" class="add-border-right align-middle text-center">Recepcion</th>
             <th v-if="isTecnologicoOrDireccion" colspan="2" class="add-border-right align-middle text-center">Orden de Servicio</th>
             <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="align-middle text-center">Legajo</th>
-            <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="add-border-right align-middle text-center">Orden de Servicio</th>
+            <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="align-middle text-center">Orden de Servicio</th>
+            <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="add-border-right align-middle text-center">Solicitud</th>
             <th v-if="isTecnologicoOrDireccionOrArea" colspan="5" class="add-border-right align-middle text-center">Inter Area</th>
-            <th colspan="6" class="add-border-right align-middle text-center">Informe de Area</th>
+            <th colspan="5" class="add-border-right align-middle text-center">Informe de Area</th>
             <!-- <th colspan="1" class="add-border-right align-middle text-center">Informe Area</th> -->
             <th colspan="1" class="add-border-right align-middle text-center">Administracion</th>
             <th colspan="1" class="add-border-right align-middle text-center">Servicios Tecnologicos</th>
@@ -110,7 +115,8 @@
             <th v-if="isTecnologicoOrDireccion" class="align-middle text-center">Area Tematica</th>
             <th v-if="isTecnologicoOrDireccion" class="align-middle text-center">ST-01 Presupuesto</th>
             <th v-if="isTecnologicoOrDireccion" class="align-middle text-center">Data Servicio</th>
-            <th v-if="isTecnologicoOrDireccion" class="add-border-right align-middle text-center">ST-02 Solicitud</th>
+            <th v-if="isTecnologicoOrDireccion" class="align-middle text-center">ST-02 Solicitud</th>
+            <th v-if="isTecnologicoOrDireccion" class="add-border-right align-middle text-center">Solicitante</th>
             <!-- Subcolumnas de Legajo -->
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center sortable th-nr-legajo" @click="setSort('nro_legajo')">N° <span class="sort-icon">{{ sortKey === 'nro_legajo' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Fecha</th>
@@ -125,9 +131,10 @@
             <!-- Subcolumnas de Orden de Servicio -->
             <th v-if="isTecnologicoOrDireccion" class="align-middle text-center">Fecha</th>
             <th v-if="isTecnologicoOrDireccion" class="add-border-right align-middle text-center">ST-05 Orden</th>
-            <!-- Subcolumnas Legajo + OS para área -->
+            <!-- Subcolumnas Legajo + OS + Solicitante para área -->
             <th v-if="isAreaJefe || isAreaStandard" class="align-middle text-center">N°</th>
-            <th v-if="isAreaJefe || isAreaStandard" class="add-border-right align-middle text-center">OS</th>
+            <th v-if="isAreaJefe || isAreaStandard" class="align-middle text-center">OS</th>
+            <th v-if="isAreaJefe || isAreaStandard" class="add-border-right align-middle text-center">Solicitante</th>
             <!-- Subcolumnas de Inter Area -->
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center" style="min-width:140px;">Área IA</th>
             <th v-if="isTecnologicoOrDireccionOrArea" class="align-middle text-center">Informe IA</th>
@@ -136,7 +143,6 @@
             <th v-if="isTecnologicoOrDireccionOrArea" class="add-border-right align-middle text-center">Plazo IA</th>
             <!-- Subcolumnas de Informe de Area -->
             <th class="align-middle text-center">Fecha</th>
-            <th class="align-middle text-center">Solicitante</th>
             <th class="align-middle text-center">Informe Area</th>
             <th class="align-middle text-center">Registros de Ensayo</th>
             <th class="align-middle text-center" style="width:120px; min-width:120px;">Tipo</th>
@@ -185,7 +191,7 @@
                 </div>
               </div>
             </td>
-            <td v-if="isTecnologicoOrDireccion" class="add-border-right">
+            <td v-if="isTecnologicoOrDireccion">
               <!-- Sin archivos -->
               <template v-if="!fila.adjuntos_solicitud || fila.adjuntos_solicitud.length === 0">
                 <div v-if="isServiciosTecnologicos" class="att-empty">
@@ -228,6 +234,8 @@
                 </div>
               </div>
             </td>
+            <!-- Columna Solicitante (bajo Solicitud de Servicio) -->
+            <td v-if="isTecnologicoOrDireccion" class="add-border-right" style="white-space: nowrap;">{{ fila.nombre_solicitante || '—' }}</td>
 
             <!-- Columna Legajo -->
 
@@ -400,7 +408,7 @@
               {{ fila.nro_legajo || '—' }}
             </td>
             <!-- Orden de Servicio para área (solo si es el área principal, no inter-área) -->
-            <td v-if="isAreaJefe || isAreaStandard" class="add-border-right" style="text-align:center; vertical-align:middle;">
+            <td v-if="isAreaJefe || isAreaStandard" style="text-align:center; vertical-align:middle;">
               <template v-if="!esSoloInterAreaEnFila(fila) && fila.ordenServicio_completo === true && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total')">
                 <div style="position:relative; display:inline-block;">
                   <button :class="fila.os_modificada ? 'ds-icon-btn ds-icon-btn--warning' : 'ds-icon-btn'"
@@ -411,6 +419,13 @@
                   <span v-if="fila.os_modificada"
                         style="position:absolute; top:-4px; right:-4px; width:8px; height:8px; border-radius:50%; background:#ffc107; display:block;"></span>
                 </div>
+              </template>
+            </td>
+
+            <!-- Columna Solicitante para área (visible solo cuando existe OS) -->
+            <td v-if="isAreaJefe || isAreaStandard" class="add-border-right" style="white-space: nowrap; text-align:center; vertical-align:middle;">
+              <template v-if="fila.ordenServicio_completo === true && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total') && !esSoloInterAreaEnFila(fila)">
+                {{ fila.nombre_solicitante || '—' }}
               </template>
             </td>
 
@@ -681,16 +696,6 @@
               </template>
             </td>
 
-            <!-- Columna Solicitante -->
-            <td style="white-space: nowrap;">
-              <div v-for="ia in iaVisiblesEnFila(fila)" :key="'sol-ia-sp-' + ia.id" class="ia-sp"></div>
-              <template v-if="fila.ordenServicio_completo === true && (fila.estado_recepcion === 'parcial' || fila.estado_recepcion === 'total') && !esSoloInterAreaEnFila(fila)">
-                <div v-if="slotsParaFila(fila).length > 0 || fila.ciclos.length > 0" class="ciclo-row">{{ fila.nombre_solicitante }}</div>
-                <div v-for="slot in slotsParaFila(fila).slice(1)" :key="'sol-sp-' + (slot.ciclo ? slot.ciclo.id : (slot.tipo + '-' + slot.numero))" class="ciclo-row" style="visibility:hidden;"></div>
-                <div v-if="slotsParaFila(fila).length === 0 && fila.ciclos.length === 0" class="ciclo-row" style="visibility:hidden;"></div>
-                <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" style="visibility:hidden;"></div>
-              </template>
-            </td>
 
             <!-- Columna Informe Area (por ciclo / slot) -->
             <td>
@@ -3522,7 +3527,11 @@
       const filterDesde = ref('');
       const filterHasta = ref('');
       const filterTipoFecha = ref('solicitud');
+      const filterSolicitante = ref('');
       const uniqueAreas = AREAS_TEMATICAS;
+      const uniqueSolicitantes = computed(() =>
+        [...new Set(filas.value.map(f => f.nombre_solicitante).filter(Boolean))].sort()
+      );
 
       const parseFechaFila = (s) => {
         if (!s) return '';
@@ -3574,7 +3583,8 @@
         const fecha = parseFechaFila(fechaRaw);
         const desdeOk = !filterDesde.value || fecha >= filterDesde.value;
         const hastaOk = !filterHasta.value || fecha <= filterHasta.value;
-        return areaOk && desdeOk && hastaOk;
+        const solicitanteOk = !filterSolicitante.value || f.nombre_solicitante === filterSolicitante.value;
+        return areaOk && desdeOk && hastaOk && solicitanteOk;
       }));
 
       const clearFilters = () => {
@@ -3582,6 +3592,7 @@
         filterDesde.value = '';
         filterHasta.value = '';
         filterTipoFecha.value = 'solicitud';
+        filterSolicitante.value = '';
       };
       const numeroCircuitoGlobal = ref(null);
 
@@ -7061,7 +7072,7 @@
         // General
         filas,
         sortKey, sortDir, sortedFilas, setSort,
-        filterArea, filterDesde, filterHasta, filterTipoFecha, uniqueAreas, clearFilters,
+        filterArea, filterDesde, filterHasta, filterTipoFecha, filterSolicitante, uniqueAreas, uniqueSolicitantes, clearFilters,
         getRowClass,
         plazoCriticidad,
         diasRestantesOS,
