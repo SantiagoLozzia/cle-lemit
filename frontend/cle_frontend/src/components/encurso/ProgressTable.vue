@@ -9225,6 +9225,7 @@
   font-size: 0.8rem;
   color: #343a40;
   border-bottom: 1px solid #f3f3f3;
+  text-align: left;
 }
 .pendientes-tooltip-item:last-child {
   border-bottom: none;
