@@ -35,6 +35,10 @@
         </div>
         <div class="toolbar-acciones">
           <slot name="action" />
+          <div v-if="pendientesCount > 0" class="pendientes-badge">
+            <span class="pendientes-count">{{ pendientesCount }}</span>
+            <span class="pendientes-label">pendiente{{ pendientesCount > 1 ? 's' : '' }}</span>
+          </div>
           <div class="toolbar-iconos">
             <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
               <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
@@ -3594,6 +3598,58 @@
         filterTipoFecha.value = 'solicitud';
         filterSolicitante.value = '';
       };
+
+      const pendientesCount = computed(() => {
+        if (!filas.value.length) return 0;
+
+        if (isServiciosTecnologicos.value) {
+          return filas.value.filter(f => {
+            const st02 = !f.adjuntos_solicitud || f.adjuntos_solicitud.length === 0;
+            const puedeOS = (f.ordenServicio_completo === false || f.ordenServicio_completo === '')
+                           && (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total');
+            const revisionPend = f.ciclos && f.ciclos.some(c =>
+              c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
+              !c.firma_direccion && !c.corregir &&
+              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino
+            );
+            return st02 || puedeOS || revisionPend;
+          }).length;
+        }
+
+        if (isAdministracion.value) {
+          return filas.value.filter(f => {
+            const crearLegajo = f.dataServicio_completo && !f.nro_legajo;
+            const subirFactura = f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0);
+            const tipoPago = f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago);
+            const formatoPend = f.ciclos && f.ciclos.some(c =>
+              c.adjunto_informeArea && c.registros_ensayo && c.registros_ensayo.length > 0 &&
+              !c.adjunto_informeServicio && !c.corregir
+            );
+            const pdfPend = f.ciclos && f.ciclos.some(c =>
+              c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area &&
+              !c.firma_direccion && !c.corregir
+            );
+            const archivar = f.ciclos && f.ciclos.some(c => c.firma_direccion === true);
+            return crearLegajo || subirFactura || tipoPago || formatoPend || pdfPend || archivar;
+          }).length;
+        }
+
+        if (isDireccion.value) {
+          return filas.value.filter(f =>
+            f.ciclos && f.ciclos.some(c => c.firma_responsable_area && !c.firma_direccion && !c.corregir)
+          ).length;
+        }
+
+        if (isAreaJefe.value || isAreaStandard.value) {
+          return filas.value.filter(f => {
+            if (!f.ordenServicio_completo || (f.estado_recepcion !== 'parcial' && f.estado_recepcion !== 'total')) return false;
+            if (esSoloInterAreaEnFila(f) || !esMiAreaEsteFila(f)) return false;
+            return slotsParaFila(f).some(slot => !slot.ciclo || !slot.ciclo.adjunto_informeArea);
+          }).length;
+        }
+
+        return 0;
+      });
       const numeroCircuitoGlobal = ref(null);
 
       // Drag-to-scroll horizontal
@@ -7072,7 +7128,7 @@
         // General
         filas,
         sortKey, sortDir, sortedFilas, setSort,
-        filterArea, filterDesde, filterHasta, filterTipoFecha, filterSolicitante, uniqueAreas, uniqueSolicitantes, clearFilters,
+        filterArea, filterDesde, filterHasta, filterTipoFecha, filterSolicitante, uniqueAreas, uniqueSolicitantes, clearFilters, pendientesCount,
         getRowClass,
         plazoCriticidad,
         diasRestantesOS,
@@ -8941,5 +8997,34 @@
 .btn-icono:hover { border-color: #026290; color: #026290; }
 .btn-icono--danger { border-color: #dc3545; color: #dc3545; }
 .btn-icono--danger:hover { background: #fff5f5; }
+.pendientes-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 20px;
+  padding: 0 12px;
+  height: 36px;
+  white-space: nowrap;
+}
+.pendientes-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  background: #dc3545;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0 4px;
+}
+.pendientes-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #856404;
+}
 </style>
   
