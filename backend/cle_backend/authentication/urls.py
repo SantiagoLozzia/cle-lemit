@@ -1,5 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     UserViewSet, MyTokenObtainPairView, NombreYApellidoUser,
     FirmaUsuario, LeyendaUsuario,
@@ -18,5 +19,6 @@ urlpatterns = [
     path('change_password/', ChangePassword.as_view(), name='change-password'),
     path('forgot_password/', ForgotPassword.as_view(), name='forgot-password'),
     path('reset_password/', ResetPassword.as_view(), name='reset-password'),
+    path('token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
     path('users/', include(router.urls)),
 ]

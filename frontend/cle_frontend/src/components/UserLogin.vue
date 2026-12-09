@@ -277,6 +277,7 @@ async function login() {
     if (res.data?.access) {
       resetThrottle();
       sessionStorage.setItem('token',         res.data.access);
+      if (res.data.refresh) sessionStorage.setItem('refresh_token', res.data.refresh);
       sessionStorage.setItem('username',      username.value);
       sessionStorage.setItem('role',          res.data.role);
       sessionStorage.setItem('area_tematica', res.data.area_tematica);

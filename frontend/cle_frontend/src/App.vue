@@ -7,36 +7,51 @@
     <div :class="isLoginPage ? '' : 'content-wrapper'">
       <router-view></router-view>
     </div>
+
+    <!-- Warning de inactividad -->
+    <div v-if="showSessionWarning" class="session-warning-overlay">
+      <div class="session-warning-box">
+        <i class="bi bi-clock-history session-warning-icon"></i>
+        <h5 class="session-warning-title">¿Seguís ahí?</h5>
+        <p class="session-warning-msg">La sesión se cerrará por inactividad en</p>
+        <div class="session-warning-countdown">{{ warningSecondsLeft }}s</div>
+        <div class="session-warning-btns">
+          <button class="btn-ses-continuar" @click="continuarSesion">Continuar sesión</button>
+          <button class="btn-ses-cerrar" @click="cerrarSesion">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import api from '@/api.js';
 import HeaderComponent from './components/HeaderComponent.vue';
 import HorizontalMenu from './components/HorizontalMenu.vue';
 
-// Minutos de inactividad antes de cerrar sesión automáticamente
-const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutos
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 min → cierra sesión
+const WARN_BEFORE_MS  =  2 * 60 * 1000; //  2 min antes → muestra warning
 
 export default {
   name: 'App',
-  components: {
-    HeaderComponent,
-    HorizontalMenu,
-  },
+  components: { HeaderComponent, HorizontalMenu },
   setup() {
-    const userPermissions = ref({
-      option1: true,
-      option2: false,
-    });
-
+    const userPermissions = ref({ option1: true, option2: false });
     const router = useRouter();
-    const route = useRoute();
+    const route  = useRoute();
     const isLoginPage = computed(() => route.path === '/userlogin');
 
+    const showSessionWarning = ref(false);
+    const warningSecondsLeft = ref(0);
+    let warningInterval = null;
+
     const cerrarSesion = () => {
+      clearInterval(warningInterval);
+      showSessionWarning.value = false;
       sessionStorage.removeItem('token');
+      sessionStorage.removeItem('refresh_token');
       sessionStorage.removeItem('role');
       sessionStorage.removeItem('lastActivity');
       router.push('/userlogin');
@@ -44,14 +59,54 @@ export default {
 
     const registrarActividad = () => {
       sessionStorage.setItem('lastActivity', Date.now().toString());
+      // Si el warning estaba visible y el usuario vuelve a interactuar, cerrarlo
+      if (showSessionWarning.value) {
+        clearInterval(warningInterval);
+        showSessionWarning.value = false;
+      }
+    };
+
+    const tryRefreshToken = async () => {
+      const refreshToken = sessionStorage.getItem('refresh_token');
+      if (!refreshToken) return;
+      try {
+        const res = await api.post('/auth/token/refresh/', { refresh: refreshToken });
+        if (res.data?.access) {
+          sessionStorage.setItem('token', res.data.access);
+          api.defaults.headers.common['Authorization'] = `Bearer ${res.data.access}`;
+        }
+      } catch { /* si falla, el token actual sigue siendo válido un rato */ }
+    };
+
+    const continuarSesion = () => {
+      clearInterval(warningInterval);
+      showSessionWarning.value = false;
+      registrarActividad();
+      tryRefreshToken();
+    };
+
+    const startWarningCountdown = () => {
+      warningSecondsLeft.value = Math.round(WARN_BEFORE_MS / 1000);
+      clearInterval(warningInterval);
+      warningInterval = setInterval(() => {
+        warningSecondsLeft.value--;
+        if (warningSecondsLeft.value <= 0) {
+          clearInterval(warningInterval);
+          cerrarSesion();
+        }
+      }, 1000);
     };
 
     const checkInactividad = () => {
       const token = sessionStorage.getItem('token');
       if (!token) return;
       const ultimaActividad = parseInt(sessionStorage.getItem('lastActivity') || '0');
-      if (Date.now() - ultimaActividad > IDLE_TIMEOUT_MS) {
+      const elapsed = Date.now() - ultimaActividad;
+      if (elapsed >= IDLE_TIMEOUT_MS) {
         cerrarSesion();
+      } else if (elapsed >= IDLE_TIMEOUT_MS - WARN_BEFORE_MS && !showSessionWarning.value) {
+        showSessionWarning.value = true;
+        startWarningCountdown();
       }
     };
 
@@ -60,6 +115,10 @@ export default {
       if (!token) return;
       try {
         const expiryTime = JSON.parse(atob(token.split('.')[1])).exp;
+        // Si el token expira en < 3 min, intentar renovarlo silenciosamente
+        if (expiryTime * 1000 - Date.now() < 3 * 60 * 1000) {
+          tryRefreshToken();
+        }
         if (Date.now() >= expiryTime * 1000) {
           cerrarSesion();
         }
@@ -74,14 +133,12 @@ export default {
     const clearRowSelection = () => {
       document.querySelectorAll('tr.row-selected').forEach(r => r.classList.remove('row-selected'));
     };
-
     const handleRowSelection = (e) => {
       const tr = e.target.closest('tbody tr');
       if (!tr) { clearRowSelection(); return; }
       clearRowSelection();
       tr.classList.add('row-selected');
     };
-
     const handleEscDeselect = (e) => {
       if (e.key === 'Escape') clearRowSelection();
     };
@@ -96,7 +153,7 @@ export default {
       intervaloCheck = setInterval(() => {
         checkTokenExpiry();
         checkInactividad();
-      }, 60000);
+      }, 30000); // cada 30s para mayor precisión en el warning
       document.addEventListener('click', handleRowSelection);
       document.addEventListener('keydown', handleEscDeselect);
     });
@@ -106,6 +163,7 @@ export default {
         document.removeEventListener(ev, registrarActividad)
       );
       clearInterval(intervaloCheck);
+      clearInterval(warningInterval);
       document.removeEventListener('click', handleRowSelection);
       document.removeEventListener('keydown', handleEscDeselect);
     });
@@ -113,6 +171,10 @@ export default {
     return {
       userPermissions,
       isLoginPage,
+      showSessionWarning,
+      warningSecondsLeft,
+      continuarSesion,
+      cerrarSesion,
     };
   },
 };
@@ -452,8 +514,80 @@ tr.row-selected td {
 }
 
 .form-select:focus {
-  border-color: #007bff; /* Color de resaltado cuando el desplegable está enfocado */
-  box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25); /* Efecto de resaltado cuando está enfocado */
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
 }
+
+/* ── Session warning ───────────────────────────────────────── */
+.session-warning-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.session-warning-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px 36px;
+  text-align: center;
+  max-width: 320px;
+  width: calc(100% - 40px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+}
+.session-warning-icon {
+  font-size: 2.4rem;
+  color: #f59e0b;
+  margin-bottom: 10px;
+}
+.session-warning-title {
+  font-weight: 700;
+  color: #212529;
+  margin-bottom: 6px;
+}
+.session-warning-msg {
+  font-size: 0.88rem;
+  color: #6c757d;
+  margin-bottom: 4px;
+}
+.session-warning-countdown {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #dc3545;
+  margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.session-warning-btns {
+  display: flex;
+  gap: 10px;
+}
+.btn-ses-continuar {
+  flex: 1;
+  background: #026290;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-ses-continuar:hover { background: #014f73; }
+.btn-ses-cerrar {
+  flex: 1;
+  background: #fff;
+  color: #6c757d;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-ses-cerrar:hover { background: #f8f9fa; border-color: #adb5bd; }
 
 </style>
