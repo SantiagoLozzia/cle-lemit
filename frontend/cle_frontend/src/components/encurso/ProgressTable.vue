@@ -35,8 +35,11 @@
         </div>
         <div class="toolbar-acciones">
           <slot name="action" />
-          <div v-if="pendientesCount > 0" class="pendientes-badge" :title="pendientesCount + ' pendiente' + (pendientesCount > 1 ? 's' : '')">
-            {{ pendientesCount }}
+          <div v-if="pendientesCount > 0" class="pendientes-wrap">
+            <div class="pendientes-badge">{{ pendientesCount }}</div>
+            <div class="pendientes-tooltip">
+              <div v-for="(item, i) in pendientesDetalle" :key="i" class="pendientes-tooltip-item">{{ item }}</div>
+            </div>
           </div>
           <div class="toolbar-iconos">
             <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
@@ -3734,6 +3737,105 @@
 
         return 0;
       });
+
+      const pendientesDetalle = computed(() => {
+        const items = [];
+        if (!filas.value.length) return items;
+        const lbl = (f) => f.nro_legajo ? `Leg. ${f.nro_legajo}` : `SS ${f.nro_dataServicio}`;
+
+        if (isServiciosTecnologicos.value) {
+          for (const f of filas.value) {
+            const motivos = [];
+            if (!f.adjuntos_solicitud || f.adjuntos_solicitud.length === 0) motivos.push('ST-02');
+            if ((f.ordenServicio_completo === false || f.ordenServicio_completo === '') &&
+                (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) motivos.push('Crear OS');
+            if (f.ciclos && f.ciclos.some(c =>
+              c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
+              !c.firma_direccion && !c.corregir &&
+              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino
+            )) motivos.push('Revisión');
+            const ias = f.solicitudes_interarea || [];
+            if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.adjunto_informeServicio && !uc.revision_confirmada && (!uc.rechazo_area_destino || uc.rechazo_area_destino === 'st') && !uc.rechazo_st_destino && !uc.corregir; })) motivos.push('Revisión IA');
+            if (motivos.length) items.push(`${lbl(f)} · ${motivos.join(' / ')}`);
+          }
+          return items;
+        }
+
+        if (isAdministracion.value) {
+          for (const f of filas.value) {
+            const motivos = [];
+            if (f.dataServicio_completo && !f.nro_legajo) motivos.push('Crear legajo');
+            if (f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0)) motivos.push('Factura');
+            if (f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago)) motivos.push('Tipo de pago');
+            if (f.ciclos && f.ciclos.some(c => c.adjunto_informeArea && c.registros_ensayo && c.registros_ensayo.length > 0 && !c.adjunto_informeServicio && !c.corregir)) motivos.push('Formato');
+            if (f.ciclos && f.ciclos.some(c => c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir)) motivos.push('PDF');
+            const ias = f.solicitudes_interarea || [];
+            if (ias.some(ia => { const uc = ultimoCicloIA(ia); if (!ia.confirmado_ap || !uc) return false; if (ia.genera_informe_parcial && (!uc.adjunto_informeServicio || uc.corregir || uc.rechazo_st_destino === 'administracion')) return true; if (!ia.genera_informe_parcial && uc.adjunto_informeArea && !uc.adjunto_informeServicio) return true; return false; })) motivos.push('Formato IA');
+            if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.revision_confirmada && !uc.pdf_confirmado_admin && !uc.corregir; })) motivos.push('PDF IA');
+            if (f.ciclos && f.ciclos.some(c => c.firma_direccion === true)) motivos.push('Archivar');
+            if (motivos.length) items.push(`${lbl(f)} · ${motivos.join(' / ')}`);
+          }
+          return items;
+        }
+
+        if (isDireccion.value) {
+          for (const f of filas.value) {
+            const motivos = [];
+            if (f.ciclos && f.ciclos.some(c => c.firma_responsable_area && !c.firma_direccion && !c.corregir)) motivos.push('Firma');
+            const ias = f.solicitudes_interarea || [];
+            if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.firma_responsable_ap && !uc.firma_direccion && !uc.corregir; })) motivos.push('Firma IA');
+            if (motivos.length) items.push(`${lbl(f)} · ${motivos.join(' / ')}`);
+          }
+          return items;
+        }
+
+        if (isAreaJefe.value || isAreaStandard.value) {
+          for (const f of filas.value) {
+            const ias = f.solicitudes_interarea || [];
+            const id = lbl(f);
+
+            if (!esSoloInterAreaEnFila(f) && f.ordenServicio_completo === true &&
+                (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) {
+              const slots = slotsParaFila(f);
+
+              if (slots.length === 0) {
+                items.push(`${id} · Informe de Área`);
+              } else {
+                slots.filter(s => !s.ciclo || !s.ciclo.adjunto_informeArea).forEach(() => items.push(`${id} · Informe de Área`));
+              }
+              slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && (!s.ciclo.registros_ensayo || s.ciclo.registros_ensayo.length === 0)).forEach(() => items.push(`${id} · Registros de Ensayo`));
+
+              if (isAreaJefe.value && f.ciclos) {
+                f.ciclos.filter(c => c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir).forEach(() => items.push(`${id} · Firma`));
+              }
+              for (const ia of ias) {
+                const uc = ultimoCicloIA(ia);
+                if (!esPrincipalDeIA(ia) || !uc || ia.confirmado_ap) continue;
+                if (uc.adjunto_informeArea && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado') items.push(`${id} · Revisar informe IA (${ia.inter_areaTematica})`);
+                if (uc.registros_ensayo && uc.registros_ensayo.length > 0 && ia.estado_correc_registros !== 'confirmado') items.push(`${id} · Revisar registros IA (${ia.inter_areaTematica})`);
+              }
+              if (isAreaJefe.value) {
+                for (const ia of ias) {
+                  const uc = ultimoCicloIA(ia);
+                  if (esPrincipalDeIA(ia) && uc && ia.genera_informe_parcial && ia.confirmado_ap && uc.firma_responsable_area && !uc.firma_responsable_ap && !uc.corregir) items.push(`${id} · Firma AP (${ia.inter_areaTematica})`);
+                }
+              }
+            }
+
+            for (const ia of ias) {
+              if (!esInterAreaDeIA(ia)) continue;
+              const uc = ultimoCicloIA(ia);
+              if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { items.push(`${id} · Informe IA (${ia.areaTematica_origen})`); continue; }
+              if (!ia.confirmado_ap && uc && uc.adjunto_informeArea && (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) { items.push(`${id} · Registros IA (${ia.areaTematica_origen})`); continue; }
+              if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) items.push(`${id} · Firma inter-área (${ia.areaTematica_origen})`);
+            }
+          }
+          return items;
+        }
+
+        return items;
+      });
+
       const numeroCircuitoGlobal = ref(null);
 
       // Drag-to-scroll horizontal
@@ -7212,7 +7314,7 @@
         // General
         filas,
         sortKey, sortDir, sortedFilas, setSort,
-        filterArea, filterDesde, filterHasta, filterTipoFecha, filterSolicitante, uniqueAreas, uniqueSolicitantes, clearFilters, pendientesCount,
+        filterArea, filterDesde, filterHasta, filterTipoFecha, filterSolicitante, uniqueAreas, uniqueSolicitantes, clearFilters, pendientesCount, pendientesDetalle,
         getRowClass,
         plazoCriticidad,
         diasRestantesOS,
@@ -9081,19 +9183,51 @@
 .btn-icono:hover { border-color: #026290; color: #026290; }
 .btn-icono--danger { border-color: #dc3545; color: #dc3545; }
 .btn-icono--danger:hover { background: #fff5f5; }
+.pendientes-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.pendientes-wrap:hover .pendientes-tooltip {
+  display: block;
+}
 .pendientes-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 22px;
   height: 22px;
-  background: #dc3545;
+  background: #026290;
   color: #fff;
   border-radius: 50%;
   font-size: 0.72rem;
   font-weight: 700;
   padding: 0 4px;
   cursor: default;
+}
+.pendientes-tooltip {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+  padding: 4px 0;
+  min-width: 230px;
+  max-height: 260px;
+  overflow-y: auto;
+  z-index: 2000;
+  white-space: nowrap;
+}
+.pendientes-tooltip-item {
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  color: #343a40;
+  border-bottom: 1px solid #f3f3f3;
+}
+.pendientes-tooltip-item:last-child {
+  border-bottom: none;
 }
 </style>
   
