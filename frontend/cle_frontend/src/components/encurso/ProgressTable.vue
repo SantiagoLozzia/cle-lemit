@@ -3611,7 +3611,14 @@
               !c.firma_direccion && !c.corregir &&
               (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino
             );
-            return st02 || puedeOS || revisionPend;
+            const ias = f.solicitudes_interarea || [];
+            const revisionIAPend = ias.some(ia => {
+              const uc = ultimoCicloIA(ia);
+              return ia.genera_informe_parcial && ia.confirmado_ap && uc &&
+                uc.adjunto_informeServicio && !uc.revision_confirmada &&
+                (!uc.rechazo_area_destino || uc.rechazo_area_destino === 'st') && !uc.rechazo_st_destino && !uc.corregir;
+            });
+            return st02 || puedeOS || revisionPend || revisionIAPend;
           }).length;
         }
 
@@ -3628,15 +3635,33 @@
               c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area &&
               !c.firma_direccion && !c.corregir
             );
+            const ias = f.solicitudes_interarea || [];
+            const formatoIAPend = ias.some(ia => {
+              const uc = ultimoCicloIA(ia);
+              if (!ia.confirmado_ap || !uc) return false;
+              if (ia.genera_informe_parcial && (!uc.adjunto_informeServicio || uc.corregir || uc.rechazo_st_destino === 'administracion')) return true;
+              if (!ia.genera_informe_parcial && uc.adjunto_informeArea && !uc.adjunto_informeServicio) return true;
+              return false;
+            });
+            const pdfIAPend = ias.some(ia => {
+              const uc = ultimoCicloIA(ia);
+              return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.revision_confirmada && !uc.pdf_confirmado_admin && !uc.corregir;
+            });
             const archivar = f.ciclos && f.ciclos.some(c => c.firma_direccion === true);
-            return crearLegajo || subirFactura || tipoPago || formatoPend || pdfPend || archivar;
+            return crearLegajo || subirFactura || tipoPago || formatoPend || pdfPend || formatoIAPend || pdfIAPend || archivar;
           }).length;
         }
 
         if (isDireccion.value) {
-          return filas.value.filter(f =>
-            f.ciclos && f.ciclos.some(c => c.firma_responsable_area && !c.firma_direccion && !c.corregir)
-          ).length;
+          return filas.value.filter(f => {
+            const firmaPend = f.ciclos && f.ciclos.some(c => c.firma_responsable_area && !c.firma_direccion && !c.corregir);
+            const ias = f.solicitudes_interarea || [];
+            const firmaIAPend = ias.some(ia => {
+              const uc = ultimoCicloIA(ia);
+              return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.firma_responsable_ap && !uc.firma_direccion && !uc.corregir;
+            });
+            return firmaPend || firmaIAPend;
+          }).length;
         }
 
         if (isAreaJefe.value || isAreaStandard.value) {
