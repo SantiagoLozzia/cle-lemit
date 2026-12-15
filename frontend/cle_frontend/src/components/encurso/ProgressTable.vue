@@ -2089,7 +2089,7 @@
               <div v-if="isServiciosTecnologicos" class="os-informes mt-3">
                 <div class="os-inf-title">Cantidad y tipo de informes del área</div>
                 <div class="os-inf-sub">Plazos de entrega en días</div>
-                <div class="os-edit-hint"><i class="bi bi-pencil"></i>Esta sección es editable{{ osReadOnly ? '. Los cambios se aplican al presionar «Guardar cambios».' : '.' }}</div>
+                <div v-if="osReadOnly" class="os-edit-hint">Los cambios se aplican con «Guardar cambios».</div>
 
                 <div class="os-inf-row os-inf-row--first">
                   <span class="os-inf-text">Máximo de parciales</span>
@@ -2120,16 +2120,15 @@
                     <span class="os-inf-unidad">días</span>
                   </template>
                 </div>
-                <div v-if="osCantParciales === 0" class="os-info"><i class="bi bi-info-circle"></i>El complementario está disponible solo si hay uno o más parciales.</div>
-                <div v-else-if="osTieneComplementario === 0" class="os-info"><i class="bi bi-info-circle"></i>Sin complementario del área: el informe complementario deberá salir mediante el inter-área.</div>
 
-                <div class="os-inf-row">
-                  <span class="os-pill os-pill--final" :class="{ 'os-pill--off': osCantParciales > 0 }">Final</span>
+                <div v-if="osCantParciales === 0" class="os-inf-row">
+                  <span class="os-pill os-pill--final">Final</span>
                   <input v-model.number="osPlazoFinal" type="number" min="1" class="os-plazo-input" placeholder="—"
-                         :disabled="osCantParciales > 0" @keydown="bloquearNoNumericosOS" />
+                         @keydown="bloquearNoNumericosOS" />
                   <span class="os-inf-unidad">días</span>
                 </div>
-                <div v-if="osCantParciales > 0" class="os-info"><i class="bi bi-info-circle"></i>Con parciales, el complementario cierra el servicio y el informe final no se usa.</div>
+
+                <div class="os-info"><i class="bi bi-info-circle"></i>{{ osNota }}</div>
 
                 <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
               </div>
@@ -2180,8 +2179,8 @@
             <p class="mb-2" style="font-size:14px; color:#444;">Modificaste la cantidad o los plazos de los informes del área y todavía no los guardaste. Si cerrás ahora, se pierden.</p>
           </div>
           <div class="modal-footer gap-2">
-            <button type="button" class="btn-modal-secundario" @click="mostrarDescartarConfigOS = false">Seguir editando</button>
-            <button type="button" class="btn-modal-archivar" @click="descartarYCerrarOS">Descartar y cerrar</button>
+            <button type="button" class="btn-modal-secundario os-btn-descartar" @click="descartarYCerrarOS">Descartar y cerrar</button>
+            <button type="button" class="btn-modal-archivar" @click="mostrarDescartarConfigOS = false">Seguir editando</button>
           </div>
         </div>
       </div>
@@ -5276,6 +5275,13 @@
         });
       });
 
+      const osNota = computed(() => {
+        if (osCantParciales.value === 0) return 'Sin parciales, el informe final cierra el servicio. El complementario solo está disponible con uno o más parciales.';
+        if (osTieneComplementario.value === 1) return 'Con parciales, el complementario del área cierra el servicio y no hay informe final.';
+        if (osTieneComplementario.value === 0) return 'Con parciales y sin complementario del área, ese informe deberá salir mediante el inter-área. No hay informe final.';
+        return 'Con parciales, el cierre lo hace un informe complementario: indicá si lo emite el área. No hay informe final.';
+      });
+
       const osCantParciales = computed(() => Math.max(0, parseInt(osMaxParciales.value) || 0));
 
       const sincronizarPlazosOS = () => {
@@ -7504,6 +7510,7 @@
         osPlazoComplementario,
         osPlazoFinal,
         osCantParciales,
+        osNota,
         rangosOSPartes,
         osConfigError,
         osConfigModificada,
@@ -7794,7 +7801,7 @@
 .os-rango-anio { font-size:12.5px; font-weight:500; color:#5f8fab; margin-left:1px; }
 .os-dato-nuevo { align-self:flex-start; margin-top:4px; background:#fff3cd; border:1px solid #ffc107; padding:1px 10px; border-radius:4px; font-size:12.5px; font-weight:600; }
 .os-serv-table { width:100%; border-collapse:collapse; margin-top:4px; font-size:14px; }
-.os-serv-table th { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#026290; background:#e6f0f6; text-align:left; padding:7px 10px; border-bottom:2px solid #026290; }
+.os-serv-table th { font-size:13px; font-weight:600; color:#344454; background:#eef2f6; text-align:left; padding:7px 10px; border-bottom:1px solid #cfd8e0; }
 .os-serv-table th:first-child { border-top-left-radius:6px; }
 .os-serv-table th:last-child { border-top-right-radius:6px; }
 .os-serv-table td { padding:7px 10px; border-bottom:1px solid #e9ecef; }
@@ -7802,7 +7809,8 @@
 .os-serv-nuevo td { background:#fff3cd; font-weight:600; }
 .os-serv-tag { font-size:10px; background:#ffc107; color:#000; padding:1px 5px; border-radius:4px; margin-left:4px; }
 .os-informes { border:1px solid #cfd8e0; border-radius:10px; padding:16px 18px 10px; background:#fff; text-align:left; }
-.os-informes .os-edit-hint { display:flex; align-items:center; gap:6px; font-size:.8rem; color:#026290; margin:2px 0 8px; }
+.os-informes .os-edit-hint { font-size:.78rem; color:#8a939b; margin:2px 0 8px; }
+.os-btn-descartar { color:#b02a37 !important; border-color:#e3b4b9 !important; }
 .os-resumen-table { width:100%; border-collapse:collapse; font-size:14px; }
 .os-resumen-table th { font-size:12px; font-weight:500; color:#6b7a8a; text-align:left; padding:4px 8px; border-bottom:1px solid #dde2e7; }
 .os-resumen-table td { padding:7px 8px; border-bottom:1px solid #eef0f2; }
@@ -7836,7 +7844,7 @@
 .os-informes .os-seg button + button { border-left:1px solid #ced4da; }
 .os-informes .os-seg button.activo { background:#026290; color:#fff; }
 .os-informes .os-seg button:disabled { cursor:not-allowed; color:#b5bbc1; background:#f4f6f8; }
-.os-informes .os-plazo-input { flex:1; min-width:0; height:32px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 12px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
+.os-informes .os-plazo-input { flex:0 0 80px; width:80px; min-width:0; height:32px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 12px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
 .os-informes .os-plazo-input:focus, .os-informes .os-stepper:focus-within { border-color:#026290; box-shadow:0 0 0 2px rgba(2,98,144,.15); }
 .os-informes .os-plazo-input:disabled { background:#eef0f2; color:#9aa1a8; cursor:not-allowed; }
 
