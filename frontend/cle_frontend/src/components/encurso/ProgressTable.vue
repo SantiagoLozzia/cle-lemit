@@ -272,7 +272,7 @@
             <td v-if="isAdminOrTecnologicoOrDireccion">
               <template v-if="fila.nro_legajo">
                 <div style="position:relative; display:inline-flex; align-items:center;">
-                  <button :class="pendienteFactura(fila) > 0 ? 'ds-icon-btn ds-icon-btn--warning' : 'ds-icon-btn'"
+                  <button class="ds-icon-btn"
                           @click.stop="abrirDatosFacturacion(fila)"
                           title="Ver datos de facturación">
                     <i class="bi bi-receipt" style="font-size:13px;"></i>
@@ -1850,36 +1850,30 @@
     <div class="modal" :class="{ 'show': mostrarModalPagoLegajo }" id="mostrarModalPagoLegajo">
       <div class="modal-dialog">
         <div class="modal-content">
-          <!-- Modal Header -->
-          <div class="modal-header">
-            <h4 class="modal-title">Pago de Legajo</h4>
+          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+            <h4 class="modal-title">Pago del Legajo N°{{ nroLegajoPago }}</h4>
             <button type="button" class="btn-close" @click="cerrarModalPagoLegajo"></button>
           </div>
-
-          <!-- Modal Body -->
           <div class="modal-body">
-            <div class="form-check">
-              <input class="form-check-input" type="radio" v-model="pagoLegajoNuevo" value="0" name="tipoPagoLegajo">
-              <label class="form-check-label">0%</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" v-model="pagoLegajoNuevo" value="100" name="tipoPagoLegajo">
-              <label class="form-check-label">100%</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" v-model="pagoLegajoNuevo" value="no_arancelado" name="tipoPagoLegajo">
-              <label class="form-check-label">No arancelado</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" v-model="pagoLegajoNuevo" value="pago_diferido" name="tipoPagoLegajo">
-              <label class="form-check-label">Pago diferido <small class="text-muted">(el director no puede firmar hasta que se regularice)</small></label>
+            <p class="mb-3" style="font-size:14px; color:#444; font-weight:500;">Seleccioná el tipo de pago</p>
+            <div class="d-flex flex-column gap-2">
+              <label
+                v-for="opt in opcionesPago"
+                :key="opt.value"
+                class="motivo-archivo-option"
+                :class="{ selected: pagoLegajoNuevo === opt.value }"
+              >
+                <input type="radio" :value="opt.value" v-model="pagoLegajoNuevo" name="tipoPagoLegajo" />
+                <span>
+                  {{ opt.label }}
+                  <small v-if="opt.hint" class="d-block text-muted" style="font-size:0.78rem; font-weight:400;">{{ opt.hint }}</small>
+                </span>
+              </label>
             </div>
           </div>
-
-          <!-- Modal Footer -->
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary" @click="guardarPagoLegajo(pagoLegajoNuevo); cerrarModal">Guardar</button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalPagoLegajo">Cerrar</button>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="cerrarModalPagoLegajo">Cancelar</button>
+            <button type="button" class="btn-modal-archivar" :disabled="!pagoLegajoNuevo" @click="guardarPagoLegajo(pagoLegajoNuevo)">Guardar</button>
           </div>
         </div>
       </div>
@@ -4092,6 +4086,14 @@
       const mostrarModalCrearLegajo = ref(false);
       const mostrarModalLegajo = ref(false);
       const mostrarModalPagoLegajo = ref(false);
+      const pagoLegajoNuevo = ref('');
+      const nroLegajoPago = ref(null);
+      const opcionesPago = [
+        { value: '0', label: '0%' },
+        { value: '100', label: '100%' },
+        { value: 'no_arancelado', label: 'No arancelado' },
+        { value: 'pago_diferido', label: 'Pago diferido', hint: 'El director no puede firmar hasta que se regularice.' },
+      ];
       const mostrarModalPlazoPago = ref(false);
       // Setup Recepcion
       const nuevoRecepcion = ref ({
@@ -5008,8 +5010,9 @@
 
       const abrirModalPagoLegajo = (fila) => {
         numeroCircuitoGlobal.value = fila.nro_circuito;
-        // console.log('Pago Legajo en abrirModalPagoLegajo',fila.pago)
-        // console.log('Numero Circuito en abrirModalPagoLegajo',numeroCircuitoGlobal.value)
+        nroLegajoPago.value = fila.nro_legajo;
+        const actual = fila.pago !== undefined && fila.pago !== null ? String(fila.pago) : '';
+        pagoLegajoNuevo.value = opcionesPago.some(o => o.value === actual) ? actual : '';
         mostrarModalPagoLegajo.value = true;
       };
 
@@ -7404,6 +7407,9 @@
         cargarAdjuntoFactura,
         eliminarAdjuntoFactura,
         mostrarModalPagoLegajo,
+        pagoLegajoNuevo,
+        nroLegajoPago,
+        opcionesPago,
         mostrarModalPlazoPago,
         cerrarModalCrearLegajo,
         cerrarModalDataServicio,
@@ -8939,6 +8945,7 @@
   transition: background 0.15s;
 }
 .btn-modal-archivar:hover { background: #014f73; }
+.btn-modal-archivar:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-modal-secundario {
   background: #fff;
   color: #444;
