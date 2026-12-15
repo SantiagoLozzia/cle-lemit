@@ -2109,10 +2109,12 @@
                 </div>
 
                 <div class="os-inf-row">
-                  <span class="os-pill" :class="{ 'os-pill--off': osCantParciales === 0 }">Complementario</span>
-                  <div class="os-seg" :class="{ 'os-seg--off': osCantParciales === 0 }">
-                    <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 1">Sí</button>
-                    <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 0">No</button>
+                  <div class="os-inf-left">
+                    <span class="os-pill" :class="{ 'os-pill--off': osCantParciales === 0 }">Complementario</span>
+                    <div class="os-seg" :class="{ 'os-seg--off': osCantParciales === 0 }">
+                      <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 1">Sí</button>
+                      <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 0">No</button>
+                    </div>
                   </div>
                   <template v-if="osCantParciales > 0 && osTieneComplementario === 1">
                     <input v-model.number="osPlazoComplementario" type="number" min="1" class="os-plazo-input" placeholder="—"
@@ -7791,10 +7793,10 @@
 
 /* OS — datos en texto plano */
 .os-datos { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; background:#f7f8fa; border-radius:8px; padding:16px 18px; text-align:left; }
-.os-dato { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.os-dato { display:flex; flex-direction:column; gap:3px; min-width:0; }
 .os-dato--full { grid-column:1 / -1; }
-.os-dato-label { font-size:12px; color:#6b7a8a; }
-.os-dato-valor { font-size:14.5px; color:#212529; word-break:break-word; }
+.os-dato-label { font-size:12px; font-weight:500; color:#7b8794; }
+.os-dato-valor { font-size:15.5px; font-weight:600; color:#16212c; word-break:break-word; }
 .os-rangos { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
 .os-rango { display:inline-flex; align-items:baseline; background:#e6f0f6; border-radius:6px; padding:3px 10px; }
 .os-rango-num { font-size:16px; font-weight:700; color:#026290; letter-spacing:.01em; }
@@ -7804,7 +7806,7 @@
 .os-serv-table th { font-size:13px; font-weight:600; color:#344454; background:#eef2f6; text-align:left; padding:7px 10px; border-bottom:1px solid #cfd8e0; }
 .os-serv-table th:first-child { border-top-left-radius:6px; }
 .os-serv-table th:last-child { border-top-right-radius:6px; }
-.os-serv-table td { padding:7px 10px; border-bottom:1px solid #e9ecef; }
+.os-serv-table td { padding:7px 10px; border-bottom:1px solid #e9ecef; font-size:15px; font-weight:500; color:#16212c; }
 .os-serv-table .os-serv-cant { text-align:center; width:100px; }
 .os-serv-nuevo td { background:#fff3cd; font-weight:600; }
 .os-serv-tag { font-size:10px; background:#ffc107; color:#000; padding:1px 5px; border-radius:4px; margin-left:4px; }
@@ -7821,20 +7823,20 @@
 /* OS — Cantidad y tipo de informes del área */
 .os-informes .os-inf-title { font-weight:600; font-size:1rem; color:#212529; }
 .os-informes .os-inf-sub { font-size:.82rem; color:#6c757d; margin-bottom:6px; }
-.os-informes .os-inf-row { display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #e9ecef; }
-.os-informes .os-inf-row--first { justify-content:space-between; }
+.os-informes .os-inf-row { display:grid; grid-template-columns:50% 110px 1fr; align-items:center; padding:9px 0; border-top:1px solid #e9ecef; }
+.os-informes .os-inf-left { display:flex; align-items:center; gap:12px; }
 .os-informes .os-inf-text { font-size:.92rem; color:#212529; }
-.os-informes .os-inf-unidad { font-size:.82rem; color:#6c757d; }
-.os-informes .os-pill { flex:0 0 auto; min-width:100px; text-align:center; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:5px; background:#e7f0fa; color:#0d5aa7; }
+.os-informes .os-inf-unidad { font-size:.82rem; color:#6c757d; margin-left:10px; }
+.os-informes .os-pill { justify-self:start; flex:0 0 auto; min-width:100px; text-align:center; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:5px; background:#e7f0fa; color:#0d5aa7; }
 .os-informes .os-pill--final { background:#0d5aa7; color:#fff; }
 .os-informes .os-pill--off { background:#eceff1; color:#9aa1a8; }
 .os-informes .os-info { display:flex; align-items:center; gap:8px; font-size:.8rem; color:#2a6a9a; background:#eef5fb; border-radius:6px; padding:7px 10px; margin:0 0 6px; }
 .os-informes .os-error { font-size:.82rem; color:#b02a37; margin:6px 0; }
-.os-informes .os-stepper { display:inline-flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; height:28px; }
-.os-informes .os-stepper-btn { width:26px; border:0; background:#f4f6f8; color:#495057; font-size:.95rem; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; }
+.os-informes .os-stepper { display:inline-flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; height:32px; width:110px; }
+.os-informes .os-stepper-btn { width:30px; border:0; background:#f4f6f8; color:#495057; font-size:.95rem; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; }
 .os-informes .os-stepper-btn:hover:not(:disabled) { background:#e4e8ec; }
 .os-informes .os-stepper-btn:disabled { color:#c3c8cd; cursor:not-allowed; }
-.os-informes .os-stepper-input { width:40px; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:center; font-size:.85rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
+.os-informes .os-stepper-input { flex:1; min-width:0; width:auto; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:right; padding-right:10px !important; font-size:.85rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
 .os-informes .os-stepper-input::-webkit-outer-spin-button,
 .os-informes .os-stepper-input::-webkit-inner-spin-button,
 .os-informes .os-plazo-input::-webkit-outer-spin-button,
@@ -7844,7 +7846,7 @@
 .os-informes .os-seg button + button { border-left:1px solid #ced4da; }
 .os-informes .os-seg button.activo { background:#026290; color:#fff; }
 .os-informes .os-seg button:disabled { cursor:not-allowed; color:#b5bbc1; background:#f4f6f8; }
-.os-informes .os-plazo-input { flex:0 0 80px; width:80px; min-width:0; height:32px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 12px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
+.os-informes .os-plazo-input { width:110px; min-width:0; height:32px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 12px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
 .os-informes .os-plazo-input:focus, .os-informes .os-stepper:focus-within { border-color:#026290; box-shadow:0 0 0 2px rgba(2,98,144,.15); }
 .os-informes .os-plazo-input:disabled { background:#eef0f2; color:#9aa1a8; cursor:not-allowed; }
 
