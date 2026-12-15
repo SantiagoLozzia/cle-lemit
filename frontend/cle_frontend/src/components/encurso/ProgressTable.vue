@@ -1570,86 +1570,99 @@
 
     <!-- Modales Data Servicio -->
     <div class="modal" :class="{ 'show': mostrarModalDataServicio }" id="modalAbrirDataServicio">
-      <div class="modal-dialog-a4">
+      <div class="modal-dialog-a4 os-dialog">
         <div class="modal-content">
-          <!-- Modal Header -->
-          <div class="modal-header">
-            <div class="modal-logo"></div>
-            <div class="d-flex align-items-center gap-2 no-print">
-              <button type="button" class="btn btn-sm btn-outline-secondary" @click="imprimirDataServicio" title="Imprimir / Guardar como PDF">
-                <i class="bi bi-printer"></i>
-              </button>
-              <button type="button" class="btn-close" @click="cerrarModalDataServicio" aria-label="Close"></button>
+          <div class="modal-header os-header">
+            <!-- Membrete institucional: solo al imprimir -->
+            <div class="modal-logo os-print-only"></div>
+            <div class="os-header-row">
+              <div class="os-header-titulo">
+                <h1 class="os-modal-title">Data Servicio N° {{ nroDataServicio }}</h1>
+                <span class="os-modal-meta">N° Presupuesto: {{ nroPresupuestoDataServicio }} · {{ fechaDataServicio }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2 no-print">
+                <button type="button" class="btn btn-sm btn-outline-secondary" @click="imprimirDataServicio" title="Imprimir / Guardar como PDF">
+                  <i class="bi bi-printer"></i>
+                </button>
+                <button type="button" class="btn-close" @click="cerrarModalDataServicio" aria-label="Close"></button>
+              </div>
             </div>
           </div>
-          <!-- Modal Body -->
-          <div class="modal-body">
-            <div class="ds-header mb-3">
-              <div>
-                <div class="ds-doc-title">Data Servicio N° {{ nroDataServicio }}</div>
-                <div class="ds-doc-sub">N° Presupuesto: <strong>{{ nroPresupuestoDataServicio }}</strong></div>
-              </div>
-              <div class="ds-fecha">
-                <span class="ds-fecha-label">Fecha</span>
-                <span class="ds-fecha-val">{{ fechaDataServicio }}</span>
-              </div>
-            </div>
 
-            <div class="ds-grid">
-              <div class="ds-field">
-                <span class="ds-label">Área Temática</span>
-                <span class="ds-val">{{ areaDataServicio }}</span>
+          <div class="modal-body os-body">
+            <div class="os-panel">
+              <div class="os-sec-title">Datos generales</div>
+              <div class="os-datos">
+                <div class="os-dato">
+                  <span class="os-dato-label">Área temática</span>
+                  <span class="os-dato-valor">{{ areaDataServicio || '—' }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Solicitante</span>
+                  <span class="os-dato-valor">{{ solicitanteDataServicio || '—' }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Obra</span>
+                  <span class="os-dato-valor">{{ obraDataServicio || '—' }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Cant. laboratorios</span>
+                  <span class="os-dato-valor">{{ cantNumLabsDataServicio }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Plazo estimado</span>
+                  <span class="os-dato-valor">{{ plazoEstimadoDataServicio }} días</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Arancel</span>
+                  <span class="os-dato-valor os-dato-valor--fuerte">{{ arancelDataServicio }}</span>
+                </div>
               </div>
-              <div class="ds-field">
-                <span class="ds-label">Solicitante</span>
-                <span class="ds-val">{{ solicitanteDataServicio }}</span>
+
+              <hr class="os-sep" />
+              <div class="os-sec-title">Muestras y observaciones</div>
+              <div class="os-datos">
+                <div class="os-dato os-dato--full">
+                  <span class="os-dato-label">Muestras</span>
+                  <span class="os-dato-valor">{{ muestrasDataServicio || '—' }}</span>
+                </div>
+                <div v-if="observacionesDataServicio" class="os-dato os-dato--full">
+                  <span class="os-dato-label">Observaciones</span>
+                  <span class="os-dato-valor">{{ observacionesDataServicio }}</span>
+                </div>
+                <div v-else class="os-dato os-dato--full os-dato--inline">
+                  <span class="os-dato-label">Observaciones</span>
+                  <span class="os-dato-vacio">—</span>
+                </div>
               </div>
-              <div class="ds-field">
-                <span class="ds-label">Obra</span>
-                <span class="ds-val">{{ obraDataServicio || '—' }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Cant. Laboratorios</span>
-                <span class="ds-val">{{ cantNumLabsDataServicio }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Plazo Estimado</span>
-                <span class="ds-val">{{ plazoEstimadoDataServicio }} días</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Arancel</span>
-                <span class="ds-val ds-arancel">{{ arancelDataServicio }}</span>
-              </div>
-              <div class="ds-field ds-field--full">
-                <span class="ds-label">Muestras</span>
-                <span class="ds-val">{{ muestrasDataServicio }}</span>
-              </div>
-              <div class="ds-field ds-field--full">
-                <span class="ds-label">Observaciones</span>
-                <span class="ds-val">{{ observacionesDataServicio || '—' }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Email factura</span>
-                <span class="ds-val">{{ emailFacturaDataServicio || '—' }}</span>
-              </div>
-              <div class="ds-field">
-                <span class="ds-label">Email informe técnico</span>
-                <span class="ds-val">{{ emailInformeTecnicoDataServicio || '—' }}</span>
-              </div>
-              <div v-if="conceptosDS.length > 0" class="ds-field ds-field--full">
-                <span class="ds-label">Conceptos de Facturación</span>
-                <span class="ds-val d-flex flex-wrap gap-1">
-                  <span v-for="c in conceptosDS" :key="c.id"
-                        class="badge" style="background:#026290; font-size:12px; padding:4px 9px;">
-                    {{ c.nombre }}
+
+              <hr class="os-sep" />
+              <div class="os-sec-title">Facturación</div>
+              <div class="os-datos">
+                <div class="os-dato">
+                  <span class="os-dato-label">Email factura</span>
+                  <a v-if="emailFacturaDataServicio" class="os-link" :href="'mailto:' + emailFacturaDataServicio">{{ emailFacturaDataServicio }}</a>
+                  <span v-else class="os-dato-vacio">—</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Email informe técnico</span>
+                  <a v-if="emailInformeTecnicoDataServicio" class="os-link" :href="'mailto:' + emailInformeTecnicoDataServicio">{{ emailInformeTecnicoDataServicio }}</a>
+                  <span v-else class="os-dato-vacio">—</span>
+                </div>
+                <div class="os-dato os-dato--full">
+                  <span class="os-dato-label">Conceptos de facturación</span>
+                  <span v-if="conceptosDS.length > 0" class="os-chips">
+                    <span v-for="c in conceptosDS" :key="c.id" class="os-chip">{{ c.nombre }}</span>
                   </span>
-                </span>
+                  <span v-else class="os-dato-vacio">—</span>
+                </div>
               </div>
             </div>
           </div>
-          <!-- Modal Footer -->
-          <div class="modal-footer-a4">
-            <div class="footer-image"></div>
+
+          <div class="modal-footer-a4 os-footer">
+            <div class="footer-image os-print-only"></div>
+            <button type="button" class="btn-modal-secundario no-print" @click="cerrarModalDataServicio">Cerrar</button>
           </div>
         </div>
       </div>
@@ -1854,7 +1867,7 @@
     <div class="modal" :class="{ 'show': mostrarModalPagoLegajo }" id="mostrarModalPagoLegajo">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+          <div class="modal-header">
             <h4 class="modal-title">Pago del Legajo N°{{ nroLegajoPago }}</h4>
             <button type="button" class="btn-close" @click="cerrarModalPagoLegajo"></button>
           </div>
@@ -2187,7 +2200,7 @@
     <div class="modal" :class="{ 'show': mostrarDescartarConfigOS }" id="mostrarDescartarConfigOS">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+          <div class="modal-header">
             <h4 class="modal-title">Hay cambios sin guardar</h4>
             <button type="button" class="btn-close" @click="mostrarDescartarConfigOS = false"></button>
           </div>
@@ -2205,7 +2218,7 @@
     <div class="modal" :class="{ 'show': mostrarConfirmarConfigOS }" id="mostrarConfirmarConfigOS">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+          <div class="modal-header">
             <h4 class="modal-title">Confirmar cambios en la Orden de Servicio N°{{ nroOS }}</h4>
             <button type="button" class="btn-close" @click="mostrarConfirmarConfigOS = false"></button>
           </div>
@@ -2941,7 +2954,7 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#026290;">
+          <div class="modal-header">
             <h5 class="modal-title" style="color:#026290;">Rechazar Informe — Responsable Área</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoArea"></button>
           </div>
@@ -2987,7 +3000,7 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#026290;">
+          <div class="modal-header">
             <h5 class="modal-title" style="color:#026290;">Rechazar Firma — Área Principal</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoAPIA"></button>
           </div>
@@ -3237,7 +3250,7 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#026290;">
+          <div class="modal-header">
             <h5 class="modal-title" style="color:#026290;">Rechazar Informe — Servicios Tecnológicos</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoST"></button>
           </div>
@@ -3305,7 +3318,7 @@
     <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom-color:#026290;">
+          <div class="modal-header">
             <h5 class="modal-title" style="color:#026290;">Rechazar Firma — Dirección</h5>
             <button type="button" class="btn-close" @click="cerrarModalRechazoDireccion"></button>
           </div>
@@ -3416,7 +3429,7 @@
     <div class="modal" :class="{ 'show': mostrarModalArchivar }" id="mostrarModalArchivar">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+          <div class="modal-header">
             <h4 class="modal-title">Archivar Legajo N°{{ nroLegajoArchivar }}</h4>
             <button type="button" class="btn-close" @click="cerrarModalArchivar"></button>
           </div>
@@ -7820,16 +7833,16 @@
 /* OS — modal */
 .os-dialog { max-height:calc(100vh - 48px); }
 .os-dialog .modal-content { max-height:calc(100vh - 48px); padding:0; }
-.os-header { display:block; padding:16px 20px 12px; border-bottom:1px solid #dde2e7; }
+.os-header { display:block; padding:16px 20px 12px; }
 .os-header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .os-header-titulo { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; min-width:0; }
-.os-modal-title { font-size:20px; font-weight:500; color:#026290; margin:0; }
+.os-modal-title { font-size:20px; font-weight:600; color:#026290; margin:0; letter-spacing:.3px; }
 .os-modal-meta { font-size:13px; color:#8a939b; }
 .os-print-only { display:none; margin-bottom:10px; }
 .os-body { padding:16px 20px; text-align:left; }
 .os-footer { display:flex; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid #dde2e7; }
 .os-footer .btn-modal-secundario, .os-footer .btn-modal-archivar { height:36px; min-width:140px; }
-.os-sec-title { font-size:15px; font-weight:500; color:#1F2933; margin-bottom:12px; }
+.os-sec-title { font-size:15px; font-weight:600; color:#1F2933; margin-bottom:12px; }
 .os-panel { background:#F4F6F8; border-radius:12px; padding:16px 20px; }
 .os-sep { border:0; border-top:.5px solid #D5DBE1; margin:20px 0; opacity:1; }
 .os-datos { display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; }
@@ -7841,6 +7854,14 @@
 .os-rango { display:inline-flex; align-items:baseline; gap:4px; }
 .os-rango-num { background:#E3EEF9; color:#0B5394; font-size:15px; font-weight:500; padding:2px 10px; border-radius:6px; }
 .os-rango-anio { font-size:13px; color:#8a939b; }
+.os-dato-valor--fuerte { font-weight:600; }
+.os-dato--inline { flex-direction:row; align-items:baseline; gap:8px; }
+.os-dato--inline .os-dato-label { margin-bottom:0; }
+.os-dato-vacio { font-size:15px; color:#9aa1a8; }
+.os-link { font-size:15px; color:#0B5394; text-decoration:none; word-break:break-all; }
+.os-link:hover { text-decoration:underline; }
+.os-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.os-chip { background:#E3EEF9; color:#0B5394; font-size:13px; font-weight:500; padding:3px 10px; border-radius:6px; }
 .os-dato-nuevo { align-self:flex-start; margin-top:4px; background:#fff3cd; border:1px solid #ffc107; padding:1px 10px; border-radius:4px; font-size:12.5px; font-weight:500; }
 .os-serv-table { width:100%; border-collapse:collapse; }
 .os-serv-table th { font-size:12px; font-weight:500; color:#5F6B7A; background:transparent; text-align:left; padding:0 0 6px; border-bottom:1px solid #D5DBE1; }
@@ -8632,39 +8653,6 @@
 </style>
 
 <style>
-/* ── Estilos pantalla para el nuevo layout del modal Data Servicio ── */
-.ds-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #026290;
-}
-.ds-doc-title { font-size: 1.1rem; font-weight: 700; color: #026290; }
-.ds-doc-sub   { font-size: 0.85rem; color: #555; margin-top: 2px; }
-.ds-fecha     { display: flex; flex-direction: column; align-items: flex-end; }
-.ds-fecha-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #888; }
-.ds-fecha-val   { font-weight: 600; font-size: 0.95rem; }
-
-.ds-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  margin-top: 10px;
-}
-.ds-field {
-  display: flex;
-  flex-direction: column;
-  padding: 8px 12px;
-  background: #f8f9fa;
-}
-.ds-field:nth-child(odd)  { background: #f8f9fa; }
-.ds-field:nth-child(even) { background: #fff; border-left: 1px solid #e9ecef; }
-.ds-field--full { grid-column: 1 / -1; background: #fff !important; border-top: 1px solid #e9ecef; border-left: none !important; }
-.ds-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: #026290; margin-bottom: 2px; }
-.ds-val   { font-weight: 600; font-size: 0.92rem; }
-.ds-arancel { color: #198754; font-size: 1rem; }
-
 /* ── Modal Datos de Facturación ── */
 .fac-modal-body { overflow-y: auto; max-height: calc(80vh - 140px); padding: 16px 20px; }
 .fac-header-sub { font-size: 0.8rem; color: #6c757d; margin-top: 2px; }
@@ -8773,6 +8761,7 @@
 }
 
 @media print {
+  @page { @bottom-right { content: "Página " counter(page) " de " counter(pages); font-size: 9pt; color: #555; } }
   body * { visibility: hidden; }
 
   /* Orden de Servicio */
@@ -8850,11 +8839,9 @@
     visibility: visible !important;
   }
 
-  /* Grid Data Servicio en 2 columnas al imprimir */
-  .ds-grid { gap: 1px; border: 1px solid #dee2e6; }
-  .ds-field { border: none; border-bottom: 1px solid #dee2e6; }
-  .ds-field--full { border-top: 1px solid #dee2e6; }
-  .ds-field:nth-child(odd)  { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* Data Servicio: membrete, pie y panel al imprimir */
+  #modalAbrirDataServicio .os-print-only { display: block !important; }
+  #modalAbrirDataServicio .os-panel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
   /* Legajo: centrar verticalmente en la hoja */
   #modalAbrirLegajo.show .modal-body {

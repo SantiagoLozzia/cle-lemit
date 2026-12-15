@@ -195,7 +195,7 @@
   <div class="modal" :class="{ 'show': mostrarModalDescartar }">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header" style="border-bottom: 2px solid #026290;">
+        <div class="modal-header">
           <h4 class="modal-title">Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h4>
           <button type="button" class="btn-close" @click="cerrarModalDescartar"></button>
         </div>

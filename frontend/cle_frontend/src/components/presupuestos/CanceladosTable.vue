@@ -203,7 +203,7 @@
   <div class="modal" :class="{ 'show': mostrarModalReactivar }">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header" style="border-bottom: 2px solid #026290;">
+        <div class="modal-header">
           <h4 class="modal-title">Reactivar Presupuesto N° {{ presupuestoAReactivar?.nro_presupuesto }}</h4>
           <button type="button" class="btn-close" @click="cerrarModalReactivar"></button>
         </div>

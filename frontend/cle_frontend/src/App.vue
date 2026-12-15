@@ -342,7 +342,10 @@ tr.row-selected td {
 .modal-header h4,
 .modal-header h5 {
   color: #026290;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
   letter-spacing: 0.3px;
 }
 

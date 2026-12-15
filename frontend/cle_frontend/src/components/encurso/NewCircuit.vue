@@ -178,7 +178,7 @@
       <div class="modal" :class="{ 'show': mostrarConfirmDescartar }">
         <div class="modal-dialog">
           <div class="modal-content">
-            <div class="modal-header" style="border-bottom: 2px solid #026290;">
+            <div class="modal-header">
               <h4 class="modal-title">¿Descartar los datos?</h4>
               <button type="button" class="btn-close" @click="mostrarConfirmDescartar = false" aria-label="Close"></button>
             </div>
