@@ -3069,10 +3069,7 @@
                   <span class="fac-val">{{ datosFacturacion.empresa?.nombre || '—' }}</span>
                 </div>
                 <div class="fac-campo">
-                  <span class="fac-label">
-                    CUIT
-                    <button v-if="datosFacturacion.empresa?.cuit" class="btn-copy" @click="copiar(datosFacturacion.empresa.cuit)" title="Copiar CUIT"><i class="bi bi-copy"></i></button>
-                  </span>
+                  <span class="fac-label">CUIT</span>
                   <span class="fac-val">{{ datosFacturacion.empresa?.cuit || '—' }}</span>
                 </div>
                 <div class="fac-campo fac-campo--full">
@@ -3080,17 +3077,11 @@
                   <span class="fac-val">{{ [datosFacturacion.empresa?.direccion, datosFacturacion.empresa?.localidad, datosFacturacion.empresa?.provincia].filter(Boolean).join(', ') || '—' }}</span>
                 </div>
                 <div class="fac-campo">
-                  <span class="fac-label">
-                    Teléfono
-                    <button v-if="datosFacturacion.empresa?.telefono" class="btn-copy" @click="copiar(datosFacturacion.empresa.telefono)" title="Copiar teléfono"><i class="bi bi-copy"></i></button>
-                  </span>
+                  <span class="fac-label">Teléfono</span>
                   <span class="fac-val">{{ datosFacturacion.empresa?.telefono || '—' }}</span>
                 </div>
                 <div class="fac-campo">
-                  <span class="fac-label">
-                    Email empresa
-                    <button v-if="datosFacturacion.empresa?.email" class="btn-copy" @click="copiar(datosFacturacion.empresa.email)" title="Copiar email"><i class="bi bi-copy"></i></button>
-                  </span>
+                  <span class="fac-label">Email empresa</span>
                   <span class="fac-val">
                     {{ datosFacturacion.empresa?.email || '—' }}
                     <i v-if="emailSospechoso(datosFacturacion.empresa?.email)" class="bi bi-exclamation-triangle-fill fac-warn-email" title="Posible error de escritura en el dominio"></i>
@@ -3104,20 +3095,14 @@
               <div class="fac-seccion-titulo">Contactos del servicio</div>
               <div class="fac-grid">
                 <div class="fac-campo">
-                  <span class="fac-label">
-                    Email factura
-                    <button v-if="datosFacturacion.email_factura" class="btn-copy" @click="copiar(datosFacturacion.email_factura)" title="Copiar email"><i class="bi bi-copy"></i></button>
-                  </span>
+                  <span class="fac-label">Email factura</span>
                   <span class="fac-val">
                     {{ datosFacturacion.email_factura || '—' }}
                     <i v-if="emailSospechoso(datosFacturacion.email_factura)" class="bi bi-exclamation-triangle-fill fac-warn-email" title="Posible error de escritura en el dominio"></i>
                   </span>
                 </div>
                 <div class="fac-campo">
-                  <span class="fac-label">
-                    Email informe técnico
-                    <button v-if="datosFacturacion.email_informe_tecnico" class="btn-copy" @click="copiar(datosFacturacion.email_informe_tecnico)" title="Copiar email"><i class="bi bi-copy"></i></button>
-                  </span>
+                  <span class="fac-label">Email informe técnico</span>
                   <span class="fac-val">
                     {{ datosFacturacion.email_informe_tecnico || '—' }}
                     <i v-if="emailSospechoso(datosFacturacion.email_informe_tecnico)" class="bi bi-exclamation-triangle-fill fac-warn-email" title="Posible error de escritura en el dominio"></i>
@@ -3189,12 +3174,10 @@
             </div>
 
           </div>
-          <div class="modal-footer" style="justify-content:flex-end; gap:8px; padding:10px 16px;">
-            <button v-if="isAdministracion" type="button" class="btn btn-primary btn-toolbar"
-                    @click="mostrarModalFacturacion = false; abrirSubirFactura(filaFacturacion)">
-              <i class="bi bi-upload me-1" style="font-size:0.85rem;"></i> Cargar factura
-            </button>
-            <button type="button" class="btn-modal-sec-sm" @click="mostrarModalFacturacion = false">Cerrar</button>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="mostrarModalFacturacion = false">{{ isAdministracion ? 'Cancelar' : 'Cerrar' }}</button>
+            <button v-if="isAdministracion" type="button" class="btn-modal-archivar"
+                    @click="mostrarModalFacturacion = false; abrirSubirFactura(filaFacturacion)">Cargar factura</button>
           </div>
         </div>
       </div>
@@ -3227,11 +3210,11 @@
                      @change="subirFacturaData.archivo = $event.target.files[0]">
             </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary"
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="mostrarModalSubirFactura = false">Cancelar</button>
+            <button type="button" class="btn-modal-archivar"
                     :disabled="!subirFacturaData.archivo"
                     @click="confirmarSubirFactura">Guardar</button>
-            <button type="button" class="btn btn-secondary" @click="mostrarModalSubirFactura = false">Cancelar</button>
           </div>
         </div>
       </div>
@@ -4257,6 +4240,7 @@
       const filaFacturacion = ref(null);
       const mostrarModalSubirFactura = ref(false);
       const subirFacturaData = ref({ archivo: null, monto: null, nroLegajo: null, nroCircuito: null, montoPendiente: null });
+      const inputSubirFactura = ref(null);
       const subirFacturaModoMonto = ref('pendiente');
       const subirFacturaMontoManual = ref('');
       const mostrarModalCorreccionST = ref(false);
@@ -6323,11 +6307,6 @@
         if (opening) document.dispatchEvent(new Event('speed-dial-open'));
       };
 
-      const copiar = (texto) => {
-        if (!texto) return;
-        navigator.clipboard.writeText(String(texto)).catch(() => {});
-      };
-
       const emailSospechoso = (email) => {
         if (!email) return false;
         return /\.(con|vom|cmo|ocm|og|corm|cpm)$/i.test(email) || /gmial|gmal|yaho\b|hotmal/i.test(email);
@@ -6349,6 +6328,7 @@
         subirFacturaData.value = { archivo: null, monto: null, nroLegajo: fila.nro_legajo, nroCircuito: fila.nro_circuito, montoPendiente: pendiente };
         subirFacturaModoMonto.value = 'pendiente';
         subirFacturaMontoManual.value = '';
+        if (inputSubirFactura.value) inputSubirFactura.value.value = '';
         mostrarModalSubirFactura.value = true;
       };
 
@@ -7603,7 +7583,7 @@
         datosFacturacion,
         filaFacturacion,
         abrirDatosFacturacion,
-        copiar,
+        inputSubirFactura,
         emailSospechoso,
         mostrarModalSubirFactura,
         subirFacturaData,
@@ -8523,15 +8503,8 @@
 .fac-campo { display: flex; flex-direction: column; gap: 2px; }
 .fac-campo--full { grid-column: 1 / -1; }
 .fac-label { font-size: 0.72rem; color: #6c757d; display: flex; align-items: center; gap: 4px; }
-.fac-val { font-size: 0.9rem; font-weight: 500; color: #212529; display: flex; align-items: center; gap: 4px; }
+.fac-val { font-size: 0.9rem; font-weight: 500; color: #212529; display: flex; align-items: center; gap: 4px; user-select: text; }
 .fac-warn-email { color: #f59e0b; font-size: 0.78rem; }
-.btn-copy {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 15px; height: 15px; border: none; background: transparent;
-  padding: 0; color: #adb5bd; cursor: pointer; font-size: 0.65rem;
-  transition: color 0.15s;
-}
-.btn-copy:hover { color: #026290; }
 .fac-totales-seccion { background: #f8f9fa; border-radius: 8px; padding: 12px 16px; }
 .fac-totales { display: flex; gap: 0; }
 .fac-total-item { display: flex; flex-direction: column; gap: 2px; flex: 1; }
@@ -8551,13 +8524,6 @@
   transition: background 0.15s, color 0.15s;
 }
 .btn-circle-file:hover { background: #6c8ebf; color: #fff; }
-.btn-modal-sec-sm {
-  background: #fff; color: #6c757d; border: 1px solid #dee2e6;
-  border-radius: 6px; padding: 5px 14px; font-size: 0.85rem;
-  font-weight: 500; cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-.btn-modal-sec-sm:hover { background: #f8f9fa; border-color: #adb5bd; color: #495057; }
 
 /* ── Legajo carátula ── */
 .lg-body {
@@ -8937,6 +8903,8 @@
   border: none;
   border-radius: 6px;
   padding: 7px 18px;
+  min-width: 140px;
+  justify-content: center;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -8952,6 +8920,8 @@
   border: 1.5px solid #ccc;
   border-radius: 6px;
   padding: 7px 18px;
+  min-width: 140px;
+  justify-content: center;
   font-size: 0.9rem;
   cursor: pointer;
   display: inline-flex;
