@@ -2085,53 +2085,58 @@
                 <input v-model="muestrasOS" type="text" readonly class="form-control" required />
               </div>
 
-              <!-- Configuración de parciales — solo ST -->
-              <div v-if="isServiciosTecnologicos" class="mb-3 mt-2">
+              <!-- Cantidad y tipo de informes del área — solo ST -->
+              <div v-if="isServiciosTecnologicos" class="os-informes mb-3 mt-2">
                 <hr class="my-3">
-                <label class="form-label fw-semibold mb-2">
-                  Parciales <span class="text-muted" style="font-size:0.8rem">· <em>opcional</em></span>
-                </label>
-                <div class="d-flex align-items-center gap-2 mb-2">
-                  <label class="form-label mb-0" style="white-space:nowrap; min-width:130px; font-size:0.9rem;">Máx. parciales:</label>
-                  <input v-model.number="osMaxParciales" type="number" min="1" max="20"
-                         class="form-control form-control-sm" style="width:75px;"
-                         @input="sincronizarPlazosOS" />
-                </div>
-                <div v-if="osMaxParciales > 0">
-                  <div v-for="n in osMaxParciales" :key="n" class="d-flex align-items-center gap-2 mb-1">
-                    <label class="form-label mb-0" style="font-size:0.85rem; white-space:nowrap; min-width:130px;">
-                      Plazo parcial {{ n }} (días):
-                    </label>
-                    <input v-model.number="osPlazosArr[n-1]" type="number" min="1"
-                           class="form-control form-control-sm" style="width:75px;" />
+                <label class="form-label fw-semibold mb-2">Cantidad y tipo de informes del área</label>
+
+                <div class="os-inf-row">
+                  <span class="os-inf-label">Máximo de parciales</span>
+                  <div class="os-stepper">
+                    <button type="button" class="os-stepper-btn" :disabled="osCantParciales <= 0" @click="cambiarParcialesOS(-1)">−</button>
+                    <input v-model.number="osMaxParciales" type="number" min="0" class="os-stepper-input" placeholder="0"
+                           @keydown="bloquearNoNumericosOS" @input="sincronizarPlazosOS" />
+                    <button type="button" class="os-stepper-btn" @click="cambiarParcialesOS(1)">+</button>
                   </div>
                 </div>
-                <!-- Complementario del área -->
-                <div class="d-flex align-items-center gap-2 mt-2 mb-1">
-                  <label class="form-label mb-0" style="white-space:nowrap; min-width:130px; font-size:0.9rem;">Complementario área:</label>
-                  <div class="d-flex gap-1">
-                    <button type="button"
-                            :class="['btn btn-sm', osTieneComplementario === 0 ? 'btn-secondary' : 'btn-outline-secondary']"
-                            @click="osTieneComplementario = 0">0</button>
-                    <button type="button"
-                            :class="['btn btn-sm', osTieneComplementario === 1 ? 'btn-primary' : 'btn-outline-primary']"
-                            @click="osTieneComplementario = 1">1</button>
-                  </div>
+
+                <div v-for="n in osCantParciales" :key="'parcial-' + n" class="os-inf-row">
+                  <span class="os-inf-label">Parcial {{ n }}</span>
+                  <input v-model.number="osPlazosArr[n-1]" type="number" min="1" class="os-plazo-input" placeholder="—"
+                         @keydown="bloquearNoNumericosOS" />
+                  <span class="os-inf-unidad">días</span>
                 </div>
-                <div v-if="osTieneComplementario === 1" class="d-flex align-items-center gap-2 mb-1">
-                  <label class="form-label mb-0" style="font-size:0.85rem; white-space:nowrap; min-width:130px;">Plazo complementario (días):</label>
-                  <input v-model.number="osPlazoComplementario" type="number" min="1"
-                         class="form-control form-control-sm" style="width:75px;" />
+
+                <div class="os-inf-row">
+                  <span class="os-inf-label">Complementario del área</span>
+                  <select v-model="osTieneComplementario" class="os-select" :disabled="osCantParciales === 0">
+                    <option :value="null" disabled>Seleccionar…</option>
+                    <option :value="0">0 — No</option>
+                    <option :value="1">1 — Sí</option>
+                  </select>
                 </div>
-                <!-- Plazo final -->
-                <div class="d-flex align-items-center gap-2 mb-1">
-                  <label class="form-label mb-0" style="font-size:0.85rem; white-space:nowrap; min-width:130px;">Plazo final (días):</label>
-                  <input v-model.number="osPlazoFinal" type="number" min="1"
-                         class="form-control form-control-sm" style="width:75px;" />
+                <div v-if="osCantParciales === 0" class="os-hint">Disponible solo si hay uno o más parciales.</div>
+                <div v-else-if="osTieneComplementario === 0" class="os-hint">El informe complementario deberá salir mediante el inter-área.</div>
+                <div v-if="osCantParciales > 0 && osTieneComplementario === 1" class="os-inf-row">
+                  <span class="os-inf-label">Complementario</span>
+                  <input v-model.number="osPlazoComplementario" type="number" min="1" class="os-plazo-input" placeholder="—"
+                         @keydown="bloquearNoNumericosOS" />
+                  <span class="os-inf-unidad">días</span>
                 </div>
+
+                <div class="os-inf-row">
+                  <span class="os-inf-label" :class="{ 'os-inf-label--off': osCantParciales > 0 }">Informe final</span>
+                  <input v-model.number="osPlazoFinal" type="number" min="1" class="os-plazo-input" placeholder="—"
+                         :disabled="osCantParciales > 0" @keydown="bloquearNoNumericosOS" />
+                  <span class="os-inf-unidad">días</span>
+                </div>
+                <div v-if="osCantParciales > 0" class="os-hint">Al haber parciales, el informe que cierra el servicio es el complementario; el informe final no se utiliza.</div>
+
+                <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
+
                 <!-- Guardar config (solo modo lectura / OS ya creada) -->
                 <div v-if="osReadOnly" class="mt-2">
-                  <button type="button" class="btn btn-sm btn-outline-primary no-print" @click="guardarConfigParciales">
+                  <button type="button" class="btn btn-sm btn-outline-primary no-print" :disabled="!!osConfigError" @click="guardarConfigParciales">
                     <i class="bi bi-save me-1"></i>Guardar
                   </button>
                 </div>
@@ -2161,7 +2166,7 @@
             <button v-if="!osModificadaActual" type="button" class="btn btn-secondary" @click="cerrarModalCrearOrdenServicio">Cerrar</button>
           </div>
           <div v-else class="modal-footer">
-            <button type="button" class="btn btn-primary" @click="crearOrdenServicio">Confirmar</button>
+            <button type="button" class="btn btn-primary" :disabled="!!osConfigError" @click="crearOrdenServicio">Confirmar</button>
             <button type="button" class="btn btn-secondary" @click="cerrarModalCrearOrdenServicio">Cancelar</button>
           </div>
         </div>
@@ -5297,15 +5302,59 @@
 
       const osMaxParciales = ref(null);
       const osPlazosArr = ref([]);
-      const osTieneComplementario = ref(0);
+      const osTieneComplementario = ref(null);
       const osPlazoComplementario = ref(null);
       const osPlazoFinal = ref(null);
 
+      const osCantParciales = computed(() => Math.max(0, parseInt(osMaxParciales.value) || 0));
+
       const sincronizarPlazosOS = () => {
-        const n = parseInt(osMaxParciales.value) || 0;
+        const n = osCantParciales.value;
         const actual = osPlazosArr.value.slice(0, n);
         while (actual.length < n) actual.push(null);
         osPlazosArr.value = actual;
+        if (n === 0) {
+          // Sin parciales: solo informe final, no hay complementario
+          osTieneComplementario.value = null;
+          osPlazoComplementario.value = null;
+        } else {
+          // Con parciales cierra el complementario, no el informe final
+          osPlazoFinal.value = null;
+        }
+      };
+
+      const cambiarParcialesOS = (delta) => {
+        osMaxParciales.value = Math.max(0, osCantParciales.value + delta);
+        sincronizarPlazosOS();
+      };
+
+      const bloquearNoNumericosOS = (e) => {
+        if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
+      };
+
+      const osConfigError = computed(() => {
+        if (!isServiciosTecnologicos.value) return '';
+        const n = osCantParciales.value;
+        if (n === 0) {
+          return osPlazoFinal.value > 0 ? '' : 'Indicá el plazo en días del informe final.';
+        }
+        for (let i = 0; i < n; i++) {
+          if (!(osPlazosArr.value[i] > 0)) return `Indicá los días del parcial ${i + 1}.`;
+        }
+        if (osTieneComplementario.value !== 0 && osTieneComplementario.value !== 1) return 'Indicá si habrá informe complementario del área (0 o 1).';
+        if (osTieneComplementario.value === 1 && !(osPlazoComplementario.value > 0)) return 'Indicá el plazo en días del complementario.';
+        return '';
+      });
+
+      const payloadConfigParciales = () => {
+        const n = osCantParciales.value;
+        return {
+          max_parciales: n || null,
+          plazos_parciales: (osPlazosArr.value || []).slice(0, n).map(v => v || 0),
+          tiene_complementario_area: n > 0 && osTieneComplementario.value === 1 ? 1 : 0,
+          plazo_complementario: n > 0 && osTieneComplementario.value === 1 ? (osPlazoComplementario.value || null) : null,
+          plazo_final: n > 0 ? null : (osPlazoFinal.value || null),
+        };
       };
 
       // OS - Archivo
@@ -5326,7 +5375,7 @@
           observacionesOS.value = '';
           osMaxParciales.value = null;
           osPlazosArr.value = [];
-          osTieneComplementario.value = 0;
+          osTieneComplementario.value = null;
           osPlazoComplementario.value = null;
           osPlazoFinal.value = null;
         } catch (e) {
@@ -5344,7 +5393,7 @@
         nuevoRangoOS.value = '';
         osMaxParciales.value = null;
         osPlazosArr.value = [];
-        osTieneComplementario.value = 0;
+        osTieneComplementario.value = null;
         osPlazoComplementario.value = null;
         osPlazoFinal.value = null;
       };
@@ -5360,17 +5409,12 @@
       
       const crearOrdenServicio = async () => {
           const nro_circuito = numeroCircuitoGlobal.value;
+          if (osConfigError.value) return;
           try {
               await api.post(`/encurso/crear_ordenservicio/${nro_circuito}/`);
-              if (osMaxParciales.value > 0 || osTieneComplementario.value || osPlazoFinal.value) {
+              if (isServiciosTecnologicos.value) {
                 try {
-                  await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, {
-                    max_parciales: osMaxParciales.value || null,
-                    plazos_parciales: osPlazosArr.value.map(v => v || 0),
-                    tiene_complementario_area: osTieneComplementario.value,
-                    plazo_complementario: osPlazoComplementario.value || null,
-                    plazo_final: osPlazoFinal.value || null,
-                  });
+                  await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, payloadConfigParciales());
                 } catch (e) { console.error('Error guardando config parciales:', e); }
               }
               mostrarModalCrearOrdenServicio.value = false;
@@ -5409,7 +5453,7 @@
               configFormularioOS.value = resConfig.data;
               osMaxParciales.value = max_parciales || null;
               osPlazosArr.value = [...(plazos_parciales || [])];
-              osTieneComplementario.value = tiene_complementario_area ?? 0;
+              osTieneComplementario.value = max_parciales ? (tiene_complementario_area ?? 0) : null;
               osPlazoComplementario.value = plazo_complementario || null;
               osPlazoFinal.value = plazo_final || null;
               osReadOnly.value = true;
@@ -5441,15 +5485,9 @@
 
       const guardarConfigParciales = async () => {
         const nro_circuito = osCircuitoActual.value;
-        if (!nro_circuito) return;
+        if (!nro_circuito || osConfigError.value) return;
         try {
-          await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, {
-            max_parciales: osMaxParciales.value || null,
-            plazos_parciales: (osPlazosArr.value || []).map(v => v || 0),
-            tiene_complementario_area: osTieneComplementario.value,
-            plazo_complementario: osPlazoComplementario.value || null,
-            plazo_final: osPlazoFinal.value || null,
-          });
+          await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, payloadConfigParciales());
           fetchData();
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 2000);
@@ -7456,6 +7494,10 @@
         osTieneComplementario,
         osPlazoComplementario,
         osPlazoFinal,
+        osCantParciales,
+        osConfigError,
+        cambiarParcialesOS,
+        bloquearNoNumericosOS,
         sincronizarPlazosOS,
         guardarConfigParciales,
         plazoCiclo,
@@ -7723,6 +7765,29 @@
 </script>
   
 <style scoped>
+
+/* OS — Cantidad y tipo de informes del área */
+.os-informes .os-inf-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.os-informes .os-inf-label { flex:0 0 190px; font-size:.9rem; color:#343a40; }
+.os-informes .os-inf-label--off { color:#9aa1a8; }
+.os-informes .os-inf-unidad { font-size:.85rem; color:#6c757d; }
+.os-informes .os-hint { font-size:.8rem; color:#6c757d; margin:-2px 0 10px 200px; line-height:1.3; }
+.os-informes .os-error { font-size:.82rem; color:#b02a37; margin:4px 0 6px; }
+.os-informes .os-stepper { display:inline-flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; }
+.os-informes .os-stepper-btn { width:34px; border:0; background:#f1f3f5; color:#343a40; font-size:1.1rem; line-height:1; cursor:pointer; }
+.os-informes .os-stepper-btn:hover:not(:disabled) { background:#e4e8ec; }
+.os-informes .os-stepper-btn:disabled { color:#b5bbc1; cursor:not-allowed; }
+.os-informes .os-stepper-input { width:56px; border:0; border-left:1px solid #ced4da; border-right:1px solid #ced4da; text-align:center; font-size:.9rem; height:34px; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
+.os-informes .os-stepper-input::-webkit-outer-spin-button,
+.os-informes .os-stepper-input::-webkit-inner-spin-button,
+.os-informes .os-plazo-input::-webkit-outer-spin-button,
+.os-informes .os-plazo-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.os-informes .os-plazo-input, .os-informes .os-select { height:34px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 10px; background:#fff; outline:none; }
+.os-informes .os-plazo-input { width:90px; text-align:center; -moz-appearance:textfield; }
+.os-informes .os-select { min-width:140px; }
+.os-informes .os-plazo-input:focus, .os-informes .os-select:focus, .os-informes .os-stepper:focus-within { border-color:#026290; box-shadow:0 0 0 2px rgba(2,98,144,.15); }
+.os-informes .os-plazo-input:disabled, .os-informes .os-select:disabled { background:#eef0f2; color:#9aa1a8; cursor:not-allowed; }
+
 
   /* Ocupa todo el alto disponible que le da el flex parent (EnCursoView) */
   .pt-inner {
