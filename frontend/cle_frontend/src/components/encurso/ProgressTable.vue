@@ -1809,29 +1809,30 @@
         <div class="modal-content">
           <!-- Modal Header -->
           <div class="modal-header">
-            <h1 class="modal-title fs-5 fw-bold">Nuevo Legajo</h1>
+            <h1 class="modal-title">Nuevo Legajo</h1>
             <button type="button" class="btn-close" @click="cerrarModalCrearLegajo" aria-label="Close"></button>
           </div>
           <!-- Modal Body -->
           <div class="modal-body">
-            <form class="was-validated">
-              <div class="mb-3">
-                  <label for="fecha_nuevoLegajo" class="form-label text-left">Fecha:</label>
-                  <input v-model="nuevoLegajo.fecha_legajo" type="date" readonly class="form-control" id="fecha_nuevoLegajo" name="fecha_nuevoLegajo" required />
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label text-left">N° de Laboratorio{{ nuevoLegajo.rangos_laboratorios && nuevoLegajo.rangos_laboratorios.includes('-') ? 's (rango)' : '' }}:</label>
-                <div class="rango-lab-display">
-                  <span class="rango-lab-num">{{ nuevoLegajo.rangos_laboratorios ? nuevoLegajo.rangos_laboratorios.split('/')[0] : '—' }}</span>
-                  <span class="rango-lab-anio">/ {{ nuevoLegajo.rangos_laboratorios ? nuevoLegajo.rangos_laboratorios.split('/')[1] : '' }}</span>
+            <div class="os-panel">
+              <div class="os-datos">
+                <div class="os-dato">
+                  <span class="os-dato-label">Fecha</span>
+                  <span class="os-dato-valor">{{ nuevoLegajo.fecha_legajo ? formatDate(nuevoLegajo.fecha_legajo) : '—' }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">N° de laboratorio{{ nuevoLegajo.rangos_laboratorios && nuevoLegajo.rangos_laboratorios.includes('-') ? 's (rango)' : '' }}</span>
+                  <span v-if="nuevoLegajo.rangos_laboratorios" class="os-rango">
+                    <span class="os-rango-num">{{ nuevoLegajo.rangos_laboratorios.split('/')[0].replace(/\s*-\s*/g, ' – ') }}</span><span v-if="nuevoLegajo.rangos_laboratorios.split('/')[1]" class="os-rango-anio">/{{ nuevoLegajo.rangos_laboratorios.split('/')[1] }}</span>
+                  </span>
+                  <span v-else class="os-dato-valor">—</span>
                 </div>
               </div>
-            </form>
+            </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary" @click="crearLegajo">Crear</button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalCrearLegajo">Cerrar</button>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="cerrarModalCrearLegajo">Cancelar</button>
+            <button type="button" class="btn-modal-archivar" @click="crearLegajo">Crear</button>
           </div>
         </div>
       </div>
