@@ -466,7 +466,7 @@
                   <div v-if="ia.estado_correc_informe === 'rechazado'" class="ia-estado" style="position:relative; display:inline-flex; align-items:center;" title="Informe rechazado — esperando corrección del inter-área">
                     <i class="bi bi-clock" style="color:#95a5a6"></i>
                     <i class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; color:#f39c12; z-index:10;"></i>
+                       style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; z-index:10;"></i>
                   </div>
                   <!-- Informe re-subido post-rechazo O informe subido sin revisar aún: botón para confirmar/rechazar SOLO el informe -->
                   <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
@@ -513,7 +513,7 @@
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                     </button>
                     <i class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; color:#e74c3c; cursor:pointer; z-index:10;"
+                       style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
                        @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Ver nota de rechazo"></i>
                     <div v-if="popupCorreccionIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -120deg"
@@ -547,8 +547,10 @@
                 </template>
                 <template v-else>
                   <!-- Resto: ve estado genérico -->
-                  <span v-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea" class="ia-estado" title="Informe inter-área — click para abrir" style="cursor:pointer;" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea)">
-                    <i class="bi bi-file-earmark-word" style="color:#026290; font-size:22px;"></i>
+                  <span v-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea" class="ia-celda-papelito" title="Informe inter-área — click para abrir">
+                    <i class="bi bi-file-earmark-word" style="color:#026290; font-size:22px; cursor:pointer;" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea)"></i>
+                    <i v-if="ia.estado_correc_informe === 'rechazado' && isAdminOrTecnologicoOrDireccion" class="bi bi-sticky-fill nota-correc ia-papelito"
+                       @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Informe rechazado — ver motivo"></i>
                   </span>
                   <span v-else class="ia-estado" title="Esperando informe">
                     <i class="bi bi-clock" style="color:#95a5a6"></i>
@@ -567,8 +569,19 @@
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="ia.id" class="ciclo-row" style="height:50px">
                 <template v-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea">
                   <template v-if="esPrincipalDeIA(ia)">
-                    <span v-if="ia.estado_correc_registros === 'rechazado'" class="ia-estado" title="Registros rechazados — esperando corrección del inter-área">
-                      <i class="bi bi-sticky-fill ia-papelito" style="color:#f39c12"></i>
+                    <span v-if="ia.estado_correc_registros === 'rechazado'" class="ia-celda-papelito" title="Registros rechazados — esperando corrección del inter-área">
+                      <AttachmentCell
+                        :files="ultimoCicloIA(ia).registros_ensayo || []"
+                        :can-upload="false"
+                        :can-delete="false"
+                        :input-id="'ia-registros-rech-ap-' + ultimoCicloIA(ia).id"
+                        file-icon="bi bi-folder-check"
+                        empty-icon="bi bi-stopwatch"
+                        tooltip-label="Registros IA (rechazados)"
+                        @upload="() => {}"
+                        @delete="() => {}"
+                      />
+                      <i class="bi bi-sticky-fill nota-correc ia-papelito" @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Ver motivo del rechazo"></i>
                     </span>
                     <!-- Registros subidos o re-subidos y sin confirmar aún: botón para confirmar/rechazar SOLO los registros -->
                     <div v-else-if="ultimoCicloIA(ia).registros_ensayo && ultimoCicloIA(ia).registros_ensayo.length && !ia.confirmado_ap && ia.estado_correc_registros !== 'confirmado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
@@ -621,36 +634,41 @@
                     </span>
                   </template>
                   <template v-else-if="esInterAreaDeIA(ia)">
-                    <span v-if="ia.estado_correc_registros === 'rechazado'" class="ia-estado" :title="'Registros rechazados: ' + (ia.comentario_rechazo_ap || '')">
-                      <i class="bi bi-sticky-fill ia-papelito" style="color:#e74c3c;cursor:pointer" @click="verComentarioRechazoIA(ia, 'registros')"></i>
-                    </span>
-                    <span v-else-if="ia.estado_correc_registros === 'subido'" class="ia-estado" title="Corrección enviada">
+                    <span v-if="ia.estado_correc_registros === 'subido'" class="ia-estado" title="Corrección enviada">
                       <i class="bi bi-clock" style="color:#e67e22"></i>
                     </span>
-                    <AttachmentCell v-else
-                      :files="ultimoCicloIA(ia).registros_ensayo || []"
-                      :can-upload="true"
-                      :can-delete="true"
-                      :input-id="'ia-registros-' + ultimoCicloIA(ia).id"
-                      file-icon="bi bi-folder-check"
-                      empty-icon="bi bi-folder-plus"
-                      tooltip-label="Registros IA"
-                      @upload="subirRegistroEnsayoCicloIA($event, ultimoCicloIA(ia))"
-                      @delete="eliminarRegistroEnsayoCicloIA"
-                    />
+                    <span v-else class="ia-celda-papelito">
+                      <AttachmentCell
+                        :files="ultimoCicloIA(ia).registros_ensayo || []"
+                        :can-upload="true"
+                        :can-delete="true"
+                        :input-id="'ia-registros-' + ultimoCicloIA(ia).id"
+                        file-icon="bi bi-folder-check"
+                        empty-icon="bi bi-folder-plus"
+                        tooltip-label="Registros IA"
+                        @upload="subirRegistroEnsayoCicloIA($event, ultimoCicloIA(ia))"
+                        @delete="eliminarRegistroEnsayoCicloIA"
+                      />
+                      <i v-if="ia.estado_correc_registros === 'rechazado'" class="bi bi-sticky-fill nota-correc ia-papelito"
+                         @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Registros rechazados — ver motivo"></i>
+                    </span>
                   </template>
                   <template v-else>
-                    <AttachmentCell
-                      :files="ultimoCicloIA(ia).registros_ensayo || []"
-                      :can-upload="false"
-                      :can-delete="false"
-                      :input-id="'ia-registros-view-' + ultimoCicloIA(ia).id"
-                      file-icon="bi bi-folder-check"
-                      empty-icon="bi bi-stopwatch"
-                      tooltip-label="Registros IA"
-                      @upload="() => {}"
-                      @delete="() => {}"
-                    />
+                    <span class="ia-celda-papelito">
+                      <AttachmentCell
+                        :files="ultimoCicloIA(ia).registros_ensayo || []"
+                        :can-upload="false"
+                        :can-delete="false"
+                        :input-id="'ia-registros-view-' + ultimoCicloIA(ia).id"
+                        file-icon="bi bi-folder-check"
+                        empty-icon="bi bi-stopwatch"
+                        tooltip-label="Registros IA"
+                        @upload="() => {}"
+                        @delete="() => {}"
+                      />
+                      <i v-if="ia.estado_correc_registros === 'rechazado' && isAdminOrTecnologicoOrDireccion" class="bi bi-sticky-fill nota-correc ia-papelito"
+                         @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Registros rechazados — ver motivo"></i>
+                    </span>
                   </template>
                 </template>
               </div>
@@ -718,20 +736,15 @@
                   <div v-if="slot.ciclo"
                        class="ciclo-row"
                        :class="{ 'ciclo-row--final': fila.ciclos.some(c => c.tipo === 'final') }">
-                    <span v-if="slot.ciclo.rechazo_st_destino === 'area' && slot.ciclo.adjunto_informeServicio"
-                          style="display:inline-flex; align-items:center; gap:4px;">
-                      <i class="bi bi-filetype-pdf action-icon" style="color:#026290;"
-                         @click.stop="abrirArchivo(slot.ciclo.adjunto_informeServicio)" title="Ver informe de servicio"></i>
-                      <i class="bi bi-sticky-fill nota-correc" style="color:#9c7cc7; cursor:pointer; font-size:14px;"
-                         @click.stop="abrirModalVerRechazoST(slot.ciclo)" title="Ver nota de rechazo de ST"></i>
-                    </span>
-                    <span v-else-if="slot.ciclo.adjunto_informeArea" class="attachment-wrap" style="position:relative; display:inline-flex; align-items:center;">
+                    <span v-if="slot.ciclo.adjunto_informeArea" class="attachment-wrap" style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-file-earmark-word action-icon" style="color:#026290; cursor:pointer; font-size:22px;"
                          @click.stop="togglePopupInformeArea(slot.ciclo.id)"
                          :title="'Informe ' + (slot.ciclo.tipo === 'parcial' ? 'Parcial' : slot.ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + slot.ciclo.numero"></i>
-                      <i v-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
-                         class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#ffc107; cursor:pointer; z-index:10;"
+                      <i v-if="slot.ciclo.rechazo_st_destino === 'area'"
+                         class="bi bi-sticky-fill nota-correc ia-papelito-lado"
+                         @click.stop="abrirModalVerRechazoST(slot.ciclo)" title="Ver nota de rechazo de ST"></i>
+                      <i v-else-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
+                         class="bi bi-sticky-fill nota-correc ia-papelito-lado"
                          @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
                       <div v-if="popupInformeAreaId === slot.ciclo.id"
                            class="st-sd-dial" @click.stop>
@@ -758,7 +771,7 @@
                              accept=".doc,.docx,.odt,.rtf"
                              @change="seleccionarArchivoInformeAreaCiclo($event, slot.ciclo, fila)">
                       <i v-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
-                         class="bi bi-sticky-fill nota-correc" style="color:#ffc107; cursor:pointer; font-size:14px;"
+                         class="bi bi-sticky-fill nota-correc" style="cursor:pointer; font-size:14px;"
                          @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
                     </span>
                     <span v-else><i class="bi bi-stopwatch"></i></span>
@@ -2137,8 +2150,8 @@
                 </template>
                 <template v-else><span></span><span></span></template>
                 <div class="os-seg os-seg--right" :class="{ 'os-seg--off': osCantParciales === 0 }">
-                  <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 1">Sí</button>
-                  <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 0">No</button>
+                  <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0 || osBloqueaSi" :title="osBloqueaSi ? 'Hay una inter-área complementaria: cambiala a parcial antes de marcar el complementario del área' : ''" @click="osTieneComplementario = 1">Sí</button>
+                  <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0 || osBloqueaNo" :title="osBloqueaNo ? 'El área ya tiene un informe complementario cargado' : ''" @click="osTieneComplementario = 0">No</button>
                 </div>
               </div>
 
@@ -2149,6 +2162,8 @@
                 <span class="os-inf-unidad">días</span>
               </div>
 
+              <div v-if="osBloqueaSi" class="os-info"><i class="bi bi-exclamation-circle"></i>Hay una inter-área complementaria en este circuito. Para que el complementario sea del área, primero cambiala a parcial.</div>
+              <div v-else-if="osBloqueaNo" class="os-info"><i class="bi bi-exclamation-circle"></i>El área ya tiene un informe complementario cargado, por eso no se puede quitar.</div>
               <div class="os-info"><i class="bi bi-info-circle"></i>{{ osNota }}</div>
               <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
             </div>
@@ -2359,9 +2374,9 @@
               <i class="bi bi-clipboard-check me-2"></i>Resultado
             </button>
             <button type="button" class="btn btn-outline-secondary w-100 text-start px-3"
-                    :disabled="filaModalTipoIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo))"
-                    :title="filaModalTipoIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) ? 'No permitido: el informe de área ya tiene un cierre (final o complementario)' : ''"
-                    @click="!filaModalTipoIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) && confirmarCambioTipoIA('complementario')">
+                    :disabled="filaModalTipoIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) || filaModalTipoIA?.os_tiene_complementario === 1"
+                    :title="filaModalTipoIA?.os_tiene_complementario === 1 ? 'No permitido: la Orden de Servicio prevé el complementario del área' : filaModalTipoIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) ? 'No permitido: el informe de área ya tiene un cierre (final o complementario)' : ''"
+                    @click="!filaModalTipoIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) && filaModalTipoIA?.os_tiene_complementario !== 1 && confirmarCambioTipoIA('complementario')">
               <i class="bi bi-layers me-2"></i>Complementario
             </button>
             <hr class="my-1">
@@ -2405,9 +2420,9 @@
                     class="btn flex-fill py-3 ia-tipo-btn"
                     :class="nuevaSolicitudInterarea.tipo === 'complementario' ? '' : 'btn-outline-secondary'"
                     :style="nuevaSolicitudInterarea.tipo === 'complementario' ? 'background:#8e44ad; color:#fff; border-color:#8e44ad;' : ''"
-                    :disabled="filaParaCrearIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo))"
-                    :title="filaParaCrearIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) ? 'No permitido: el informe de área ya tiene un cierre (final o complementario)' : ''"
-                    @click="!filaParaCrearIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) && (nuevaSolicitudInterarea.tipo = 'complementario', nuevaSolicitudInterarea.genera_informe_parcial = false, erroresIA.tipo = null)">
+                    :disabled="filaParaCrearIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) || filaParaCrearIA?.os_tiene_complementario === 1"
+                    :title="filaParaCrearIA?.os_tiene_complementario === 1 ? 'No permitido: la Orden de Servicio prevé el complementario del área' : filaParaCrearIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) ? 'No permitido: el informe de área ya tiene un cierre (final o complementario)' : ''"
+                    @click="!filaParaCrearIA?.ciclos?.some(c => ['final','complementario'].includes(c.tipo)) && filaParaCrearIA?.os_tiene_complementario !== 1 && (nuevaSolicitudInterarea.tipo = 'complementario', nuevaSolicitudInterarea.genera_informe_parcial = false, erroresIA.tipo = null)">
                     <i class="bi bi-layers d-block mb-1" style="font-size:1.5rem"></i>
                     <strong>Complementario</strong>
                     <small class="d-block text-muted" style="font-size:0.72rem">Informe complementario; no habilita nuevo parcial ni nueva inter-área</small>
@@ -5313,6 +5328,18 @@
         return [c.codigo, versionOS.value ? 'v' + versionOS.value : '', f].filter(Boolean).join(' · ');
       });
 
+      // El complementario lo emite el área o el inter-área, no los dos
+      const osBloqueaSi = computed(() => {
+        const f = osFilaActual.value;
+        return !!f && osConfigInicial.value && !osConfigInicial.value.tiene_complementario_area
+          && (f.solicitudes_interarea || []).some(ia => ia.tipo === 'complementario');
+      });
+      const osBloqueaNo = computed(() => {
+        const f = osFilaActual.value;
+        return !!f && osConfigInicial.value && osConfigInicial.value.tiene_complementario_area === 1
+          && (f.ciclos || []).some(c => c.tipo === 'complementario');
+      });
+
       const osNota = computed(() => {
         if (osCantParciales.value === 0) return 'Sin parciales, el informe final cierra el servicio. El complementario solo está disponible con uno o más parciales.';
         if (osTieneComplementario.value === 1) return 'Con parciales, el complementario del área cierra el servicio y no hay informe final.';
@@ -7550,6 +7577,8 @@
         osPlazoFinal,
         osCantParciales,
         osNota,
+        osBloqueaSi,
+        osBloqueaNo,
         osVerHistorial,
         osMetaDoc,
         rangosOSPartes,
@@ -8543,6 +8572,29 @@
 
   .ia-papelito {
     font-size: 1rem;
+    cursor: pointer;
+  }
+  /* Archivo + papelito al lado (el archivo queda centrado, el papelito a su derecha) */
+  .ia-celda-papelito {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ia-celda-papelito > .ia-papelito {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+  }
+  .ia-papelito-lado {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    cursor: pointer;
   }
 
   /* Animación de titilado para estados que requieren revisión */

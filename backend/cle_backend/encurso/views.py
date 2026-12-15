@@ -132,7 +132,7 @@ class ObtenerTodoEnCurso(APIView):
         recepciones = Recepcion.objects.filter(nro_circuito__in=numeros_circuito)
         ordenes_servicio = OrdenServicio.objects.filter(nro_circuito__in=numeros_circuito)
         ciclos = CicloInforme.objects.filter(nro_circuito__in=numeros_circuito).prefetch_related('registros_ensayo', 'historial_correcciones')
-        solicitudes_inter_area = SolicitudInterarea.objects.filter(nro_circuito__in=numeros_circuito)
+        solicitudes_inter_area = SolicitudInterarea.objects.filter(nro_circuito__in=numeros_circuito).order_by('nro_solicitudInterarea')
         informes_inter_area = InformeInterarea.objects.filter(nro_circuito__in=numeros_circuito)
         nros_dataServicio = servicios_en_curso.values_list('nro_dataServicio', flat=True)
         nros_legajo = legajos.values_list('nro_legajo', flat=True)
@@ -1005,6 +1005,17 @@ class ActualizarConfigParciales(APIView):
                 return Response({'error': 'max_parciales inválido.'}, status=status.HTTP_400_BAD_REQUEST)
         orden.plazos_parciales = [int(d) for d in plazos_parciales if d is not None]
         tiene_complementario = request.data.get('tiene_complementario_area', 0)
+        # El complementario lo emite el área o el inter-área, no los dos
+        if int(tiene_complementario) == 1 and not orden.tiene_complementario_area:
+            if SolicitudInterarea.objects.filter(nro_circuito=nro_circuito, tipo='complementario').exists():
+                return Response(
+                    {'error': 'Ya existe una solicitud inter-área de tipo complementario. Cambiala a parcial antes de marcar el complementario del área.'},
+                    status=status.HTTP_400_BAD_REQUEST)
+        if int(tiene_complementario) == 0 and orden.tiene_complementario_area:
+            if CicloInforme.objects.filter(nro_circuito=nro_circuito, tipo='complementario').exists():
+                return Response(
+                    {'error': 'El área ya tiene un informe complementario cargado; no se puede quitar el complementario del área.'},
+                    status=status.HTTP_400_BAD_REQUEST)
         plazo_complementario = request.data.get('plazo_complementario')
         plazo_final = request.data.get('plazo_final')
         orden.tiene_complementario_area = int(tiene_complementario)
@@ -1051,6 +1062,13 @@ class CrearSolicitudInterarea(APIView):
         # Obtener los datos de la solicitud desde el request
         data = request.data
         
+        # Si la OS ya prevé complementario del área, el inter-área no puede ser complementario
+        if data.get('tipo') == 'complementario' and OrdenServicio.objects.filter(
+                nro_circuito=data.get('nro_circuito'), tiene_complementario_area=1).exists():
+            return Response(
+                {'error': 'La Orden de Servicio ya prevé un complementario del área; no se puede crear una inter-área complementaria.'},
+                status=status.HTTP_400_BAD_REQUEST)
+
         # Validar los datos recibidos
         serializer = SolicitudInterareaSerializer(data=data)
         
@@ -1087,7 +1105,7 @@ class CrearSolicitudInterarea(APIView):
 def obtener_solicitudInterarea(request, nro_circuito):
     try:
         circuito = Circuito.objects.get(nro_circuito=nro_circuito)
-        solicitudes = SolicitudInterarea.objects.filter(nro_circuito=circuito)
+        solicitudes = SolicitudInterarea.objects.filter(nro_circuito=circuito).order_by('nro_solicitudInterarea')
         result = []
         for solicitud in solicitudes:
             data = SolicitudInterareaSerializer(solicitud).data
@@ -1134,6 +1152,11 @@ class CambiarTipoIA(APIView):
         tipo = request.data.get('tipo', '').strip()
         if tipo not in ('parcial', 'resultado', 'complementario'):
             return Response({'error': 'Tipo inválido.'}, status=status.HTTP_400_BAD_REQUEST)
+        if tipo == 'complementario' and OrdenServicio.objects.filter(
+                nro_circuito=solicitud.nro_circuito_id, tiene_complementario_area=1).exists():
+            return Response(
+                {'error': 'La Orden de Servicio ya prevé un complementario del área.'},
+                status=status.HTTP_400_BAD_REQUEST)
         solicitud.tipo = tipo
         solicitud.save()
         _log(request, 'cambiar_tipo_ia',
