@@ -2024,7 +2024,7 @@
                 <button v-if="osReadOnly" type="button" class="btn btn-sm btn-outline-secondary" @click="imprimirOS" title="Imprimir / Guardar como PDF">
                   <i class="bi bi-printer"></i>
                 </button>
-                <button v-if="!osModificadaActual" type="button" class="btn-close" @click="cerrarModalCrearOrdenServicio"></button>
+                <button v-if="!osModificadaActual" type="button" class="btn-close" @click="intentarCerrarOS"></button>
               </div>
             </div>
           </div>
@@ -2150,7 +2150,7 @@
           <div v-if="osReadOnly" class="modal-footer-a4 no-print">
             <div style="flex:1"></div>
             <button v-if="osModificadaActual" type="button" class="btn btn-primary" @click="aceptarOrdenServicio">Aceptar cambios</button>
-            <button v-if="!osModificadaActual" type="button" class="btn-modal-secundario" @click="cerrarModalCrearOrdenServicio">Cerrar</button>
+            <button v-if="!osModificadaActual" type="button" class="btn-modal-secundario" @click="intentarCerrarOS">Cerrar</button>
             <button v-if="!osModificadaActual && isServiciosTecnologicos" type="button" class="btn-modal-archivar ms-2"
                     :disabled="!osConfigModificada || !!osConfigError"
                     :title="osConfigError || (osConfigModificada ? '' : 'No hay cambios para guardar')"
@@ -2158,7 +2158,25 @@
           </div>
           <div v-else class="modal-footer">
             <button type="button" class="btn btn-primary" :disabled="!!osConfigError" @click="crearOrdenServicio">Confirmar</button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalCrearOrdenServicio">Cancelar</button>
+            <button type="button" class="btn btn-secondary" @click="intentarCerrarOS">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" :class="{ 'show': mostrarDescartarConfigOS }" id="mostrarDescartarConfigOS">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+            <h4 class="modal-title">Hay cambios sin guardar</h4>
+            <button type="button" class="btn-close" @click="mostrarDescartarConfigOS = false"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-2" style="font-size:14px; color:#444;">Modificaste la cantidad o los plazos de los informes del área y todavía no los guardaste. Si cerrás ahora, se pierden.</p>
+          </div>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="mostrarDescartarConfigOS = false">Seguir editando</button>
+            <button type="button" class="btn-modal-archivar" @click="descartarYCerrarOS">Descartar y cerrar</button>
           </div>
         </div>
       </div>
@@ -2187,85 +2205,6 @@
           <div class="modal-footer gap-2">
             <button type="button" class="btn-modal-secundario" @click="mostrarConfirmarConfigOS = false">Volver</button>
             <button type="button" class="btn-modal-archivar" @click="guardarConfigParciales">Confirmar y guardar</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal" :class="{ 'show': mostrarModalOrdenServicio }" id="mostrarModalOrdenServicio">
-      <div class="modal-dialog-a4">
-        <div class="modal-content">
-          <div class="modal-header">
-            <div class="modal-logo"></div>
-            <h1 class="modal-title fs-5 fw-bold">Orden de Servicio N°{{ nroOS }}</h1>
-            <button type="button" class="btn-close" @click="cerrarModalOrdenServicio" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <form class="was-validated">
-              <div class="mb-3">
-                  <label for="fechaOS" class="form-label text-left">Fecha:</label>
-                  <input v-model="fechaOS" type="date" readonly class="form-control" id="fechaOS" name="fechaOS" required />
-              </div>
-              
-              <div class="mb-3">
-                <label for="areaOS" class="form-label text-left">Area Tematica</label>
-                <input v-model="areaOS" type="text" class="form-control" id="areaOS" name="areaOS" readonly required />
-              </div>
-
-              <div class="mb-3">
-                <label for="legajoOS" class="form-label text-left">N° Legajo:</label>
-                <input v-model="legajoOS" type="text" class="form-control" id="legajoOS" name="legajoOS" readonly required />
-              </div>
-
-              <div class="mb-3">
-                <label for="rangosOS" class="form-label text-left">Números de Laboratorio:</label>
-                <input v-model="rangosOS" type="text" class="form-control" id="rangosOS" name="rangosOS" readonly required />
-              </div>
-
-              <div class="mb-3">
-                <label for="plazoOS" class="form-label text-left">Plazo Estimado:</label>
-                <input v-model="plazoOS" type="text" class="form-control" id="plazoOS" name="plazoOS" readonly required />
-              </div>
-
-              <div class="mb-3">
-                <label for="solicitanteOS" class="form-label text-left">Solicitante:</label>
-                <input v-model="solicitanteOS" type="text" class="form-control" id="solicitanteOS" name="solicitanteOS" readonly required />
-              </div>
-
-              <div class="mb-3">
-                <label for="servicioOS" class="form-label text-left">Servicios Solicitados:</label>
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th style="text-align: left;">Servicio</th>
-                      <th style="text-align: center !important;">Cantidad</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <!-- Iterar sobre servicioOS para mostrar cada servicio y cantidad -->
-                    <tr v-for="(servicio, index) in servicioOS" :key="index">
-                      <td style="text-align: left;">{{ servicio.servicio }}</td>
-                      <td>{{ servicio.cant }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="mb-3">
-                <label for="muestrasOS" class="form-label text-left">Muestras:</label>
-                <input v-model="muestrasOS" type="text" class="form-control" id="muestrasOS" name="muestrasOS" readonly required />
-              </div>
-
-              <div class="mb-3">
-                <label for="observacionesOS" class="form-label text-left">Observaciones:</label>
-                <input v-model="observacionesOS" type="text" class="form-control" id="observacionesOS" name="observacionesOS" readonly required />
-              </div>
-
-            </form>
-          </div>
-          <!-- Modal Footer -->
-          <div class="modal-footer-a4">
-            <div class="footer-image"></div>
           </div>
         </div>
       </div>
@@ -4135,7 +4074,6 @@
       const osCircuitoActual = ref(null);
       const versionOS = ref('01');
       const configFormularioOS = ref({ nombre: '', codigo: '', version_actual: '', fecha_version_actual: '', revisiones: [] });
-      const mostrarModalOrdenServicio = ref(false);
       const mostrarModalPlazoOrdenServicio = ref(false);
       // Setup Ciclos de Informe
       const mostrarModalTipoCiclo = ref(false);
@@ -5354,6 +5292,7 @@
       // Cambios pendientes de guardar (solo OS ya creada)
       const osConfigInicial = ref(null);
       const mostrarConfirmarConfigOS = ref(false);
+      const mostrarDescartarConfigOS = ref(false);
       const osConfigModificada = computed(() => {
         if (!osReadOnly.value || !osConfigInicial.value) return false;
         return JSON.stringify(payloadConfigParciales()) !== JSON.stringify(osConfigInicial.value);
@@ -5444,6 +5383,16 @@
         osPlazoFinal.value = null;
         osConfigInicial.value = null;
         mostrarConfirmarConfigOS.value = false;
+        mostrarDescartarConfigOS.value = false;
+      };
+
+      const intentarCerrarOS = () => {
+        if (osConfigModificada.value) { mostrarDescartarConfigOS.value = true; return; }
+        cerrarModalCrearOrdenServicio();
+      };
+      const descartarYCerrarOS = () => {
+        mostrarDescartarConfigOS.value = false;
+        cerrarModalCrearOrdenServicio();
       };
 
       const aceptarOrdenServicio = () => {
@@ -5516,10 +5465,6 @@
               showErrorAlert.value = true;
               setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
-      };
-
-      const cerrarModalOrdenServicio = () => {
-        mostrarModalOrdenServicio.value = false;
       };
 
       const plazoCiclo = (ciclo, fila) => {
@@ -7536,8 +7481,6 @@
         cerrarModalCrearOrdenServicio,
         aceptarOrdenServicio,
         abrirOrdenServicio,
-        mostrarModalOrdenServicio,
-        cerrarModalOrdenServicio,
         cambiarPlazoOrdenServicio,
         abrirModalPlazoOrdenServicio,
         cerrarModalPlazoOrdenServicio,
@@ -7552,6 +7495,9 @@
         osConfigModificada,
         osResumenCambios,
         mostrarConfirmarConfigOS,
+        mostrarDescartarConfigOS,
+        intentarCerrarOS,
+        descartarYCerrarOS,
         cambiarParcialesOS,
         bloquearNoNumericosOS,
         sincronizarPlazosOS,
