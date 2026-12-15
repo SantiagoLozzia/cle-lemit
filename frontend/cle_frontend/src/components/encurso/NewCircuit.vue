@@ -123,27 +123,32 @@
                 <div class="mb-3">
                   <label class="form-label text-left" id="lbl-concepto">Concepto de Facturación</label>
                   <div class="nc-combo">
-                    <div id="concepto_facturacion" class="nc-input nc-multi" tabindex="0"
-                         role="combobox" aria-labelledby="lbl-concepto" :aria-expanded="listaConceptoAbierta"
-                         @click="toggleListaConcepto"
-                         @keydown="onKeyConcepto"
-                         @blur="cerrarListaConcepto">
-                      <span v-if="conceptosSeleccionados.length === 0" class="nc-placeholder">Seleccionar...</span>
+                    <div class="nc-input nc-multi" @click="enfocarBusquedaConcepto">
                       <span v-for="c in conceptosSeleccionados" :key="c.id" class="nc-chip">
                         {{ c.nombre }}
                         <button type="button" class="nc-chip-x" tabindex="-1" :aria-label="'Quitar ' + c.nombre"
                                 @mousedown.prevent @click.stop="quitarConcepto(c)">×</button>
                       </span>
+                      <input id="concepto_facturacion" ref="conceptoInputRef" type="text" autocomplete="off"
+                             class="nc-multi-input"
+                             role="combobox" aria-labelledby="lbl-concepto" :aria-expanded="listaConceptoAbierta"
+                             :placeholder="conceptosSeleccionados.length === 0 ? 'Seleccionar...' : ''"
+                             v-model="busquedaConcepto"
+                             @focus="abrirListaConcepto"
+                             @input="onInputConcepto"
+                             @keydown="onKeyConcepto"
+                             @blur="cerrarListaConcepto" />
                       <i class="bi bi-chevron-down nc-caret"></i>
                     </div>
                     <ul v-if="listaConceptoAbierta" class="nc-list" role="listbox" aria-multiselectable="true">
-                      <li v-for="(c, i) in catalogoConceptos" :key="c.id" role="option"
+                      <li v-for="(c, i) in conceptosFiltrados" :key="c.id" role="option"
                           :class="{ active: i === conceptoActivo }"
                           @mousedown.prevent="toggleConcepto(c)" @mousemove="conceptoActivo = i">
                         <span class="nc-check" :class="{ on: estaSeleccionado(c) }"><i v-if="estaSeleccionado(c)" class="bi bi-check-lg"></i></span>
                         {{ c.nombre }}
                       </li>
                       <li v-if="catalogoConceptos.length === 0" class="nc-list-empty">No hay conceptos cargados</li>
+                      <li v-else-if="conceptosFiltrados.length === 0" class="nc-list-empty">Ningún concepto coincide</li>
                     </ul>
                   </div>
                 </div>
@@ -345,10 +350,25 @@ export default {
     const listaConceptoAbierta = ref(false);
     const conceptoActivo = ref(0);
 
+    const busquedaConcepto = ref('');
+    const conceptoInputRef = ref(null);
+
+    const conceptosFiltrados = computed(() => {
+      const q = normalizar(busquedaConcepto.value).trim();
+      if (!q) return catalogoConceptos.value;
+      const tokens = q.split(/\s+/);
+      return catalogoConceptos.value.filter(c => {
+        const t = normalizar(c.nombre);
+        return tokens.every(k => t.includes(k));
+      });
+    });
+
     const estaSeleccionado = (c) => conceptosSeleccionados.value.some(x => x.id === c.id);
     const toggleConcepto = (c) => {
       if (estaSeleccionado(c)) conceptosSeleccionados.value = conceptosSeleccionados.value.filter(x => x.id !== c.id);
       else conceptosSeleccionados.value = [...conceptosSeleccionados.value, c];
+      busquedaConcepto.value = '';
+      conceptoActivo.value = 0;
     };
     const quitarConcepto = (c) => {
       conceptosSeleccionados.value = conceptosSeleccionados.value.filter(x => x.id !== c.id);
@@ -357,12 +377,20 @@ export default {
       listaConceptoAbierta.value = true;
       mostrarListaVisible();
     };
-    const cerrarListaConcepto = () => { listaConceptoAbierta.value = false; };
-    const toggleListaConcepto = () => {
-      if (listaConceptoAbierta.value) cerrarListaConcepto(); else abrirListaConcepto();
+    const cerrarListaConcepto = () => {
+      listaConceptoAbierta.value = false;
+      busquedaConcepto.value = '';
+    };
+    const onInputConcepto = () => {
+      conceptoActivo.value = 0;
+      abrirListaConcepto();
+    };
+    const enfocarBusquedaConcepto = () => {
+      if (conceptoInputRef.value) conceptoInputRef.value.focus();
+      abrirListaConcepto();
     };
     const onKeyConcepto = (e) => {
-      const n = catalogoConceptos.value.length;
+      const n = conceptosFiltrados.value.length;
       if (e.key === 'Escape') {
         if (listaConceptoAbierta.value) {
           e.preventDefault();
@@ -380,10 +408,11 @@ export default {
           const el = document.querySelector('#modalNuevoDataServicio .nc-list li.active');
           if (el) el.scrollIntoView({ block: 'nearest' });
         });
-      } else if (e.key === 'Enter' || e.key === ' ') {
+      } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (!listaConceptoAbierta.value) abrirListaConcepto();
-        else if (catalogoConceptos.value[conceptoActivo.value]) toggleConcepto(catalogoConceptos.value[conceptoActivo.value]);
+        if (listaConceptoAbierta.value && conceptosFiltrados.value[conceptoActivo.value]) toggleConcepto(conceptosFiltrados.value[conceptoActivo.value]);
+      } else if (e.key === 'Backspace' && !busquedaConcepto.value && conceptosSeleccionados.value.length > 0) {
+        quitarConcepto(conceptosSeleccionados.value[conceptosSeleccionados.value.length - 1]);
       }
     };
 
@@ -446,6 +475,7 @@ export default {
       const dd = String(today.getDate()).padStart(2, '0');
       nuevoDataServicio.value = nuevoForm(`${today.getFullYear()}-${mm}-${dd}`);
       conceptosSeleccionados.value = [];
+      busquedaConcepto.value = '';
       erroresDS.value = {};
       errorGuardar.value = '';
       guardando.value = false;
@@ -554,7 +584,9 @@ export default {
       sugerencias, cargandoPres, errorPres, busquedaPres, presElegido, listaPresAbierta, presActivo,
       presFiltrados, formatArea, abrirListaPres, cerrarListaPres, onInputPres, elegirPres, onKeyPres,
       catalogoConceptos, conceptosSeleccionados, listaConceptoAbierta, conceptoActivo,
-      estaSeleccionado, toggleConcepto, quitarConcepto, toggleListaConcepto, cerrarListaConcepto, onKeyConcepto,
+      busquedaConcepto, conceptoInputRef, conceptosFiltrados,
+      estaSeleccionado, toggleConcepto, quitarConcepto, abrirListaConcepto, cerrarListaConcepto,
+      onInputConcepto, enfocarBusquedaConcepto, onKeyConcepto,
       bloquearNoNumericos, onEnteroInput, onEnteroBlur, cambiarEntero, autoAjustar, validarEmail,
       mostrarFormulario, intentarCerrar, descartar, crearDataServicio,
     };
@@ -583,6 +615,7 @@ export default {
 }
 .nc-input::placeholder { color: #b4bbc2; opacity: 1; }
 .nc-input:focus,
+.nc-multi:focus-within,
 .nc-stepper:focus-within {
   border-color: #026290;
   box-shadow: 0 0 0 2px rgba(2, 98, 144, 0.15);
@@ -630,9 +663,14 @@ export default {
 
 .nc-multi {
   height: auto; min-height: 38px; display: flex; flex-wrap: wrap; align-items: center;
-  gap: 6px; padding: 4px 34px 4px 8px; cursor: pointer; position: relative;
+  gap: 6px; padding: 4px 34px 4px 8px; cursor: text; position: relative;
 }
-.nc-placeholder { color: #b4bbc2; padding-left: 4px; }
+.nc-multi-input {
+  flex: 1; min-width: 90px; height: 28px; padding: 0 4px;
+  border: none; outline: none; background: transparent;
+  font-size: 0.9rem; color: #212529;
+}
+.nc-multi-input::placeholder { color: #b4bbc2; opacity: 1; }
 .nc-chip {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 2px 4px 2px 9px; font-size: 0.82rem; color: #343a40;
