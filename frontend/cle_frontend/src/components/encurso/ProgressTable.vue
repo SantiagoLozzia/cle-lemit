@@ -98,7 +98,7 @@
         <thead class="text-center sticky-thead">
           <tr>
             <th v-if="isTecnologicoOrDireccion" colspan="7" class="add-border-right align-middle text-center">Solicitud de Servicio</th>
-            <th v-if="isAdminOrTecnologicoOrDireccion" colspan="6" class="add-border-right align-middle text-center">Legajo</th>
+            <th v-if="isAdminOrTecnologicoOrDireccion" :colspan="isAdministracion ? 8 : 6" class="add-border-right align-middle text-center">Legajo</th>
             <th v-if="isTecnologicoOrDireccion" colspan="3" class="add-border-right align-middle text-center">Recepcion</th>
             <th v-if="isTecnologicoOrDireccion" colspan="2" class="add-border-right align-middle text-center">Orden de Servicio</th>
             <th v-if="isAreaJefe || isAreaStandard" colspan="1" class="align-middle text-center">Legajo</th>
@@ -127,6 +127,8 @@
             <!-- Subcolumnas de Legajo -->
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center sortable th-nr-legajo" @click="setSort('nro_legajo')">N° <span class="sort-icon">{{ sortKey === 'nro_legajo' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅' }}</span></th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Fecha</th>
+            <th v-if="isAdministracion" class="align-middle text-center">Solicitante</th>
+            <th v-if="isAdministracion" class="align-middle text-center">Area Tematica</th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Legajo</th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Factura</th>
             <th v-if="isAdminOrTecnologicoOrDireccion" class="align-middle text-center">Pago</th>
@@ -248,6 +250,8 @@
 
             <td v-if="isAdminOrTecnologicoOrDireccion" class="td-nr-legajo">{{ fila.nro_legajo }}</td>
             <td v-if="isAdminOrTecnologicoOrDireccion" class="fecha-columna">{{ fila.fecha_legajo }}</td>
+            <td v-if="isAdministracion" style="white-space: nowrap;">{{ fila.nombre_solicitante || '—' }}</td>
+            <td v-if="isAdministracion" style="white-space: nowrap;">{{ fila.area_tematica }}</td>
             <td v-if="isAdminOrTecnologicoOrDireccion">
               <template v-if="fila.dataServicio_completo && !fila.nro_legajo">
                 <div v-if="isAdministracion">
