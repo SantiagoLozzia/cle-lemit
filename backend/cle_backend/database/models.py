@@ -245,6 +245,8 @@ class SolicitudInterarea(models.Model):
     genera_informe_parcial = models.BooleanField(default=False)
     confirmado_ap = models.BooleanField(default=False)
     comentario_rechazo_ap = models.TextField(null=True, blank=True)
+    comentario_rechazo_informe_ap = models.TextField(null=True, blank=True)
+    comentario_rechazo_registros_ap = models.TextField(null=True, blank=True)
     tipo_rechazo_ap = models.CharField(
         max_length=20,
         choices=[('informe', 'Informe'), ('registros_ensayo', 'Registros de ensayo'), ('ambos', 'Ambos')],

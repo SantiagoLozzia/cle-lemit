@@ -1144,11 +1144,30 @@ class ConfirmarInterareaPrincipal(APIView):
 
 
 class CambiarTipoIA(APIView):
-    """Inter-área puede cambiar el tipo de su solicitud: parcial, resultado, complementario."""
-    permission_classes = [IsAuthenticated, IsAreaJefe]
+    """Cambia el tipo de una solicitud inter-área: parcial, resultado, complementario.
+
+    - El jefe del área principal puede hacerlo mientras Administración no haya subido el formato institucional.
+    - Después, solo Servicios Tecnológicos o Administración; se deshacen PDF y firmas, como en un rechazo.
+    """
+    permission_classes = [IsAuthenticated]
 
     def patch(self, request, nro_solicitud):
         solicitud = get_object_or_404(SolicitudInterarea, pk=nro_solicitud)
+        try:
+            perfil = request.user.userprofile
+        except AttributeError:
+            return Response({'error': 'Sin permisos.'}, status=status.HTTP_403_FORBIDDEN)
+        es_ap = perfil.rol == 'area_jefe' and perfil.area_tematica == solicitud.areaTematica_origen
+        es_st_admin = perfil.rol in ('servicios_tecnologicos', 'administracion')
+        if not (es_ap or es_st_admin):
+            return Response({'error': 'Solo el jefe del área principal, Servicios Tecnológicos o Administración pueden cambiar el tipo.'},
+                            status=status.HTTP_403_FORBIDDEN)
+        formato_subido = CicloInterarea.objects.filter(
+            nro_solicitudInterarea=solicitud).exclude(adjunto_informeServicio='').exclude(adjunto_informeServicio__isnull=True).exists()
+        if formato_subido and not es_st_admin:
+            return Response(
+                {'error': 'Administración ya subió el formato institucional. Pedile a Servicios Tecnológicos o a Administración que cambie el tipo.'},
+                status=status.HTTP_400_BAD_REQUEST)
         tipo = request.data.get('tipo', '').strip()
         if tipo not in ('parcial', 'resultado', 'complementario'):
             return Response({'error': 'Tipo inválido.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -1158,7 +1177,23 @@ class CambiarTipoIA(APIView):
                 {'error': 'La Orden de Servicio ya prevé un complementario del área.'},
                 status=status.HTTP_400_BAD_REQUEST)
         solicitud.tipo = tipo
+        # El circuito de revisión, PDF y firmas solo corresponde a los informes parciales
+        solicitud.genera_informe_parcial = (tipo == 'parcial')
         solicitud.save()
+        if formato_subido:
+            # Cambio posterior al formato institucional: se deshacen PDF y firmas (los Word se conservan)
+            for c in CicloInterarea.objects.filter(nro_solicitudInterarea=solicitud):
+                for campo in ('adjunto_firmado_area', 'adjunto_firmado_ap', 'adjunto_firmado_direccion', 'adjunto_informeServicio_pdf'):
+                    archivo = getattr(c, campo)
+                    if archivo:
+                        archivo.delete(save=False)
+                        setattr(c, campo, None)
+                c.pdf_confirmado_admin = False
+                c.firma_responsable_area = False
+                c.firma_responsable_ap = False
+                c.firma_direccion = False
+                c.revision_confirmada = False
+                c.save()
         _log(request, 'cambiar_tipo_ia',
              f'Tipo de inter-área #{nro_solicitud} cambiado a {tipo}',
              nro_circuito=solicitud.nro_circuito_id)
@@ -1187,8 +1222,10 @@ class RechazarInterareaPrincipal(APIView):
         solicitud.tipo_rechazo_ap = tipo
         if tipo in ('informe', 'ambos'):
             solicitud.estado_correc_informe = 'rechazado'
+            solicitud.comentario_rechazo_informe_ap = comentario
         if tipo in ('registros_ensayo', 'ambos'):
             solicitud.estado_correc_registros = 'rechazado'
+            solicitud.comentario_rechazo_registros_ap = comentario
         solicitud.save()
         _log(request, 'rechazar_interarea_principal',
              f'Área principal rechazó inter-área #{nro_solicitud} (tipo: {tipo}): {comentario}',
@@ -1468,6 +1505,13 @@ class SubirInformeServicioCiclo(APIView):
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         ciclo.adjunto_informeServicio = archivo
         ciclo.fecha_informeServicio = timezone.now().date()
+        # Un Word nuevo invalida el PDF y las firmas anteriores
+        for campo in ('adjunto_informeServicio_pdf', 'adjunto_firmado_area', 'adjunto_firmado_direccion'):
+            viejo = getattr(ciclo, campo)
+            if viejo:
+                viejo.delete(save=False)
+                setattr(ciclo, campo, None)
+        ciclo.pdf_confirmado_admin = False
         ciclo.revision_confirmada = False
         ciclo.firma_responsable_area = False
         ciclo.firma_direccion = False
@@ -1832,11 +1876,12 @@ class RechazarFirmaDireccionCiclo(APIView):
         ciclo.firma_responsable_area = False
         ciclo.revision_confirmada = False
 
-        # adjunto_informeServicio y adjunto_informeArea nunca se borran — el último informe con formato queda siempre
-        if destino == 'area':
-            for registro in ciclo.registros_ensayo.all():
-                registro.archivo.delete(save=False)
-                registro.delete()
+        # Informe del área, registros de ensayo y Word de Administración nunca se borran:
+        # el último archivo subido queda siempre disponible para corregirlo o reemplazarlo.
+
+        # Un solo rechazo activo: se limpia el del responsable de área si lo había
+        ciclo.nota_rechazo_area = None
+        ciclo.rechazo_area_destino = None
 
         # Guardar nota de rechazo y destino
         ciclo.nota_rechazo_direccion = nota
@@ -2411,12 +2456,14 @@ class RechazarFirmaResponsableAPCicloIA(APIView):
                 ciclo_ia.adjunto_informeServicio_pdf = None
             ciclo_ia.pdf_confirmado_admin = False
 
-            if destino == 'st':
-                # Volver a revisión ST: resetear confirmación
-                ciclo_ia.revision_confirmada = False
+            # Igual que el rechazo del responsable de área: se vuelve al paso del informe
+            # con formato, y las etapas posteriores (revisión, PDF, firmas) se reinician.
+            ciclo_ia.revision_confirmada = False
 
         ciclo_ia.nota_rechazo_area = nota
         ciclo_ia.rechazo_area_destino = destino
+        ciclo_ia.nota_rechazo_direccion = None
+        ciclo_ia.rechazo_destino = None
         ciclo_ia.save()
         if nota:
             CorreccionIA.objects.create(
@@ -2525,6 +2572,8 @@ class RechazarFirmaDireccionCicloIA(APIView):
 
         # adjunto_informeServicio y adjunto_informeArea nunca se borran — el último informe con formato queda siempre
 
+        ciclo_ia.nota_rechazo_area = None
+        ciclo_ia.rechazo_area_destino = None
         ciclo_ia.nota_rechazo_direccion = nota
         ciclo_ia.rechazo_destino = destino
         ciclo_ia.save()

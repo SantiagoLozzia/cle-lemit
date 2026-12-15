@@ -466,7 +466,8 @@
                   <div v-if="ia.estado_correc_informe === 'rechazado'" class="ia-estado" style="position:relative; display:inline-flex; align-items:center;" title="Informe rechazado — esperando corrección del inter-área">
                     <i class="bi bi-clock" style="color:#95a5a6"></i>
                     <i class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; z-index:10;"></i>
+                       style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; z-index:10;"
+                       @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Ver motivo del rechazo"></i>
                   </div>
                   <!-- Informe re-subido post-rechazo O informe subido sin revisar aún: botón para confirmar/rechazar SOLO el informe -->
                   <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && !ia.confirmado_ap && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado'" class="st-sd-cell ia-estado" @click.stop style="position:relative;">
@@ -507,14 +508,14 @@
                 </template>
                 <template v-else-if="esInterAreaDeIA(ia)">
                   <!-- Inter-área: ve qué hacer -->
-                  <div v-if="ia.estado_correc_informe === 'rechazado'" class="st-sd-cell ia-estado" @click.stop>
+                  <div v-if="ia.estado_correc_informe === 'rechazado' || iaRechazoHaciaArea(ultimoCicloIA(ia))" class="st-sd-cell ia-estado" @click.stop>
                     <button class="st-sd-trigger" style="border-color:#2b579a; color:#2b579a;"
                             @click.stop="togglePopupCorreccionIA(ia.id)" title="Ver / Reemplazar informe rechazado">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                     </button>
                     <i class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
-                       @click.stop="verComentarioRechazoIA(ia, 'informe')" title="Ver nota de rechazo"></i>
+                       @click.stop="ia.estado_correc_informe === 'rechazado' ? verComentarioRechazoIA(ia, 'informe') : verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                     <div v-if="popupCorreccionIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -120deg"
                            @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
@@ -651,6 +652,8 @@
                       />
                       <i v-if="ia.estado_correc_registros === 'rechazado'" class="bi bi-sticky-fill nota-correc ia-papelito"
                          @click.stop="verComentarioRechazoIA(ia, 'registros')" title="Registros rechazados — ver motivo"></i>
+                      <i v-else-if="iaRechazoHaciaArea(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc ia-papelito"
+                         @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Rechazado — ver motivo"></i>
                     </span>
                   </template>
                   <template v-else>
@@ -934,14 +937,14 @@
                     <i v-else class="bi bi-stopwatch"></i>
                   </template>
                   <!-- Con informe servicio, rechazado a administración por ST -->
-                  <template v-else-if="ultimoCicloIA(ia).adjunto_informeServicio && ultimoCicloIA(ia).rechazo_st_destino === 'administracion'">
+                  <template v-else-if="ultimoCicloIA(ia).adjunto_informeServicio && iaRechazoHaciaAdmin(ultimoCicloIA(ia))">
                     <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
-                      <button class="st-sd-trigger" @click.stop="togglePopupFormatoIA(ultimoCicloIA(ia).id)" title="Ver / Reemplazar informe IA (rechazado por ST)">
+                      <button class="st-sd-trigger" @click.stop="togglePopupFormatoIA(ultimoCicloIA(ia).id)" title="Ver / Reemplazar informe IA (rechazado)">
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                       </button>
                       <i class="bi bi-sticky-fill nota-correc"
                          style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
-                         @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
+                         @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                       <div v-if="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word IA">
                           <i class="bi bi-eye"></i>
@@ -957,9 +960,8 @@
                     </div>
                     <div v-else-if="isServiciosTecnologicos || isDireccion" style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
-                      <i class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; z-index:10;"
-                         @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
+                      <i class="bi bi-sticky-fill nota-correc ia-papelito-lado"
+                         @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                     </div>
                     <i v-else class="bi bi-stopwatch"></i>
                   </template>
@@ -968,8 +970,11 @@
                     <div style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-file-earmark-word" style="color:#2b579a; font-size:22px; cursor:pointer;"
                          @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA"></i>
-                      <i class="bi bi-check-circle-fill"
+                      <i v-if="!(iaRechazoHaciaST(ultimoCicloIA(ia)) || iaRechazoHaciaArea(ultimoCicloIA(ia)))" class="bi bi-check-circle-fill"
                          style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
+                      <i v-if="isAdminOrTecnologicoOrDireccion && (iaRechazoHaciaST(ultimoCicloIA(ia)) || iaRechazoHaciaArea(ultimoCicloIA(ia)))"
+                         class="bi bi-sticky-fill nota-correc ia-papelito-lado"
+                         @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                     </div>
                   </template>
                 </template>
@@ -1200,7 +1205,7 @@
             <td class="add-border-right">
               <!-- IA pipeline — siempre visible para el inter-área -->
               <div v-for="ia in iaVisiblesEnFila(fila)" :key="'st-ia-' + ia.id" class="ciclo-row" style="height:50px">
-                <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir && !ultimoCicloIA(ia).rechazo_st_destino">
+                <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir && !ultimoCicloIA(ia).rechazo_st_destino && !iaRechazoHaciaAdmin(ultimoCicloIA(ia)) && !iaRechazoHaciaArea(ultimoCicloIA(ia))">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)"
                             :title="ultimoCicloIA(ia).nota_rechazo_st ? 'Admin corrigió — revisar y confirmar' : 'Revisar informe IA'">
@@ -1216,6 +1221,8 @@
                       <i class="bi bi-sticky" style="font-size:13px;"></i>
                       <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:8px; font-weight:900;"></i>
                     </span>
+                    <i v-if="iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc ia-papelito-lado"
+                       @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                     <div v-if="popupSTIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
@@ -1228,7 +1235,19 @@
                       </div>
                     </div>
                   </div>
-                  <i v-else class="bi bi-stopwatch"></i>
+                  <span v-else class="ia-celda-papelito">
+                    <i class="bi bi-stopwatch"></i>
+                    <i v-if="(isAdministracion || isDireccion) && iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc ia-papelito"
+                       @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
+                  </span>
+                </template>
+                <!-- El documento volvió a Administración o al inter-área: ST espera -->
+                <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && (iaRechazoHaciaAdmin(ultimoCicloIA(ia)) || iaRechazoHaciaArea(ultimoCicloIA(ia)))">
+                  <span class="ia-celda-papelito">
+                    <i class="bi bi-stopwatch"></i>
+                    <i v-if="isAdminOrTecnologicoOrDireccion" class="bi bi-sticky-fill nota-correc ia-papelito"
+                       @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
+                  </span>
                 </template>
                 <template v-else-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).revision_confirmada">
                   <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;"
@@ -4518,6 +4537,8 @@
                     confirmado_ap: s.confirmado_ap,
                     tipo_rechazo_ap: s.tipo_rechazo_ap,
                     comentario_rechazo_ap: s.comentario_rechazo_ap,
+                    comentario_rechazo_informe_ap: s.comentario_rechazo_informe_ap,
+                    comentario_rechazo_registros_ap: s.comentario_rechazo_registros_ap,
                     estado_correc_informe: s.estado_correc_informe,
                     estado_correc_registros: s.estado_correc_registros,
                     tipo: s.tipo || 'parcial',
@@ -4543,6 +4564,8 @@
                       rechazo_st_destino: c.rechazo_st_destino,
                       nota_rechazo_area: c.nota_rechazo_area,
                       rechazo_area_destino: c.rechazo_area_destino,
+                      nota_rechazo_direccion: c.nota_rechazo_direccion || null,
+                      rechazo_destino: c.rechazo_destino || null,
                       historial_correcciones: c.historial_correcciones || [],
                     })),
                     servicio_solicitado: s.servicio_solicitado || [],
@@ -6275,10 +6298,25 @@
       const comentarioRechazoVer = ref('');
       const tipoRechazoVer = ref('');
 
-      const verComentarioRechazoIA = (ia) => {
-        comentarioRechazoVer.value = ia.comentario_rechazo_ap || '';
-        tipoRechazoVer.value = ia.tipo_rechazo_ap || '';
+      const verComentarioRechazoIA = (ia, tipo) => {
+        // Cada rechazo de la AP tiene su propio motivo (informe / registros)
+        const porTipo = tipo === 'registros' ? ia.comentario_rechazo_registros_ap
+          : tipo === 'informe' ? ia.comentario_rechazo_informe_ap : null;
+        comentarioRechazoVer.value = porTipo || ia.comentario_rechazo_ap || '';
+        tipoRechazoVer.value = tipo === 'registros' ? 'registros_ensayo' : tipo === 'informe' ? 'informe' : (ia.tipo_rechazo_ap || '');
         mostrarModalComentarioRechazo.value = true;
+      };
+
+      // Rechazos de un ciclo inter-área según a quién vuelve el documento
+      const iaRechazoHaciaAdmin = (c) => !!c && (c.rechazo_st_destino === 'administracion' || c.rechazo_area_destino === 'administracion' || c.rechazo_destino === 'administracion');
+      const iaRechazoHaciaST = (c) => !!c && (c.rechazo_area_destino === 'st' || c.rechazo_destino === 'st');
+      const iaRechazoHaciaArea = (c) => !!c && (c.rechazo_st_destino === 'area' || c.rechazo_area_destino === 'area' || c.rechazo_destino === 'area');
+      // Abre la nota del rechazo vigente (Dirección > responsable de área > ST)
+      const verRechazoCiclo = (c) => {
+        if (!c) return;
+        if (c.rechazo_destino && c.nota_rechazo_direccion) abrirModalVerRechazo(c);
+        else if (c.rechazo_area_destino && c.nota_rechazo_area) abrirModalVerRechazoArea(c);
+        else abrirModalVerRechazoST(c);
       };
 
       const cerrarModalComentarioRechazo = () => {
@@ -7688,6 +7726,10 @@
         mostrarModalComentarioRechazo,
         cerrarModalComentarioRechazo,
         verComentarioRechazoIA,
+        iaRechazoHaciaAdmin,
+        iaRechazoHaciaST,
+        iaRechazoHaciaArea,
+        verRechazoCiclo,
         comentarioRechazoVer,
         tipoRechazoVer,
         eliminarAdjuntoInformeInterarea,
