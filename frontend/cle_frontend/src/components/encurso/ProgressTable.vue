@@ -5316,7 +5316,7 @@
           const res = await api.get(`/encurso/preview_ordenservicio/${fila.nro_circuito}/`);
           const d = res.data;
           fechaOS.value = d.fecha_ordenServicio;
-          areaOS.value = d.area_tematica;
+          areaOS.value = formatAreaTematica(d.area_tematica);
           legajoOS.value = d.nro_legajo;
           rangosOS.value = d.rangos_laboratorios;
           plazoOS.value = d.plazo_estimado;
