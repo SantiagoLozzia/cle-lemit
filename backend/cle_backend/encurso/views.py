@@ -195,7 +195,7 @@ class NrosPresupuestoEnEspera(APIView):
         # Filtrar los presupuestos con estado 'en_espera'
         numeros_presupuesto = Presupuesto.objects.filter(estado_presupuesto='en_espera') \
             .annotate(nombre_solicitante=F('nro_solicitante__nombre_solicitante')) \
-            .values('nro_presupuesto', 'nombre_solicitante') \
+            .values('nro_presupuesto', 'nombre_solicitante', 'area_tematica') \
             .order_by('nro_presupuesto')
 
         data = list(numeros_presupuesto)
