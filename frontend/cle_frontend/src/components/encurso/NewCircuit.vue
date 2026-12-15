@@ -72,7 +72,7 @@
                               :disabled="!(nuevoDataServicio.plazo_estimado > 1)" @click="cambiarEntero('plazo_estimado', -1, 'plazo')">−</button>
                       <input id="plazo_estimado" type="number" min="1" step="1" inputmode="numeric"
                              class="nc-stepper-input"
-                             :value="nuevoDataServicio.plazo_estimado ?? ''"
+                             :value="nuevoDataServicio.plazo_estimado ?? ''" placeholder="Ej. 10"
                              @keydown="bloquearNoNumericos"
                              @input="onEnteroInput('plazo_estimado', $event); erroresDS.plazo = null"
                              @blur="onEnteroBlur('plazo_estimado')" />
@@ -91,7 +91,7 @@
                               :disabled="!(nuevoDataServicio.cant_numLabs > 1)" @click="cambiarEntero('cant_numLabs', -1, 'cant_numLabs')">−</button>
                       <input id="cant_numLabs" type="number" min="1" step="1" inputmode="numeric"
                              class="nc-stepper-input"
-                             :value="nuevoDataServicio.cant_numLabs ?? ''"
+                             :value="nuevoDataServicio.cant_numLabs ?? ''" placeholder="Ej. 3"
                              @keydown="bloquearNoNumericos"
                              @input="onEnteroInput('cant_numLabs', $event); erroresDS.cant_numLabs = null"
                              @blur="onEnteroBlur('cant_numLabs')" />
@@ -179,15 +179,15 @@
         <div class="modal-dialog">
           <div class="modal-content">
             <div class="modal-header">
-              <h4 class="modal-title">¿Descartar los datos?</h4>
+              <h4 class="modal-title">Hay cambios sin guardar</h4>
               <button type="button" class="btn-close" @click="mostrarConfirmDescartar = false" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-              <p class="mb-0" style="font-size:14px; color:#444;">Ya cargaste información en el formulario. Si salís ahora, se va a perder.</p>
+              <p class="mb-0" style="font-size:14px; color:#444;">Si salís ahora, se pierde lo que cargaste.</p>
             </div>
             <div class="nc-footer">
-              <button type="button" class="btn-modal-secundario" @click="mostrarConfirmDescartar = false">Seguir editando</button>
-              <button type="button" class="btn-modal-confirmar" @click="descartar">Descartar</button>
+              <button type="button" class="btn-modal-secundario nc-btn-descartar" @click="descartar">Descartar</button>
+              <button ref="btnSeguirEditando" type="button" class="btn-modal-confirmar" @click="mostrarConfirmDescartar = false">Seguir editando</button>
             </div>
           </div>
         </div>
@@ -238,6 +238,7 @@ export default {
     const nuevoDataServicio = ref(nuevoForm(null));
     const mostrarModal = ref(false);
     const mostrarConfirmDescartar = ref(false);
+    const btnSeguirEditando = ref(null);
     const showSuccessAlert = ref(false);
     const erroresDS = ref({});
     const guardando = ref(false);
@@ -501,7 +502,12 @@ export default {
 
     const intentarCerrar = () => {
       if (guardando.value) return;
-      if (hayCambios.value) { mostrarConfirmDescartar.value = true; return; }
+      if (hayCambios.value) {
+        mostrarConfirmDescartar.value = true;
+        // Foco en la opción segura: un Enter sin pensar no pierde el formulario
+        nextTick(() => { if (btnSeguirEditando.value) btnSeguirEditando.value.focus(); });
+        return;
+      }
       cerrarModal();
     };
 
@@ -579,7 +585,7 @@ export default {
     onMounted(fetchCatalogoConceptos);
 
     return {
-      nuevoDataServicio, mostrarModal, mostrarConfirmDescartar, showSuccessAlert,
+      nuevoDataServicio, mostrarModal, mostrarConfirmDescartar, btnSeguirEditando, showSuccessAlert,
       erroresDS, guardando, errorGuardar, presInputRef, fechaVisible,
       sugerencias, cargandoPres, errorPres, busquedaPres, presElegido, listaPresAbierta, presActivo,
       presFiltrados, formatArea, abrirListaPres, cerrarListaPres, onInputPres, elegirPres, onKeyPres,
@@ -643,11 +649,16 @@ export default {
   font-size: 0.9rem; color: #212529; background: transparent;
 }
 .nc-step {
-  width: 38px; border: none; background: #f4f6f8; color: #026290;
-  font-size: 1.1rem; line-height: 1; cursor: pointer; transition: background 0.15s;
+  width: 38px; border: none; background: #eef1f4; color: #026290;
+  font-size: 1.2rem; font-weight: 600; line-height: 1; cursor: pointer; transition: background 0.15s;
 }
-.nc-step:hover:not(:disabled) { background: #e6ecf1; }
-.nc-step:disabled { color: #b4bbc2; cursor: not-allowed; }
+.nc-step:first-child { border-right: 1px solid #ced4da; }
+.nc-step:last-child { border-left: 1px solid #ced4da; }
+.nc-step:hover:not(:disabled) { background: #dfe6ec; }
+.nc-step:disabled { color: #9aa4ad; cursor: not-allowed; }
+.nc-stepper-input::placeholder { color: #b4bbc2; opacity: 1; font-size: 0.82rem; }
+.nc-btn-descartar { color: #b02a37; border-color: #e3b4b9; }
+.nc-btn-descartar:hover:not(:disabled) { border-color: #b02a37; background: #fdf3f4; }
 
 .nc-combo { position: relative; }
 .nc-list {
