@@ -2030,66 +2030,61 @@
           </div>
           <div class="modal-body">
             <form class="was-validated">
-              <div class="mb-3">
-                <label class="form-label">Fecha:</label>
-                <input v-model="fechaOS" type="date" readonly class="form-control" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Área Temática:</label>
-                <input v-model="areaOS" type="text" readonly class="form-control" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">N° Legajo:</label>
-                <input v-model="legajoOS" type="text" readonly class="form-control" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Números de Laboratorio:</label>
-                <input v-model="rangosOS" type="text" readonly class="form-control" required />
-                <div v-if="osModificadaActual && nuevoRangoOS" class="mt-1">
-                  <span style="background:#fff3cd; border:1px solid #ffc107; padding:2px 10px; border-radius:4px; font-size:13px; font-weight:600;">
-                    Nuevo: {{ nuevoRangoOS }}
-                  </span>
+              <!-- Datos de la OS: solo lectura, como texto plano -->
+              <div class="os-datos">
+                <div class="os-dato">
+                  <span class="os-dato-label">Fecha</span>
+                  <span class="os-dato-valor">{{ fechaOS ? formatDate(fechaOS) : '—' }}</span>
                 </div>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Plazo Estimado:</label>
-                <input v-model="plazoOS" type="text" readonly class="form-control" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Solicitante:</label>
-                <input v-model="solicitanteOS" type="text" readonly class="form-control" required />
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Servicios Solicitados:</label>
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th style="text-align:left;">Servicio</th>
-                      <th style="text-align:center;">Cantidad</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="(servicio, index) in servicioOS" :key="index"
-                        :style="servicio.es_adicional ? 'background:#fff3cd; font-weight:600;' : ''">
-                      <td style="text-align:left;">
-                        {{ servicio.servicio }}
-                        <span v-if="servicio.es_adicional" style="font-size:10px; background:#ffc107; color:#000; padding:1px 5px; border-radius:4px; margin-left:4px;">Nuevo</span>
-                      </td>
-                      <td>{{ servicio.cant }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Muestras:</label>
-                <input v-model="muestrasOS" type="text" readonly class="form-control" required />
+                <div class="os-dato">
+                  <span class="os-dato-label">Área temática</span>
+                  <span class="os-dato-valor">{{ areaOS || '—' }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">N° de legajo</span>
+                  <span class="os-dato-valor">{{ legajoOS || '—' }}</span>
+                </div>
+                <div class="os-dato">
+                  <span class="os-dato-label">Plazo estimado</span>
+                  <span class="os-dato-valor">{{ plazoOS ? plazoOS + ' días' : '—' }}</span>
+                </div>
+                <div class="os-dato os-dato--full">
+                  <span class="os-dato-label">Números de laboratorio</span>
+                  <span class="os-dato-valor">{{ rangosOS || '—' }}</span>
+                  <span v-if="osModificadaActual && nuevoRangoOS" class="os-dato-nuevo">Nuevo: {{ nuevoRangoOS }}</span>
+                </div>
+                <div class="os-dato os-dato--full">
+                  <span class="os-dato-label">Solicitante</span>
+                  <span class="os-dato-valor">{{ solicitanteOS || '—' }}</span>
+                </div>
+                <div class="os-dato os-dato--full">
+                  <span class="os-dato-label">Servicios solicitados</span>
+                  <table class="os-serv-table">
+                    <thead>
+                      <tr><th>Servicio</th><th class="os-serv-cant">Cantidad</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(servicio, index) in servicioOS" :key="index" :class="{ 'os-serv-nuevo': servicio.es_adicional }">
+                        <td>
+                          {{ servicio.servicio }}
+                          <span v-if="servicio.es_adicional" class="os-serv-tag">Nuevo</span>
+                        </td>
+                        <td class="os-serv-cant">{{ servicio.cant }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="os-dato os-dato--full">
+                  <span class="os-dato-label">Muestras</span>
+                  <span class="os-dato-valor">{{ muestrasOS || '—' }}</span>
+                </div>
               </div>
 
               <!-- Cantidad y tipo de informes del área — solo ST -->
-              <div v-if="isServiciosTecnologicos" class="os-informes mb-3 mt-2">
-                <hr class="my-3">
+              <div v-if="isServiciosTecnologicos" class="os-informes mt-3">
                 <div class="os-inf-title">Cantidad y tipo de informes del área</div>
                 <div class="os-inf-sub">Plazos de entrega en días</div>
+                <div class="os-edit-hint"><i class="bi bi-pencil"></i>Esta sección es editable{{ osReadOnly ? '. Los cambios se aplican al presionar «Guardar cambios».' : '.' }}</div>
 
                 <div class="os-inf-row os-inf-row--first">
                   <span class="os-inf-text">Máximo de parciales</span>
@@ -2132,13 +2127,6 @@
                 <div v-if="osCantParciales > 0" class="os-info"><i class="bi bi-info-circle"></i>Con parciales, el complementario cierra el servicio y el informe final no se usa.</div>
 
                 <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
-
-                <!-- Guardar config (solo modo lectura / OS ya creada) -->
-                <div v-if="osReadOnly" class="mt-2">
-                  <button type="button" class="btn btn-sm btn-outline-primary no-print" :disabled="!!osConfigError" @click="guardarConfigParciales">
-                    <i class="bi bi-save me-1"></i>Guardar
-                  </button>
-                </div>
               </div>
             </form>
           </div>
@@ -2162,11 +2150,43 @@
           <div v-if="osReadOnly" class="modal-footer-a4 no-print">
             <div style="flex:1"></div>
             <button v-if="osModificadaActual" type="button" class="btn btn-primary" @click="aceptarOrdenServicio">Aceptar cambios</button>
-            <button v-if="!osModificadaActual" type="button" class="btn btn-secondary" @click="cerrarModalCrearOrdenServicio">Cerrar</button>
+            <button v-if="!osModificadaActual" type="button" class="btn-modal-secundario" @click="cerrarModalCrearOrdenServicio">Cerrar</button>
+            <button v-if="!osModificadaActual && isServiciosTecnologicos" type="button" class="btn-modal-archivar ms-2"
+                    :disabled="!osConfigModificada || !!osConfigError"
+                    :title="osConfigError || (osConfigModificada ? '' : 'No hay cambios para guardar')"
+                    @click="mostrarConfirmarConfigOS = true">Guardar cambios</button>
           </div>
           <div v-else class="modal-footer">
             <button type="button" class="btn btn-primary" :disabled="!!osConfigError" @click="crearOrdenServicio">Confirmar</button>
             <button type="button" class="btn btn-secondary" @click="cerrarModalCrearOrdenServicio">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" :class="{ 'show': mostrarConfirmarConfigOS }" id="mostrarConfirmarConfigOS">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header" style="border-bottom: 2px solid #026290;">
+            <h4 class="modal-title">Confirmar cambios en la Orden de Servicio N°{{ nroOS }}</h4>
+            <button type="button" class="btn-close" @click="mostrarConfirmarConfigOS = false"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-3" style="font-size:14px; color:#444;">¿Estás seguro de que querés guardar estos cambios?</p>
+            <table class="os-resumen-table">
+              <thead><tr><th>Campo</th><th>Antes</th><th>Ahora</th></tr></thead>
+              <tbody>
+                <tr v-for="c in osResumenCambios" :key="c.campo">
+                  <td>{{ c.campo }}</td>
+                  <td class="os-resumen-antes">{{ c.antes }}</td>
+                  <td class="os-resumen-ahora">{{ c.despues }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="mostrarConfirmarConfigOS = false">Volver</button>
+            <button type="button" class="btn-modal-archivar" @click="guardarConfigParciales">Confirmar y guardar</button>
           </div>
         </div>
       </div>
@@ -5331,6 +5351,33 @@
         if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
       };
 
+      // Cambios pendientes de guardar (solo OS ya creada)
+      const osConfigInicial = ref(null);
+      const mostrarConfirmarConfigOS = ref(false);
+      const osConfigModificada = computed(() => {
+        if (!osReadOnly.value || !osConfigInicial.value) return false;
+        return JSON.stringify(payloadConfigParciales()) !== JSON.stringify(osConfigInicial.value);
+      });
+      const osResumenCambios = computed(() => {
+        const ini = osConfigInicial.value;
+        if (!ini) return [];
+        const act = payloadConfigParciales();
+        const dias = v => (v ? `${v} días` : '—');
+        const comp = p => (p.max_parciales ? (p.tiene_complementario_area ? 'Sí' : 'No') : 'No aplica');
+        const out = [];
+        const nIni = ini.max_parciales || 0, nAct = act.max_parciales || 0;
+        if (nIni !== nAct) out.push({ campo: 'Máximo de parciales', antes: nIni, despues: nAct });
+        for (let i = 0; i < Math.max(nIni, nAct); i++) {
+          const a = i < nIni ? dias(ini.plazos_parciales[i]) : '—';
+          const d = i < nAct ? dias(act.plazos_parciales[i]) : 'se elimina';
+          if (a !== d) out.push({ campo: `Parcial ${i + 1}`, antes: a, despues: d });
+        }
+        if (comp(ini) !== comp(act)) out.push({ campo: 'Complementario del área', antes: comp(ini), despues: comp(act) });
+        if (dias(ini.plazo_complementario) !== dias(act.plazo_complementario)) out.push({ campo: 'Plazo complementario', antes: dias(ini.plazo_complementario), despues: dias(act.plazo_complementario) });
+        if (dias(ini.plazo_final) !== dias(act.plazo_final)) out.push({ campo: 'Plazo del informe final', antes: dias(ini.plazo_final), despues: dias(act.plazo_final) });
+        return out;
+      });
+
       const osConfigError = computed(() => {
         if (!isServiciosTecnologicos.value) return '';
         const n = osCantParciales.value;
@@ -5349,7 +5396,7 @@
         const n = osCantParciales.value;
         return {
           max_parciales: n || null,
-          plazos_parciales: (osPlazosArr.value || []).slice(0, n).map(v => v || 0),
+          plazos_parciales: Array.from({ length: n }, (_, i) => (osPlazosArr.value || [])[i] || 0),
           tiene_complementario_area: n > 0 && osTieneComplementario.value === 1 ? 1 : 0,
           plazo_complementario: n > 0 && osTieneComplementario.value === 1 ? (osPlazoComplementario.value || null) : null,
           plazo_final: n > 0 ? null : (osPlazoFinal.value || null),
@@ -5395,6 +5442,8 @@
         osTieneComplementario.value = null;
         osPlazoComplementario.value = null;
         osPlazoFinal.value = null;
+        osConfigInicial.value = null;
+        mostrarConfirmarConfigOS.value = false;
       };
 
       const aceptarOrdenServicio = () => {
@@ -5456,6 +5505,7 @@
               osPlazoComplementario.value = plazo_complementario || null;
               osPlazoFinal.value = plazo_final || null;
               osReadOnly.value = true;
+              osConfigInicial.value = payloadConfigParciales();
               // Guardar si la OS está modificada: el área DEBE aceptar explícitamente
               osModificadaActual.value = !!(fila.os_modificada && (isAreaJefe.value || isAreaStandard.value));
               osFilaActual.value = fila;
@@ -5486,12 +5536,16 @@
         const nro_circuito = osCircuitoActual.value;
         if (!nro_circuito || osConfigError.value) return;
         try {
-          await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, payloadConfigParciales());
+          const payload = payloadConfigParciales();
+          await api.patch(`/encurso/orden/${nro_circuito}/config_parciales/`, payload);
+          osConfigInicial.value = payload;
+          mostrarConfirmarConfigOS.value = false;
           fetchData();
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 2000);
         } catch (e) {
           console.error('Error guardando config parciales:', e);
+          mostrarConfirmarConfigOS.value = false;
           showErrorAlert.value = true;
           setTimeout(() => { showErrorAlert.value = false; }, 4000);
         }
@@ -7495,6 +7549,9 @@
         osPlazoFinal,
         osCantParciales,
         osConfigError,
+        osConfigModificada,
+        osResumenCambios,
+        mostrarConfirmarConfigOS,
         cambiarParcialesOS,
         bloquearNoNumericosOS,
         sincronizarPlazosOS,
@@ -7764,6 +7821,28 @@
 </script>
   
 <style scoped>
+
+/* OS — datos en texto plano */
+.os-datos { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; background:#f7f8fa; border-radius:8px; padding:16px 18px; text-align:left; }
+.os-dato { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.os-dato--full { grid-column:1 / -1; }
+.os-dato-label { font-size:12px; color:#6b7a8a; }
+.os-dato-valor { font-size:14.5px; color:#212529; word-break:break-word; }
+.os-dato-nuevo { align-self:flex-start; margin-top:4px; background:#fff3cd; border:1px solid #ffc107; padding:1px 10px; border-radius:4px; font-size:12.5px; font-weight:600; }
+.os-serv-table { width:100%; border-collapse:collapse; margin-top:4px; font-size:14px; }
+.os-serv-table th { font-size:12px; font-weight:500; color:#6b7a8a; text-align:left; padding:4px 0; border-bottom:1px solid #dde2e7; }
+.os-serv-table td { padding:6px 0; border-bottom:1px solid #e9ecef; }
+.os-serv-table .os-serv-cant { text-align:center; width:90px; }
+.os-serv-nuevo td { background:#fff3cd; font-weight:600; }
+.os-serv-tag { font-size:10px; background:#ffc107; color:#000; padding:1px 5px; border-radius:4px; margin-left:4px; }
+.os-informes { border:1px solid #cfd8e0; border-radius:10px; padding:16px 18px 10px; background:#fff; text-align:left; }
+.os-informes .os-edit-hint { display:flex; align-items:center; gap:6px; font-size:.8rem; color:#026290; margin:2px 0 8px; }
+.os-resumen-table { width:100%; border-collapse:collapse; font-size:14px; }
+.os-resumen-table th { font-size:12px; font-weight:500; color:#6b7a8a; text-align:left; padding:4px 8px; border-bottom:1px solid #dde2e7; }
+.os-resumen-table td { padding:7px 8px; border-bottom:1px solid #eef0f2; }
+.os-resumen-antes { color:#8a939b; text-decoration:line-through; }
+.os-resumen-ahora { color:#026290; font-weight:600; }
+
 
 /* OS — Cantidad y tipo de informes del área */
 .os-informes .os-inf-title { font-weight:600; font-size:1rem; color:#212529; }
