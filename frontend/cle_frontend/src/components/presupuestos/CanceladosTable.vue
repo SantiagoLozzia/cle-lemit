@@ -44,7 +44,7 @@
               </button>
             </td>
             <td>
-              <button @click="reactivarPresupuesto(presupuesto)" class="btn btn-sm btn-outline-success" title="Reactivar presupuesto">
+              <button @click="abrirModalReactivar(presupuesto)" class="btn btn-sm btn-outline-success" title="Reactivar presupuesto">
                 <i class="bi bi-arrow-counterclockwise"></i>
               </button>
             </td>
@@ -199,6 +199,33 @@
       </div>
     </div>
 
+  <!-- Modal Reactivar Presupuesto -->
+  <div class="modal" :class="{ 'show': mostrarModalReactivar }" @click.self="cerrarModalReactivar">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header" style="border-bottom: 2px solid #026290;">
+          <h4 class="modal-title"><i class="bi bi-arrow-counterclockwise me-2" style="color:#026290;"></i>Reactivar Presupuesto N° {{ presupuestoAReactivar?.nro_presupuesto }}</h4>
+          <button type="button" class="btn-close" @click="cerrarModalReactivar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2" style="font-size:14px; color:#444;">
+            ¿Querés volver este presupuesto al estado <strong>Nuevo</strong>?
+          </p>
+          <p class="text-muted mb-0" style="font-size:0.78rem;">
+            <i class="bi bi-info-circle me-1"></i>El presupuesto volverá a la solapa <strong>Nuevos</strong>.
+          </p>
+        </div>
+        <div class="modal-footer gap-2">
+          <button @click="cerrarModalReactivar" class="btn-modal-secundario" :disabled="reactivando">Cancelar</button>
+          <button @click="confirmarReactivar" class="btn-modal-confirmar" :disabled="reactivando">
+            <span v-if="reactivando" class="spinner-border spinner-border-sm me-1"></span>
+            Reactivar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </template>
 
 <script>
@@ -343,17 +370,36 @@ export default {
           }
       };
 
-      const reactivarPresupuesto = async (presupuesto) => {
-          if (!confirm(`¿Reactivar el presupuesto N° ${presupuesto.nro_presupuesto}? Volverá a la solapa Nuevos.`)) return;
+      const mostrarModalReactivar = ref(false);
+      const presupuestoAReactivar = ref(null);
+      const reactivando = ref(false);
+
+      const abrirModalReactivar = (presupuesto) => {
+          presupuestoAReactivar.value = presupuesto;
+          mostrarModalReactivar.value = true;
+      };
+
+      const cerrarModalReactivar = () => {
+          if (reactivando.value) return;
+          mostrarModalReactivar.value = false;
+          presupuestoAReactivar.value = null;
+      };
+
+      const confirmarReactivar = async () => {
+          if (!presupuestoAReactivar.value) return;
+          reactivando.value = true;
           try {
-              const response = await api.put(`/presupuestos/actualizar_estado/${presupuesto.nro_presupuesto}/`, {
+              const response = await api.put(`/presupuestos/actualizar_estado/${presupuestoAReactivar.value.nro_presupuesto}/`, {
                   estado_presupuesto: 'en_espera',
               });
               if (response.status === 200) {
-                  fetchPresupuestos();
+                  await fetchPresupuestos();
               }
+              reactivando.value = false;
+              cerrarModalReactivar();
           } catch (error) {
               console.error('Error al reactivar el presupuesto:', error);
+              reactivando.value = false;
           }
       };
 
@@ -388,7 +434,12 @@ export default {
         cerrarModalPresupuesto,
         imprimirPresupuesto,
         abrirPresupuesto,
-        reactivarPresupuesto,
+        mostrarModalReactivar,
+        presupuestoAReactivar,
+        reactivando,
+        abrirModalReactivar,
+        cerrarModalReactivar,
+        confirmarReactivar,
       };
   }
 };
@@ -493,4 +544,10 @@ export default {
 .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
 .pres-icon-btn:hover { background: #026290; color: white; }
 .presupuestos-table th { font-size: 0.95rem; }
+.btn-modal-confirmar { background: #026290; color: #fff; border: none; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; transition: background 0.15s; }
+.btn-modal-confirmar:hover { background: #014f73; }
+.btn-modal-confirmar:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-modal-secundario { background: #fff; color: #444; border: 1.5px solid #ccc; border-radius: 6px; padding: 7px 18px; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; transition: border-color 0.15s, background 0.15s; }
+.btn-modal-secundario:hover { border-color: #888; background: #f8f9fa; }
+.btn-modal-secundario:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>

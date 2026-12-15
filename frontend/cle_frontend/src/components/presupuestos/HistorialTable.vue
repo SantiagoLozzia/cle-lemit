@@ -1,17 +1,20 @@
 <template>
   <div>
     <!-- Barra de filtros -->
-    <div class="filter-bar histo-bar">
-      <div class="histo-field">
-        <span class="histo-label">Nro</span>
-        <input v-model="filtros.nro" type="number" placeholder="Ej: 42" class="filter-text" style="width:90px">
-      </div>
-      <div class="histo-field">
-        <span class="histo-label">Solicitante</span>
-        <input v-model="filtros.solicitante" type="text" placeholder="Nombre empresa..." class="filter-text" style="min-width:180px">
-      </div>
-      <div class="histo-field">
-        <span class="histo-label">Período</span>
+    <div class="filter-bar">
+      <div class="toolbar-filtros">
+        <input v-model="filtros.nro" type="number" placeholder="N° presupuesto" class="filter-text" style="width:140px">
+        <input v-model="filtros.solicitante" type="text" placeholder="Buscar solicitante..." class="filter-text" style="min-width:200px">
+        <select v-model="filtros.area" class="filter-ctrl">
+          <option value="">Todas las áreas</option>
+          <option v-for="area in AREAS_TEMATICAS" :key="area.value" :value="area.value">{{ area.label }}</option>
+        </select>
+        <select v-model="filtros.estado" class="filter-ctrl">
+          <option value="">Todos los estados</option>
+          <option value="en_espera">Nuevo</option>
+          <option value="aceptado">Aceptado</option>
+          <option value="descartado">Descartado</option>
+        </select>
         <div class="filter-date-range">
           <span class="fdr-label">Desde</span>
           <input type="date" v-model="filtros.desde" class="fdr-input">
@@ -19,25 +22,7 @@
           <span class="fdr-label">Hasta</span>
           <input type="date" v-model="filtros.hasta" class="fdr-input">
         </div>
-      </div>
-      <div class="histo-field">
-        <span class="histo-label">Área</span>
-        <select v-model="filtros.area" class="filter-ctrl">
-          <option value="">Todas</option>
-          <option v-for="area in AREAS_TEMATICAS" :key="area.value" :value="area.value">{{ area.label }}</option>
-        </select>
-      </div>
-      <div class="histo-field">
-        <span class="histo-label">Estado</span>
-        <select v-model="filtros.estado" class="filter-ctrl">
-          <option value="">Todos</option>
-          <option value="en_espera">Nuevo</option>
-          <option value="aceptado">Aceptado</option>
-          <option value="descartado">Descartado</option>
-        </select>
-      </div>
-      <div class="histo-field histo-actions">
-        <button @click="buscar" class="btn btn-primary" style="height:34px; font-size:0.84rem; padding:0 16px;" :disabled="cargando">
+        <button @click="buscar" class="btn-buscar" :disabled="cargando">
           <span v-if="cargando" class="spinner-border spinner-border-sm me-1"></span>
           Buscar
         </button>
@@ -371,22 +356,22 @@ export default {
   font-weight: 700;
   background-color: #f0f0f0;
 }
-.filter-bar { display: flex; align-items: center; gap: 8px; padding: 16px 0 10px; flex-wrap: wrap; }
-.filter-ctrl { height: 34px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
+.filter-bar { display: flex; align-items: center; padding: 16px 0 10px; }
+.toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-ctrl { height: 36px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
 .filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-.filter-text { height: 34px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
+.filter-text { height: 36px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
 .filter-text:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-.filter-date-range { display: flex; align-items: center; height: 34px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
+.filter-date-range { display: flex; align-items: center; height: 36px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
 .filter-date-range:focus-within { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
 .fdr-label { font-size: 0.78rem; color: #6c757d; white-space: nowrap; user-select: none; }
 .fdr-sep { width: 1px; height: 55%; background: #ced4da; flex-shrink: 0; }
 .fdr-input { border: none; outline: none; font-size: 0.83rem; color: #495057; background: transparent; height: 100%; padding: 0; min-width: 110px; }
-.filter-clear { height: 34px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
+.filter-clear { height: 36px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
 .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
-.histo-bar { align-items: flex-end; }
-.histo-field { display: flex; flex-direction: column; gap: 4px; }
-.histo-label { font-size: 0.75rem; color: #6c757d; white-space: nowrap; }
-.histo-actions { flex-direction: row; align-items: center; gap: 6px; }
+.btn-buscar { height: 36px; padding: 0 18px; border: none; border-radius: 6px; font-size: 0.84rem; font-weight: 600; background: #026290; color: #fff; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; transition: background 0.15s; }
+.btn-buscar:hover { background: #014f73; }
+.btn-buscar:disabled { opacity: 0.5; cursor: not-allowed; }
 .pres-icon-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #026290; background: white; color: #026290; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: background 0.15s, color 0.15s; }
 .pres-icon-btn:hover { background: #026290; color: white; }
 .table th { font-size: 0.95rem; }
