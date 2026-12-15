@@ -66,30 +66,37 @@
 
                 <div class="mb-3">
                   <label for="plazo_estimado" class="form-label text-left">Plazo Estimado <span class="nc-req">*</span></label>
-                  <div class="nc-unit-wrap">
-                    <input id="plazo_estimado" type="number" min="1" step="1" inputmode="numeric"
-                           class="nc-input nc-input-num" :class="{ 'nc-invalid': erroresDS.plazo }"
-                           :value="nuevoDataServicio.plazo_estimado ?? ''"
-                           @keydown="bloquearNoNumericos"
-                           @input="onEnteroInput('plazo_estimado', $event); erroresDS.plazo = null"
-                           @blur="onEnteroBlur('plazo_estimado')" />
-                    <span class="nc-unit">días</span>
+                  <div class="nc-stepper-row">
+                    <div class="nc-stepper" :class="{ 'nc-invalid': erroresDS.plazo }">
+                      <button type="button" class="nc-step" tabindex="-1" aria-label="Disminuir"
+                              :disabled="!(nuevoDataServicio.plazo_estimado > 1)" @click="cambiarEntero('plazo_estimado', -1, 'plazo')">−</button>
+                      <input id="plazo_estimado" type="number" min="1" step="1" inputmode="numeric"
+                             class="nc-stepper-input"
+                             :value="nuevoDataServicio.plazo_estimado ?? ''"
+                             @keydown="bloquearNoNumericos"
+                             @input="onEnteroInput('plazo_estimado', $event); erroresDS.plazo = null"
+                             @blur="onEnteroBlur('plazo_estimado')" />
+                      <button type="button" class="nc-step" tabindex="-1" aria-label="Aumentar" @click="cambiarEntero('plazo_estimado', 1, 'plazo')">+</button>
+                    </div>
+                    <span class="nc-unit-out">días</span>
                   </div>
                   <div v-if="erroresDS.plazo" class="nc-error">{{ erroresDS.plazo }}</div>
                 </div>
 
                 <div class="mb-3">
                   <label for="cant_numLabs" class="form-label text-left">Cantidad N° Laboratorios <span class="nc-req">*</span></label>
-                  <div class="nc-stepper" :class="{ 'nc-invalid': erroresDS.cant_numLabs }">
-                    <button type="button" class="nc-step" tabindex="-1" aria-label="Disminuir"
-                            :disabled="!(nuevoDataServicio.cant_numLabs > 1)" @click="cambiarLabs(-1)">−</button>
-                    <input id="cant_numLabs" type="number" min="1" step="1" inputmode="numeric"
-                           class="nc-stepper-input"
-                           :value="nuevoDataServicio.cant_numLabs ?? ''"
-                           @keydown="bloquearNoNumericos"
-                           @input="onEnteroInput('cant_numLabs', $event); erroresDS.cant_numLabs = null"
-                           @blur="onEnteroBlur('cant_numLabs')" />
-                    <button type="button" class="nc-step" tabindex="-1" aria-label="Aumentar" @click="cambiarLabs(1)">+</button>
+                  <div class="nc-stepper-row">
+                    <div class="nc-stepper" :class="{ 'nc-invalid': erroresDS.cant_numLabs }">
+                      <button type="button" class="nc-step" tabindex="-1" aria-label="Disminuir"
+                              :disabled="!(nuevoDataServicio.cant_numLabs > 1)" @click="cambiarEntero('cant_numLabs', -1, 'cant_numLabs')">−</button>
+                      <input id="cant_numLabs" type="number" min="1" step="1" inputmode="numeric"
+                             class="nc-stepper-input"
+                             :value="nuevoDataServicio.cant_numLabs ?? ''"
+                             @keydown="bloquearNoNumericos"
+                             @input="onEnteroInput('cant_numLabs', $event); erroresDS.cant_numLabs = null"
+                             @blur="onEnteroBlur('cant_numLabs')" />
+                      <button type="button" class="nc-step" tabindex="-1" aria-label="Aumentar" @click="cambiarEntero('cant_numLabs', 1, 'cant_numLabs')">+</button>
+                    </div>
                   </div>
                   <div v-if="erroresDS.cant_numLabs" class="nc-error">{{ erroresDS.cant_numLabs }}</div>
                 </div>
@@ -397,10 +404,10 @@ export default {
       const v = nuevoDataServicio.value[campo];
       if (v !== null && v < 1) nuevoDataServicio.value[campo] = 1;
     };
-    const cambiarLabs = (delta) => {
-      const actual = nuevoDataServicio.value.cant_numLabs || 0;
-      nuevoDataServicio.value.cant_numLabs = Math.max(1, actual + delta);
-      erroresDS.value.cant_numLabs = null;
+    const cambiarEntero = (campo, delta, claveError) => {
+      const actual = nuevoDataServicio.value[campo] || 0;
+      nuevoDataServicio.value[campo] = Math.max(1, actual + delta);
+      erroresDS.value[claveError] = null;
     };
 
     const autoAjustar = (e) => {
@@ -548,7 +555,7 @@ export default {
       presFiltrados, formatArea, abrirListaPres, cerrarListaPres, onInputPres, elegirPres, onKeyPres,
       catalogoConceptos, conceptosSeleccionados, listaConceptoAbierta, conceptoActivo,
       estaSeleccionado, toggleConcepto, quitarConcepto, toggleListaConcepto, cerrarListaConcepto, onKeyConcepto,
-      bloquearNoNumericos, onEnteroInput, onEnteroBlur, cambiarLabs, autoAjustar, validarEmail,
+      bloquearNoNumericos, onEnteroInput, onEnteroBlur, cambiarEntero, autoAjustar, validarEmail,
       mostrarFormulario, intentarCerrar, descartar, crearDataServicio,
     };
   }
@@ -587,20 +594,14 @@ export default {
 
 .nc-textarea { height: auto; resize: vertical; overflow-y: auto; }
 
-.nc-input-num { padding-right: 3.4rem; }
-.nc-input-num::-webkit-outer-spin-button,
-.nc-input-num::-webkit-inner-spin-button,
 .nc-stepper-input::-webkit-outer-spin-button,
 .nc-stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.nc-input-num, .nc-stepper-input { -moz-appearance: textfield; appearance: textfield; }
-.nc-unit-wrap { position: relative; }
-.nc-unit {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  font-size: 0.85rem; color: #8a939b; pointer-events: none;
-}
+.nc-stepper-input { -moz-appearance: textfield; appearance: textfield; }
+.nc-stepper-row { display: flex; align-items: center; gap: 8px; }
+.nc-unit-out { font-size: 0.88rem; color: #8a939b; }
 
 .nc-stepper {
-  display: inline-flex; align-items: stretch; height: 38px; width: 160px;
+  display: flex; align-items: stretch; height: 38px; width: 140px;
   border: 1px solid #ced4da; border-radius: 6px; background: #fff; overflow: hidden;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
