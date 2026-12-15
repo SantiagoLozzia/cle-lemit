@@ -2014,13 +2014,19 @@
 
     <!-- Modales Orden de Servicio -->
     <div class="modal" :class="{ 'show': mostrarModalCrearOrdenServicio }" id="mostrarModalCrearOrdenServicio">
-      <div class="modal-dialog-a4">
+      <div class="modal-dialog-a4 os-dialog">
         <div class="modal-content">
-          <div class="modal-header" :style="osReadOnly ? 'flex-direction: column; align-items: stretch; gap: 6px;' : ''">
-            <ISOHeader v-if="osReadOnly" :config="configFormularioOS" :versionDoc="versionOS" />
-            <div class="d-flex align-items-center gap-2" :class="osReadOnly ? 'justify-content-between' : ''">
-              <h1 class="modal-title fs-5 fw-bold">{{ osReadOnly ? 'Orden de Servicio N°' + nroOS : 'Crear Orden de Servicio' }}</h1>
-              <div class="d-flex gap-2 no-print">
+          <div class="modal-header os-header">
+            <!-- Recuadro institucional: solo al imprimir -->
+            <div v-if="osReadOnly" class="os-print-only">
+              <ISOHeader :config="configFormularioOS" :versionDoc="versionOS" />
+            </div>
+            <div class="os-header-row">
+              <div class="os-header-titulo">
+                <h1 class="os-modal-title">{{ osReadOnly ? 'Orden de Servicio N°' + nroOS : 'Crear Orden de Servicio' }}</h1>
+                <span v-if="osReadOnly && osMetaDoc" class="os-modal-meta">{{ osMetaDoc }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2 no-print">
                 <button v-if="osReadOnly" type="button" class="btn btn-sm btn-outline-secondary" @click="imprimirOS" title="Imprimir / Guardar como PDF">
                   <i class="bi bi-printer"></i>
                 </button>
@@ -2028,9 +2034,11 @@
               </div>
             </div>
           </div>
-          <div class="modal-body">
-            <form class="was-validated">
-              <!-- Datos de la OS: solo lectura, como texto plano -->
+
+          <div class="modal-body os-body">
+            <!-- Panel de solo lectura -->
+            <div class="os-panel">
+              <div class="os-sec-title">Datos generales</div>
               <div class="os-datos">
                 <div class="os-dato">
                   <span class="os-dato-label">Fecha</span>
@@ -2048,7 +2056,7 @@
                   <span class="os-dato-label">Plazo estimado</span>
                   <span class="os-dato-valor">{{ plazoOS ? plazoOS + ' días' : '—' }}</span>
                 </div>
-                <div class="os-dato os-dato--full">
+                <div class="os-dato">
                   <span class="os-dato-label">Números de laboratorio</span>
                   <span v-if="rangosOSPartes.length" class="os-rangos">
                     <span v-for="(r, i) in rangosOSPartes" :key="i" class="os-rango">
@@ -2058,113 +2066,119 @@
                   <span v-else class="os-dato-valor">—</span>
                   <span v-if="osModificadaActual && nuevoRangoOS" class="os-dato-nuevo">Nuevo: {{ nuevoRangoOS }}</span>
                 </div>
-                <div class="os-dato os-dato--full">
+                <div class="os-dato" :class="{ 'os-dato--full': (solicitanteOS || '').length > 28 }">
                   <span class="os-dato-label">Solicitante</span>
                   <span class="os-dato-valor">{{ solicitanteOS || '—' }}</span>
                 </div>
-                <div class="os-dato os-dato--full">
-                  <span class="os-dato-label">Servicios solicitados</span>
-                  <table class="os-serv-table">
-                    <thead>
-                      <tr><th>Servicio</th><th class="os-serv-cant">Cantidad</th></tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(servicio, index) in servicioOS" :key="index" :class="{ 'os-serv-nuevo': servicio.es_adicional }">
-                        <td>
-                          {{ servicio.servicio }}
-                          <span v-if="servicio.es_adicional" class="os-serv-tag">Nuevo</span>
-                        </td>
-                        <td class="os-serv-cant">{{ servicio.cant }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div class="os-dato os-dato--full">
-                  <span class="os-dato-label">Muestras</span>
-                  <span class="os-dato-valor">{{ muestrasOS || '—' }}</span>
+              </div>
+
+              <hr class="os-sep" />
+              <div class="os-sec-title">Servicios solicitados</div>
+              <table class="os-serv-table">
+                <thead>
+                  <tr><th>Servicio</th><th class="os-serv-cant">Cantidad</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(servicio, index) in servicioOS" :key="index" :class="{ 'os-serv-nuevo': servicio.es_adicional }">
+                    <td>
+                      {{ servicio.servicio }}
+                      <span v-if="servicio.es_adicional" class="os-serv-tag">Nuevo</span>
+                    </td>
+                    <td class="os-serv-cant">{{ servicio.cant }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <hr class="os-sep" />
+              <div class="os-sec-title">Muestras</div>
+              <div class="os-dato-valor">{{ muestrasOS || '—' }}</div>
+            </div>
+
+            <!-- Tarjeta editable — solo ST -->
+            <div v-if="isServiciosTecnologicos" class="os-informes">
+              <div class="os-sec-title">Informes del área</div>
+
+              <div class="os-inf-row">
+                <span class="os-inf-text">Máximo de parciales</span>
+                <div class="os-stepper">
+                  <button type="button" class="os-stepper-btn" :disabled="osCantParciales <= 0" @click="cambiarParcialesOS(-1)" title="Quitar un parcial"><i class="bi bi-dash"></i></button>
+                  <input v-model.number="osMaxParciales" type="number" min="0" class="os-stepper-input" placeholder="0"
+                         @keydown="bloquearNoNumericosOS" @input="sincronizarPlazosOS" />
+                  <button type="button" class="os-stepper-btn" @click="cambiarParcialesOS(1)" title="Agregar un parcial"><i class="bi bi-plus"></i></button>
                 </div>
               </div>
 
-              <!-- Cantidad y tipo de informes del área — solo ST -->
-              <div v-if="isServiciosTecnologicos" class="os-informes mt-3">
-                <div class="os-inf-title">Cantidad y tipo de informes del área</div>
-                <div class="os-inf-sub">Plazos de entrega en días</div>
-                <div v-if="osReadOnly" class="os-edit-hint">Los cambios se aplican con «Guardar cambios».</div>
-
-                <div class="os-inf-row os-inf-row--first">
-                  <span class="os-inf-text">Máximo de parciales</span>
-                  <div class="os-stepper">
-                    <button type="button" class="os-stepper-btn" :disabled="osCantParciales <= 0" @click="cambiarParcialesOS(-1)" title="Quitar un parcial"><i class="bi bi-dash"></i></button>
-                    <input v-model.number="osMaxParciales" type="number" min="0" class="os-stepper-input" placeholder="0"
-                           @keydown="bloquearNoNumericosOS" @input="sincronizarPlazosOS" />
-                    <button type="button" class="os-stepper-btn" @click="cambiarParcialesOS(1)" title="Agregar un parcial"><i class="bi bi-plus"></i></button>
-                  </div>
-                </div>
-
-                <div v-for="n in osCantParciales" :key="'parcial-' + n" class="os-inf-row">
-                  <span class="os-pill">Parcial {{ n }}</span>
-                  <input v-model.number="osPlazosArr[n-1]" type="number" min="1" class="os-plazo-input" placeholder="—"
-                         @keydown="bloquearNoNumericosOS" />
-                  <span class="os-inf-unidad">días</span>
-                </div>
-
-                <div class="os-inf-row">
-                  <div class="os-inf-left">
-                    <span class="os-pill" :class="{ 'os-pill--off': osCantParciales === 0 }">Complementario</span>
-                    <div class="os-seg" :class="{ 'os-seg--off': osCantParciales === 0 }">
-                      <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 1">Sí</button>
-                      <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 0">No</button>
-                    </div>
-                  </div>
-                  <template v-if="osCantParciales > 0 && osTieneComplementario === 1">
-                    <input v-model.number="osPlazoComplementario" type="number" min="1" class="os-plazo-input" placeholder="—"
-                           @keydown="bloquearNoNumericosOS" />
-                    <span class="os-inf-unidad">días</span>
-                  </template>
-                </div>
-
-                <div v-if="osCantParciales === 0" class="os-inf-row">
-                  <span class="os-pill os-pill--final">Final</span>
-                  <input v-model.number="osPlazoFinal" type="number" min="1" class="os-plazo-input" placeholder="—"
-                         @keydown="bloquearNoNumericosOS" />
-                  <span class="os-inf-unidad">días</span>
-                </div>
-
-                <div class="os-info"><i class="bi bi-info-circle"></i>{{ osNota }}</div>
-
-                <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
+              <div v-for="n in osCantParciales" :key="'parcial-' + n" class="os-inf-row">
+                <span class="os-pill">Parcial {{ n }}</span>
+                <input v-model.number="osPlazosArr[n-1]" type="number" min="1" class="os-plazo-input" placeholder="—"
+                       @keydown="bloquearNoNumericosOS" />
+                <span class="os-inf-unidad">días</span>
               </div>
-            </form>
+
+              <div class="os-inf-row">
+                <span class="os-pill" :class="{ 'os-pill--off': osCantParciales === 0 }">Complementario</span>
+                <template v-if="osCantParciales > 0 && osTieneComplementario === 1">
+                  <input v-model.number="osPlazoComplementario" type="number" min="1" class="os-plazo-input" placeholder="—"
+                         @keydown="bloquearNoNumericosOS" />
+                  <span class="os-inf-unidad">días</span>
+                </template>
+                <template v-else><span></span><span></span></template>
+                <div class="os-seg os-seg--right" :class="{ 'os-seg--off': osCantParciales === 0 }">
+                  <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 1">Sí</button>
+                  <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 0">No</button>
+                </div>
+              </div>
+
+              <div v-if="osCantParciales === 0" class="os-inf-row">
+                <span class="os-pill os-pill--final">Final</span>
+                <input v-model.number="osPlazoFinal" type="number" min="1" class="os-plazo-input" placeholder="—"
+                       @keydown="bloquearNoNumericosOS" />
+                <span class="os-inf-unidad">días</span>
+              </div>
+
+              <div class="os-info"><i class="bi bi-info-circle"></i>{{ osNota }}</div>
+              <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
+            </div>
+
+            <!-- Historial de revisiones: enlace en pantalla, siempre visible al imprimir -->
+            <div v-if="osReadOnly && configFormularioOS.revisiones && configFormularioOS.revisiones.length" class="os-historial" :class="{ 'os-hist-open': osVerHistorial }">
+              <button type="button" class="os-hist-link no-print" @click="osVerHistorial = !osVerHistorial">
+                {{ osVerHistorial ? 'Ocultar historial de revisiones' : 'Ver historial de revisiones' }}
+              </button>
+              <div class="revision-history-wrapper os-hist-tabla">
+                <table class="revision-history-table">
+                  <thead>
+                    <tr><th colspan="4" class="revision-title">Historial de Revisiones</th></tr>
+                    <tr><th>Versión</th><th>Fecha</th><th>Descripción</th><th>Aprobado por</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="rev in configFormularioOS.revisiones" :key="rev.version">
+                      <td class="text-center">{{ rev.version }}</td>
+                      <td class="text-center">{{ rev.fecha }}</td>
+                      <td>{{ rev.descripcion }}</td>
+                      <td>{{ rev.aprobado_por }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-          <!-- Historial de revisiones (solo en modo lectura) -->
-          <div v-if="osReadOnly && configFormularioOS.revisiones && configFormularioOS.revisiones.length" class="revision-history-wrapper">
-            <table class="revision-history-table">
-              <thead>
-                <tr><th colspan="4" class="revision-title">Historial de Revisiones</th></tr>
-                <tr><th>Versión</th><th>Fecha</th><th>Descripción</th><th>Aprobado por</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="rev in configFormularioOS.revisiones" :key="rev.version">
-                  <td class="text-center">{{ rev.version }}</td>
-                  <td class="text-center">{{ rev.fecha }}</td>
-                  <td>{{ rev.descripcion }}</td>
-                  <td>{{ rev.aprobado_por }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div v-if="osReadOnly" class="modal-footer-a4 no-print">
-            <div style="flex:1"></div>
-            <button v-if="osModificadaActual" type="button" class="btn btn-primary" @click="aceptarOrdenServicio">Aceptar cambios</button>
-            <button v-if="!osModificadaActual" type="button" class="btn-modal-secundario" @click="intentarCerrarOS">Cerrar</button>
-            <button v-if="!osModificadaActual && isServiciosTecnologicos" type="button" class="btn-modal-archivar ms-2"
-                    :disabled="!osConfigModificada || !!osConfigError"
-                    :title="osConfigError || (osConfigModificada ? '' : 'No hay cambios para guardar')"
-                    @click="mostrarConfirmarConfigOS = true">Guardar cambios</button>
-          </div>
-          <div v-else class="modal-footer">
-            <button type="button" class="btn btn-primary" :disabled="!!osConfigError" @click="crearOrdenServicio">Confirmar</button>
-            <button type="button" class="btn btn-secondary" @click="intentarCerrarOS">Cancelar</button>
+
+          <div class="os-footer no-print">
+            <template v-if="osReadOnly">
+              <button v-if="osModificadaActual" type="button" class="btn-modal-archivar" @click="aceptarOrdenServicio">Aceptar cambios</button>
+              <template v-else>
+                <button type="button" class="btn-modal-secundario" @click="intentarCerrarOS">Cerrar</button>
+                <button v-if="isServiciosTecnologicos" type="button" class="btn-modal-archivar"
+                        :disabled="!osConfigModificada || !!osConfigError"
+                        :title="osConfigError || (osConfigModificada ? '' : 'No hay cambios para guardar')"
+                        @click="mostrarConfirmarConfigOS = true">Guardar cambios</button>
+              </template>
+            </template>
+            <template v-else>
+              <button type="button" class="btn-modal-secundario" @click="intentarCerrarOS">Cancelar</button>
+              <button type="button" class="btn-modal-archivar" :disabled="!!osConfigError" @click="crearOrdenServicio">Confirmar</button>
+            </template>
           </div>
         </div>
       </div>
@@ -5277,6 +5291,15 @@
         });
       });
 
+      const osVerHistorial = ref(false);
+      const osMetaDoc = computed(() => {
+        const c = configFormularioOS.value;
+        if (!c || !c.codigo) return '';
+        const rev = (c.revisiones || []).find(r => r.version === versionOS.value);
+        const f = rev ? rev.fecha : c.fecha_version_actual;
+        return [c.codigo, versionOS.value ? 'v' + versionOS.value : '', f].filter(Boolean).join(' · ');
+      });
+
       const osNota = computed(() => {
         if (osCantParciales.value === 0) return 'Sin parciales, el informe final cierra el servicio. El complementario solo está disponible con uno o más parciales.';
         if (osTieneComplementario.value === 1) return 'Con parciales, el complementario del área cierra el servicio y no hay informe final.';
@@ -5403,6 +5426,7 @@
         osPlazoComplementario.value = null;
         osPlazoFinal.value = null;
         osConfigInicial.value = null;
+        osVerHistorial.value = false;
         mostrarConfirmarConfigOS.value = false;
         mostrarDescartarConfigOS.value = false;
       };
@@ -7513,6 +7537,8 @@
         osPlazoFinal,
         osCantParciales,
         osNota,
+        osVerHistorial,
+        osMetaDoc,
         rangosOSPartes,
         osConfigError,
         osConfigModificada,
@@ -7791,27 +7817,44 @@
   
 <style scoped>
 
-/* OS — datos en texto plano */
-.os-datos { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; background:#f7f8fa; border-radius:8px; padding:16px 18px; text-align:left; }
-.os-dato { display:flex; flex-direction:column; gap:3px; min-width:0; }
+/* OS — modal */
+.os-dialog { max-height:calc(100vh - 48px); }
+.os-dialog .modal-content { max-height:calc(100vh - 48px); padding:0; }
+.os-header { display:block; padding:16px 20px 12px; border-bottom:1px solid #dde2e7; }
+.os-header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.os-header-titulo { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; min-width:0; }
+.os-modal-title { font-size:20px; font-weight:500; color:#026290; margin:0; }
+.os-modal-meta { font-size:13px; color:#8a939b; }
+.os-print-only { display:none; margin-bottom:10px; }
+.os-body { padding:16px 20px; text-align:left; }
+.os-footer { display:flex; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid #dde2e7; }
+.os-footer .btn-modal-secundario, .os-footer .btn-modal-archivar { height:36px; min-width:140px; }
+.os-sec-title { font-size:15px; font-weight:500; color:#1F2933; margin-bottom:12px; }
+.os-panel { background:#F4F6F8; border-radius:12px; padding:16px 20px; }
+.os-sep { border:0; border-top:.5px solid #D5DBE1; margin:20px 0; opacity:1; }
+.os-datos { display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; }
+.os-dato { display:flex; flex-direction:column; min-width:0; }
 .os-dato--full { grid-column:1 / -1; }
-.os-dato-label { font-size:12px; font-weight:500; color:#7b8794; }
-.os-dato-valor { font-size:15.5px; font-weight:600; color:#16212c; word-break:break-word; }
-.os-rangos { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
-.os-rango { display:inline-flex; align-items:baseline; background:#e6f0f6; border-radius:6px; padding:3px 10px; }
-.os-rango-num { font-size:16px; font-weight:700; color:#026290; letter-spacing:.01em; }
-.os-rango-anio { font-size:12.5px; font-weight:500; color:#5f8fab; margin-left:1px; }
-.os-dato-nuevo { align-self:flex-start; margin-top:4px; background:#fff3cd; border:1px solid #ffc107; padding:1px 10px; border-radius:4px; font-size:12.5px; font-weight:600; }
-.os-serv-table { width:100%; border-collapse:collapse; margin-top:4px; font-size:14px; }
-.os-serv-table th { font-size:13px; font-weight:600; color:#344454; background:#eef2f6; text-align:left; padding:7px 10px; border-bottom:1px solid #cfd8e0; }
-.os-serv-table th:first-child { border-top-left-radius:6px; }
-.os-serv-table th:last-child { border-top-right-radius:6px; }
-.os-serv-table td { padding:7px 10px; border-bottom:1px solid #e9ecef; font-size:15px; font-weight:500; color:#16212c; }
-.os-serv-table .os-serv-cant { text-align:center; width:100px; }
-.os-serv-nuevo td { background:#fff3cd; font-weight:600; }
+.os-dato-label { font-size:12px; font-weight:400; color:#5F6B7A; margin-bottom:2px; }
+.os-dato-valor { font-size:15px; font-weight:400; color:#1F2933; word-break:break-word; }
+.os-rangos { display:flex; flex-wrap:wrap; gap:6px; }
+.os-rango { display:inline-flex; align-items:baseline; gap:4px; }
+.os-rango-num { background:#E3EEF9; color:#0B5394; font-size:15px; font-weight:500; padding:2px 10px; border-radius:6px; }
+.os-rango-anio { font-size:13px; color:#8a939b; }
+.os-dato-nuevo { align-self:flex-start; margin-top:4px; background:#fff3cd; border:1px solid #ffc107; padding:1px 10px; border-radius:4px; font-size:12.5px; font-weight:500; }
+.os-serv-table { width:100%; border-collapse:collapse; }
+.os-serv-table th { font-size:12px; font-weight:500; color:#5F6B7A; background:transparent; text-align:left; padding:0 0 6px; border-bottom:1px solid #D5DBE1; }
+.os-serv-table td { font-size:15px; font-weight:400; color:#1F2933; padding:8px 0; border-bottom:.5px solid #D5DBE1; }
+.os-serv-table tbody tr:last-child td { border-bottom:0; }
+.os-serv-table .os-serv-cant { text-align:right; width:100px; }
+.os-serv-nuevo td { background:#fff3cd; }
 .os-serv-tag { font-size:10px; background:#ffc107; color:#000; padding:1px 5px; border-radius:4px; margin-left:4px; }
-.os-informes { border:1px solid #cfd8e0; border-radius:10px; padding:16px 18px 10px; background:#fff; text-align:left; }
-.os-informes .os-edit-hint { font-size:.78rem; color:#8a939b; margin:2px 0 8px; }
+.os-informes { margin-top:16px; background:#fff; border:1px solid #C5CED8; border-radius:12px; padding:16px 20px; text-align:left; }
+.os-informes .os-sec-title { margin-bottom:4px; }
+.os-historial { margin-top:12px; }
+.os-hist-link { background:none; border:0; padding:0; color:#026290; font-size:13px; cursor:pointer; text-decoration:underline; }
+.os-hist-tabla { display:none; padding:0; }
+.os-hist-open .os-hist-tabla { display:block; }
 .os-btn-descartar { color:#b02a37 !important; border-color:#e3b4b9 !important; }
 .os-resumen-table { width:100%; border-collapse:collapse; font-size:14px; }
 .os-resumen-table th { font-size:12px; font-weight:500; color:#6b7a8a; text-align:left; padding:4px 8px; border-bottom:1px solid #dde2e7; }
@@ -7820,33 +7863,31 @@
 .os-resumen-ahora { color:#026290; font-weight:600; }
 
 
-/* OS — Cantidad y tipo de informes del área */
-.os-informes .os-inf-title { font-weight:600; font-size:1rem; color:#212529; }
-.os-informes .os-inf-sub { font-size:.82rem; color:#6c757d; margin-bottom:6px; }
-.os-informes .os-inf-row { display:grid; grid-template-columns:50% 110px 1fr; align-items:center; padding:9px 0; border-top:1px solid #e9ecef; }
-.os-informes .os-inf-left { display:flex; align-items:center; gap:12px; }
-.os-informes .os-inf-text { font-size:.92rem; color:#212529; }
-.os-informes .os-inf-unidad { font-size:.82rem; color:#6c757d; margin-left:10px; }
-.os-informes .os-pill { justify-self:start; flex:0 0 auto; min-width:100px; text-align:center; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:5px; background:#e7f0fa; color:#0d5aa7; }
-.os-informes .os-pill--final { background:#0d5aa7; color:#fff; }
+/* OS — Informes del área */
+.os-informes .os-inf-row { display:grid; grid-template-columns:150px 88px 32px 1fr; gap:12px; align-items:center; padding:10px 0; border-top:.5px solid #D5DBE1; }
+.os-informes .os-inf-text { font-size:14px; color:#1F2933; white-space:nowrap; }
+.os-informes .os-inf-unidad { font-size:13px; color:#6c757d; }
+.os-informes .os-pill { display:block; text-align:center; font-size:12.5px; font-weight:500; padding:5px 10px; border-radius:6px; background:#E3EEF9; color:#0B5394; }
+.os-informes .os-pill--final { background:#0B5394; color:#fff; }
 .os-informes .os-pill--off { background:#eceff1; color:#9aa1a8; }
-.os-informes .os-info { display:flex; align-items:center; gap:8px; font-size:.8rem; color:#2a6a9a; background:#eef5fb; border-radius:6px; padding:7px 10px; margin:0 0 6px; }
-.os-informes .os-error { font-size:.82rem; color:#b02a37; margin:6px 0; }
-.os-informes .os-stepper { display:inline-flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; height:32px; width:110px; }
-.os-informes .os-stepper-btn { width:30px; border:0; background:#f4f6f8; color:#495057; font-size:.95rem; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; }
+.os-informes .os-info { display:flex; align-items:center; gap:8px; font-size:.8rem; color:#2a6a9a; background:#eef5fb; border-radius:8px; padding:8px 12px; margin-top:6px; }
+.os-informes .os-error { font-size:.82rem; color:#b02a37; margin:6px 0 0; }
+.os-informes .os-stepper { display:flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; height:36px; width:88px; }
+.os-informes .os-stepper-btn { width:26px; border:0; background:#f4f6f8; color:#495057; font-size:.95rem; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; }
 .os-informes .os-stepper-btn:hover:not(:disabled) { background:#e4e8ec; }
 .os-informes .os-stepper-btn:disabled { color:#c3c8cd; cursor:not-allowed; }
-.os-informes .os-stepper-input { flex:1; min-width:0; width:auto; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:right; font-size:.85rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 10px 0 0 !important; }
+.os-informes .os-stepper-input { flex:1; min-width:0; width:auto; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:center; font-size:.9rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
 .os-informes .os-stepper-input::-webkit-outer-spin-button,
 .os-informes .os-stepper-input::-webkit-inner-spin-button,
 .os-informes .os-plazo-input::-webkit-outer-spin-button,
 .os-informes .os-plazo-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-.os-informes .os-seg { display:inline-flex; border:1px solid #ced4da; border-radius:6px; overflow:hidden; height:30px; }
-.os-informes .os-seg button { border:0; background:#fff; padding:0 14px; font-size:.85rem; color:#495057; cursor:pointer; }
+.os-informes .os-seg { display:inline-flex; border:1px solid #ced4da; border-radius:6px; overflow:hidden; height:32px; }
+.os-informes .os-seg--right { justify-self:end; grid-column:4; }
+.os-informes .os-seg button { border:0; background:#fff; padding:0 16px; font-size:.85rem; color:#495057; cursor:pointer; }
 .os-informes .os-seg button + button { border-left:1px solid #ced4da; }
 .os-informes .os-seg button.activo { background:#026290; color:#fff; }
 .os-informes .os-seg button:disabled { cursor:not-allowed; color:#b5bbc1; background:#f4f6f8; }
-.os-informes .os-plazo-input { width:110px; min-width:0; height:32px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 12px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
+.os-informes .os-plazo-input { width:88px; height:36px; min-width:0; border:1px solid #ced4da; border-radius:6px; font-size:.95rem; padding:0 10px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
 .os-informes .os-plazo-input:focus, .os-informes .os-stepper:focus-within { border-color:#026290; box-shadow:0 0 0 2px rgba(2,98,144,.15); }
 .os-informes .os-plazo-input:disabled { background:#eef0f2; color:#9aa1a8; cursor:not-allowed; }
 
@@ -8733,6 +8774,18 @@
 
 @media print {
   body * { visibility: hidden; }
+
+  /* Orden de Servicio */
+  #mostrarModalCrearOrdenServicio.show,
+  #mostrarModalCrearOrdenServicio.show * { visibility: visible; }
+  #mostrarModalCrearOrdenServicio.show { position: fixed; top: 0; left: 0; width: 100%; background: white; z-index: 9999; display: block !important; }
+  #mostrarModalCrearOrdenServicio .no-print { display: none !important; visibility: hidden; }
+  #mostrarModalCrearOrdenServicio .modal-dialog-a4 { max-height: none; height: auto; margin: 0; width: 100%; max-width: 100%; }
+  #mostrarModalCrearOrdenServicio .modal-content { max-height: none; border: 0; }
+  #mostrarModalCrearOrdenServicio .modal-body { overflow: visible; }
+  #mostrarModalCrearOrdenServicio .os-print-only { display: block !important; }
+  #mostrarModalCrearOrdenServicio .os-hist-tabla { display: block !important; }
+  #mostrarModalCrearOrdenServicio .os-panel { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 
   /* Solo el modal abierto (clase .show) es visible al imprimir */
   #modalAbrirDataServicio.show,
