@@ -176,7 +176,7 @@
 
             <!-- Columna Solicitud de Servicio -->
 
-            <td v-if="isTecnologicoOrDireccion">{{ fila.nro_dataServicio }}</td>
+            <td v-if="isTecnologicoOrDireccion" :class="{ 'td-nr-secundario': fila.nro_legajo }">{{ fila.nro_dataServicio }}</td>
             <td v-if="isTecnologicoOrDireccion" class="fecha-columna">{{ fila.fecha_dataServicio }}</td>
             <td v-if="isTecnologicoOrDireccion" style="white-space: nowrap;">{{ fila.area_tematica }}</td>
             <td v-if="isTecnologicoOrDireccion">
@@ -415,7 +415,7 @@
             </td>
 
             <!-- N° Legajo para área e inter-área -->
-            <td v-if="isAreaJefe || isAreaStandard" style="text-align:center; vertical-align:middle; font-weight:bold; white-space:nowrap;">
+            <td v-if="isAreaJefe || isAreaStandard" class="td-nr-legajo" style="text-align:center; vertical-align:middle; white-space:nowrap;">
               {{ fila.nro_legajo || '—' }}
             </td>
             <!-- Orden de Servicio para área (solo si es el área principal, no inter-área) -->
@@ -7753,6 +7753,10 @@
 
   .td-nr-legajo {
     font-weight: 600;
+    color: #026290;
+  }
+  .td-nr-secundario {
+    color: #8a939b;
   }
 
   /* border-collapse:separate evita el bug de alineación sticky + collapse de Chromium */
