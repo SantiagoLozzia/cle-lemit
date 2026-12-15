@@ -7836,7 +7836,7 @@
 .os-informes .os-stepper-btn { width:30px; border:0; background:#f4f6f8; color:#495057; font-size:.95rem; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; }
 .os-informes .os-stepper-btn:hover:not(:disabled) { background:#e4e8ec; }
 .os-informes .os-stepper-btn:disabled { color:#c3c8cd; cursor:not-allowed; }
-.os-informes .os-stepper-input { flex:1; min-width:0; width:auto; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:right; padding-right:10px !important; font-size:.85rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
+.os-informes .os-stepper-input { flex:1; min-width:0; width:auto; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:right; font-size:.85rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 10px 0 0 !important; }
 .os-informes .os-stepper-input::-webkit-outer-spin-button,
 .os-informes .os-stepper-input::-webkit-inner-spin-button,
 .os-informes .os-plazo-input::-webkit-outer-spin-button,
