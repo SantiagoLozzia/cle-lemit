@@ -9,12 +9,11 @@
       Actualizar Módulo
     </button>
 
-    <div class="modal" :class="{ show: mostrarModal }" @click.self="cerrarModal">
+    <div class="modal" :class="{ show: mostrarModal }">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <h4 class="modal-title">
-              <i class="bi bi-currency-dollar me-2" style="color:#026290;"></i>
               Actualizar Módulo
             </h4>
             <button type="button" class="btn-close" @click="cerrarModal"></button>

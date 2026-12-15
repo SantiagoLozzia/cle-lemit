@@ -107,12 +107,11 @@
     </div>
 
     <!-- Modal editar arancel -->
-    <div v-if="mostrarModalEditar" class="modal show" @click.self="cerrarModalEditar">
+    <div v-if="mostrarModalEditar" class="modal show">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
             <h4 class="modal-title">
-              <i class="bi bi-pencil-fill me-2" style="color:#026290;"></i>
               Editar servicio #{{ servicioEnEdicion.nro_servicio }}
             </h4>
             <button type="button" class="btn-close" @click="cerrarModalEditar"></button>

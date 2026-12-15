@@ -121,7 +121,7 @@
     </div>
 
     <!-- Modal detalle -->
-    <div v-if="mostrarModal" class="modal-backdrop-custom" @click.self="cerrarModal">
+    <div v-if="mostrarModal" class="modal-backdrop-custom">
       <div class="modal-detalle">
         <div class="modal-detalle-header">
           <span class="fw-bold fs-6">Detalle — N° Servicio {{ detalle.nro_dataServicio }}</span>

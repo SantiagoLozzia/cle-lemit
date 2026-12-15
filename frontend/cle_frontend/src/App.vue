@@ -143,6 +143,45 @@ export default {
       if (e.key === 'Escape') clearRowSelection();
     };
 
+    // Cierre unificado de modales: Esc siempre; click afuera solo si no hay campos editables.
+    const MODAL_SELECTOR = '.modal.show, .modal-backdrop-custom, .modal-overlay';
+    const CLOSE_SELECTOR = '.modal-header .btn-close, .modal-detalle-header .btn-close, .modal-header-custom .btn-close';
+    const CAMPOS_EDITABLES = 'input:not([type=hidden]):not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled]), select:not([disabled])';
+    let mousedownEnFondo = false;
+
+    const modalSuperior = () => {
+      let top = null;
+      let topZ = -Infinity;
+      document.querySelectorAll(MODAL_SELECTOR).forEach(el => {
+        if (el.getClientRects().length === 0) return;
+        const z = parseInt(getComputedStyle(el).zIndex, 10) || 0;
+        if (z >= topZ) { top = el; topZ = z; }
+      });
+      return top;
+    };
+    const cerrarModalSuperior = (modal) => {
+      const btn = modal.querySelector(CLOSE_SELECTOR);
+      if (btn && !btn.disabled) btn.click();
+    };
+    const handleEscModal = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      const modal = modalSuperior();
+      if (modal) cerrarModalSuperior(modal);
+    };
+    const handleModalMouseDown = (e) => {
+      const modal = modalSuperior();
+      mousedownEnFondo = !!modal && e.target === modal;
+    };
+    const handleModalClick = (e) => {
+      const modal = modalSuperior();
+      const empezoEnFondo = mousedownEnFondo;
+      mousedownEnFondo = false;
+      if (!modal || e.target !== modal || !empezoEnFondo) return;
+      if (e.clientX >= modal.clientWidth || e.clientY >= modal.clientHeight) return;
+      if (modal.querySelector(CAMPOS_EDITABLES)) return;
+      cerrarModalSuperior(modal);
+    };
+
     onMounted(() => {
       document.title = "Circuito Legajo Electronico";
       registrarActividad();
@@ -156,6 +195,9 @@ export default {
       }, 30000); // cada 30s para mayor precisión en el warning
       document.addEventListener('click', handleRowSelection);
       document.addEventListener('keydown', handleEscDeselect);
+      document.addEventListener('keydown', handleEscModal);
+      document.addEventListener('mousedown', handleModalMouseDown);
+      document.addEventListener('click', handleModalClick);
     });
 
     onUnmounted(() => {
@@ -166,6 +208,9 @@ export default {
       clearInterval(warningInterval);
       document.removeEventListener('click', handleRowSelection);
       document.removeEventListener('keydown', handleEscDeselect);
+      document.removeEventListener('keydown', handleEscModal);
+      document.removeEventListener('mousedown', handleModalMouseDown);
+      document.removeEventListener('click', handleModalClick);
     });
 
     return {

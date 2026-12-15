@@ -196,7 +196,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header" style="border-bottom: 2px solid #026290;">
-          <h4 class="modal-title"><i class="bi bi-trash3-fill me-2" style="color:#026290;"></i>Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h4>
+          <h4 class="modal-title">Descartar Presupuesto N° {{ presupuestoADescartar?.nro_presupuesto }}</h4>
           <button type="button" class="btn-close" @click="cerrarModalDescartar"></button>
         </div>
         <div class="modal-body">

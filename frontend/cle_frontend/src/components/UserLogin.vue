@@ -92,7 +92,7 @@
   </div>
 
   <!-- Modal Olvidé mi contraseña -->
-  <div class="modal-overlay" v-if="mostrarModalOlvide" @click.self="cerrarModalOlvide">
+  <div class="modal-overlay" v-if="mostrarModalOlvide">
     <div class="modal-box">
 
       <div class="modal-header-custom">

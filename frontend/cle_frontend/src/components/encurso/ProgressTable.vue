@@ -2957,7 +2957,7 @@
     </div>
 
     <!-- Modal Rechazo Responsable Área -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea" @click.self="cerrarModalRechazoArea">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -3003,7 +3003,7 @@
     </div>
 
     <!-- Modal Rechazo Firma AP -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA" @click.self="cerrarModalRechazoAPIA">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -3055,7 +3055,6 @@
           <div class="modal-header">
             <div>
               <h4 class="modal-title">
-                <i class="bi bi-receipt me-2" style="color:#026290;"></i>
                 Datos de Facturación
               </h4>
               <div class="fac-header-sub">
@@ -3271,7 +3270,7 @@
     </div>
 
     <!-- Modal Rechazo ST -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST" @click.self="cerrarModalRechazoST">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -3339,7 +3338,7 @@
     </div>
 
     <!-- Modal Rechazo Dirección -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion" @click.self="cerrarModalRechazoDireccion">
+    <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom-color:#026290;">
@@ -3412,12 +3411,12 @@
 
     <!-- Modales Archivo -->
     <!-- Modal Historial del circuito -->
-    <div class="modal" :class="{ 'show': mostrarModalHistorial }" id="modalHistorial" @click.self="cerrarModalHistorial">
+    <div class="modal" :class="{ 'show': mostrarModalHistorial }" id="modalHistorial">
       <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">
-              <i class="bi bi-activity me-2"></i>Historial — Circuito #{{ historialCircuitoId }}
+              Historial — Circuito #{{ historialCircuitoId }}
             </h5>
             <button type="button" class="btn-close" @click="cerrarModalHistorial"></button>
           </div>
@@ -3454,7 +3453,7 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header" style="border-bottom: 2px solid #026290;">
-            <h4 class="modal-title"><i class="bi bi-archive-fill me-2" style="color:#026290;"></i>Archivar Legajo N°{{ nroLegajoArchivar }}</h4>
+            <h4 class="modal-title">Archivar Legajo N°{{ nroLegajoArchivar }}</h4>
             <button type="button" class="btn-close" @click="cerrarModalArchivar"></button>
           </div>
           <div class="modal-body">

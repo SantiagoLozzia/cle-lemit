@@ -104,7 +104,7 @@
     </div>
 
     <!-- Modal Nuevo / Editar Concepto -->
-    <div class="modal" :class="{ show: modalConceptoAbierto }" tabindex="-1" @click.self="modalConceptoAbierto = false">
+    <div class="modal" :class="{ show: modalConceptoAbierto }" tabindex="-1">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">

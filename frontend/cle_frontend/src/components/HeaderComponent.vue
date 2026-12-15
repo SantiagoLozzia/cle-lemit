@@ -24,7 +24,7 @@
   </header>
 
   <!-- Modal Mi Firma -->
-  <div class="modal" :class="{ 'show': mostrarModalFirma }" @click.self="cerrarModalFirma">
+  <div class="modal" :class="{ 'show': mostrarModalFirma }">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
