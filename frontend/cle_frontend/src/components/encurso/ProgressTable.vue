@@ -2088,49 +2088,48 @@
               <!-- Cantidad y tipo de informes del área — solo ST -->
               <div v-if="isServiciosTecnologicos" class="os-informes mb-3 mt-2">
                 <hr class="my-3">
-                <label class="form-label fw-semibold mb-2">Cantidad y tipo de informes del área</label>
+                <div class="os-inf-title">Cantidad y tipo de informes del área</div>
+                <div class="os-inf-sub">Plazos de entrega en días</div>
 
-                <div class="os-inf-row">
-                  <span class="os-inf-label">Máximo de parciales</span>
+                <div class="os-inf-row os-inf-row--first">
+                  <span class="os-inf-text">Máximo de parciales</span>
                   <div class="os-stepper">
-                    <button type="button" class="os-stepper-btn" :disabled="osCantParciales <= 0" @click="cambiarParcialesOS(-1)">−</button>
+                    <button type="button" class="os-stepper-btn" :disabled="osCantParciales <= 0" @click="cambiarParcialesOS(-1)" title="Quitar un parcial"><i class="bi bi-dash"></i></button>
                     <input v-model.number="osMaxParciales" type="number" min="0" class="os-stepper-input" placeholder="0"
                            @keydown="bloquearNoNumericosOS" @input="sincronizarPlazosOS" />
-                    <button type="button" class="os-stepper-btn" @click="cambiarParcialesOS(1)">+</button>
+                    <button type="button" class="os-stepper-btn" @click="cambiarParcialesOS(1)" title="Agregar un parcial"><i class="bi bi-plus"></i></button>
                   </div>
                 </div>
 
                 <div v-for="n in osCantParciales" :key="'parcial-' + n" class="os-inf-row">
-                  <span class="os-inf-label">Parcial {{ n }}</span>
+                  <span class="os-pill">Parcial {{ n }}</span>
                   <input v-model.number="osPlazosArr[n-1]" type="number" min="1" class="os-plazo-input" placeholder="—"
                          @keydown="bloquearNoNumericosOS" />
                   <span class="os-inf-unidad">días</span>
                 </div>
 
                 <div class="os-inf-row">
-                  <span class="os-inf-label">Complementario del área</span>
-                  <select v-model="osTieneComplementario" class="os-select" :disabled="osCantParciales === 0">
-                    <option :value="null" disabled>Seleccionar…</option>
-                    <option :value="0">0 — No</option>
-                    <option :value="1">1 — Sí</option>
-                  </select>
+                  <span class="os-pill" :class="{ 'os-pill--off': osCantParciales === 0 }">Complementario</span>
+                  <div class="os-seg" :class="{ 'os-seg--off': osCantParciales === 0 }">
+                    <button type="button" :class="{ activo: osTieneComplementario === 1 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 1">Sí</button>
+                    <button type="button" :class="{ activo: osTieneComplementario === 0 }" :disabled="osCantParciales === 0" @click="osTieneComplementario = 0">No</button>
+                  </div>
+                  <template v-if="osCantParciales > 0 && osTieneComplementario === 1">
+                    <input v-model.number="osPlazoComplementario" type="number" min="1" class="os-plazo-input" placeholder="—"
+                           @keydown="bloquearNoNumericosOS" />
+                    <span class="os-inf-unidad">días</span>
+                  </template>
                 </div>
-                <div v-if="osCantParciales === 0" class="os-hint">Disponible solo si hay uno o más parciales.</div>
-                <div v-else-if="osTieneComplementario === 0" class="os-hint">El informe complementario deberá salir mediante el inter-área.</div>
-                <div v-if="osCantParciales > 0 && osTieneComplementario === 1" class="os-inf-row">
-                  <span class="os-inf-label">Complementario</span>
-                  <input v-model.number="osPlazoComplementario" type="number" min="1" class="os-plazo-input" placeholder="—"
-                         @keydown="bloquearNoNumericosOS" />
-                  <span class="os-inf-unidad">días</span>
-                </div>
+                <div v-if="osCantParciales === 0" class="os-info"><i class="bi bi-info-circle"></i>El complementario está disponible solo si hay uno o más parciales.</div>
+                <div v-else-if="osTieneComplementario === 0" class="os-info"><i class="bi bi-info-circle"></i>Sin complementario del área: el informe complementario deberá salir mediante el inter-área.</div>
 
                 <div class="os-inf-row">
-                  <span class="os-inf-label" :class="{ 'os-inf-label--off': osCantParciales > 0 }">Informe final</span>
+                  <span class="os-pill os-pill--final" :class="{ 'os-pill--off': osCantParciales > 0 }">Final</span>
                   <input v-model.number="osPlazoFinal" type="number" min="1" class="os-plazo-input" placeholder="—"
                          :disabled="osCantParciales > 0" @keydown="bloquearNoNumericosOS" />
                   <span class="os-inf-unidad">días</span>
                 </div>
-                <div v-if="osCantParciales > 0" class="os-hint">Al haber parciales, el informe que cierra el servicio es el complementario; el informe final no se utiliza.</div>
+                <div v-if="osCantParciales > 0" class="os-info"><i class="bi bi-info-circle"></i>Con parciales, el complementario cierra el servicio y el informe final no se usa.</div>
 
                 <div v-if="osConfigError" class="os-error">{{ osConfigError }}</div>
 
@@ -7767,26 +7766,34 @@
 <style scoped>
 
 /* OS — Cantidad y tipo de informes del área */
-.os-informes .os-inf-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-.os-informes .os-inf-label { flex:0 0 190px; font-size:.9rem; color:#343a40; }
-.os-informes .os-inf-label--off { color:#9aa1a8; }
-.os-informes .os-inf-unidad { font-size:.85rem; color:#6c757d; }
-.os-informes .os-hint { font-size:.8rem; color:#6c757d; margin:-2px 0 10px 200px; line-height:1.3; }
-.os-informes .os-error { font-size:.82rem; color:#b02a37; margin:4px 0 6px; }
-.os-informes .os-stepper { display:inline-flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; }
-.os-informes .os-stepper-btn { width:34px; border:0; background:#f1f3f5; color:#343a40; font-size:1.1rem; line-height:1; cursor:pointer; }
+.os-informes .os-inf-title { font-weight:600; font-size:1rem; color:#212529; }
+.os-informes .os-inf-sub { font-size:.82rem; color:#6c757d; margin-bottom:6px; }
+.os-informes .os-inf-row { display:flex; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #e9ecef; }
+.os-informes .os-inf-row--first { justify-content:space-between; }
+.os-informes .os-inf-text { font-size:.92rem; color:#212529; }
+.os-informes .os-inf-unidad { font-size:.82rem; color:#6c757d; }
+.os-informes .os-pill { flex:0 0 auto; min-width:100px; text-align:center; font-size:.78rem; font-weight:600; padding:3px 10px; border-radius:5px; background:#e7f0fa; color:#0d5aa7; }
+.os-informes .os-pill--final { background:#0d5aa7; color:#fff; }
+.os-informes .os-pill--off { background:#eceff1; color:#9aa1a8; }
+.os-informes .os-info { display:flex; align-items:center; gap:8px; font-size:.8rem; color:#2a6a9a; background:#eef5fb; border-radius:6px; padding:7px 10px; margin:0 0 6px; }
+.os-informes .os-error { font-size:.82rem; color:#b02a37; margin:6px 0; }
+.os-informes .os-stepper { display:inline-flex; align-items:stretch; border:1px solid #ced4da; border-radius:6px; overflow:hidden; background:#fff; height:28px; }
+.os-informes .os-stepper-btn { width:26px; border:0; background:#f4f6f8; color:#495057; font-size:.95rem; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center; }
 .os-informes .os-stepper-btn:hover:not(:disabled) { background:#e4e8ec; }
-.os-informes .os-stepper-btn:disabled { color:#b5bbc1; cursor:not-allowed; }
-.os-informes .os-stepper-input { width:56px; border:0; border-left:1px solid #ced4da; border-right:1px solid #ced4da; text-align:center; font-size:.9rem; height:34px; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
+.os-informes .os-stepper-btn:disabled { color:#c3c8cd; cursor:not-allowed; }
+.os-informes .os-stepper-input { width:40px; border:0; border-left:1px solid #e1e5e9; border-right:1px solid #e1e5e9; text-align:center; font-size:.85rem; outline:none; -moz-appearance:textfield; background-image:none !important; padding:0 !important; }
 .os-informes .os-stepper-input::-webkit-outer-spin-button,
 .os-informes .os-stepper-input::-webkit-inner-spin-button,
 .os-informes .os-plazo-input::-webkit-outer-spin-button,
 .os-informes .os-plazo-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-.os-informes .os-plazo-input, .os-informes .os-select { height:34px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 10px; background:#fff; outline:none; }
-.os-informes .os-plazo-input { width:90px; text-align:center; -moz-appearance:textfield; }
-.os-informes .os-select { min-width:140px; }
-.os-informes .os-plazo-input:focus, .os-informes .os-select:focus, .os-informes .os-stepper:focus-within { border-color:#026290; box-shadow:0 0 0 2px rgba(2,98,144,.15); }
-.os-informes .os-plazo-input:disabled, .os-informes .os-select:disabled { background:#eef0f2; color:#9aa1a8; cursor:not-allowed; }
+.os-informes .os-seg { display:inline-flex; border:1px solid #ced4da; border-radius:6px; overflow:hidden; height:30px; }
+.os-informes .os-seg button { border:0; background:#fff; padding:0 14px; font-size:.85rem; color:#495057; cursor:pointer; }
+.os-informes .os-seg button + button { border-left:1px solid #ced4da; }
+.os-informes .os-seg button.activo { background:#026290; color:#fff; }
+.os-informes .os-seg button:disabled { cursor:not-allowed; color:#b5bbc1; background:#f4f6f8; }
+.os-informes .os-plazo-input { flex:1; min-width:0; height:32px; border:1px solid #ced4da; border-radius:6px; font-size:.9rem; padding:0 12px; background:#fff; outline:none; text-align:right; -moz-appearance:textfield; }
+.os-informes .os-plazo-input:focus, .os-informes .os-stepper:focus-within { border-color:#026290; box-shadow:0 0 0 2px rgba(2,98,144,.15); }
+.os-informes .os-plazo-input:disabled { background:#eef0f2; color:#9aa1a8; cursor:not-allowed; }
 
 
   /* Ocupa todo el alto disponible que le da el flex parent (EnCursoView) */
