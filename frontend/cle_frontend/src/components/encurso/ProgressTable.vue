@@ -2050,7 +2050,12 @@
                 </div>
                 <div class="os-dato os-dato--full">
                   <span class="os-dato-label">Números de laboratorio</span>
-                  <span class="os-dato-valor">{{ rangosOS || '—' }}</span>
+                  <span v-if="rangosOSPartes.length" class="os-rangos">
+                    <span v-for="(r, i) in rangosOSPartes" :key="i" class="os-rango">
+                      <span class="os-rango-num">{{ r.num }}</span><span v-if="r.anio" class="os-rango-anio">/{{ r.anio }}</span>
+                    </span>
+                  </span>
+                  <span v-else class="os-dato-valor">—</span>
                   <span v-if="osModificadaActual && nuevoRangoOS" class="os-dato-nuevo">Nuevo: {{ nuevoRangoOS }}</span>
                 </div>
                 <div class="os-dato os-dato--full">
@@ -5263,6 +5268,14 @@
       const osPlazoComplementario = ref(null);
       const osPlazoFinal = ref(null);
 
+      // "25-37/2026" -> número destacado + año atenuado (admite varios rangos separados por coma)
+      const rangosOSPartes = computed(() => {
+        return String(rangosOS.value || '').split(/[,;]/).map(t => t.trim()).filter(Boolean).map(t => {
+          const m = t.match(/^(.+?)\s*\/\s*(\d{4})$/);
+          return m ? { num: m[1].replace(/\s*-\s*/g, ' – '), anio: m[2] } : { num: t, anio: '' };
+        });
+      });
+
       const osCantParciales = computed(() => Math.max(0, parseInt(osMaxParciales.value) || 0));
 
       const sincronizarPlazosOS = () => {
@@ -7491,6 +7504,7 @@
         osPlazoComplementario,
         osPlazoFinal,
         osCantParciales,
+        rangosOSPartes,
         osConfigError,
         osConfigModificada,
         osResumenCambios,
@@ -7774,11 +7788,17 @@
 .os-dato--full { grid-column:1 / -1; }
 .os-dato-label { font-size:12px; color:#6b7a8a; }
 .os-dato-valor { font-size:14.5px; color:#212529; word-break:break-word; }
+.os-rangos { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.os-rango { display:inline-flex; align-items:baseline; background:#e6f0f6; border-radius:6px; padding:3px 10px; }
+.os-rango-num { font-size:16px; font-weight:700; color:#026290; letter-spacing:.01em; }
+.os-rango-anio { font-size:12.5px; font-weight:500; color:#5f8fab; margin-left:1px; }
 .os-dato-nuevo { align-self:flex-start; margin-top:4px; background:#fff3cd; border:1px solid #ffc107; padding:1px 10px; border-radius:4px; font-size:12.5px; font-weight:600; }
 .os-serv-table { width:100%; border-collapse:collapse; margin-top:4px; font-size:14px; }
-.os-serv-table th { font-size:12px; font-weight:500; color:#6b7a8a; text-align:left; padding:4px 0; border-bottom:1px solid #dde2e7; }
-.os-serv-table td { padding:6px 0; border-bottom:1px solid #e9ecef; }
-.os-serv-table .os-serv-cant { text-align:center; width:90px; }
+.os-serv-table th { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#026290; background:#e6f0f6; text-align:left; padding:7px 10px; border-bottom:2px solid #026290; }
+.os-serv-table th:first-child { border-top-left-radius:6px; }
+.os-serv-table th:last-child { border-top-right-radius:6px; }
+.os-serv-table td { padding:7px 10px; border-bottom:1px solid #e9ecef; }
+.os-serv-table .os-serv-cant { text-align:center; width:100px; }
 .os-serv-nuevo td { background:#fff3cd; font-weight:600; }
 .os-serv-tag { font-size:10px; background:#ffc107; color:#000; padding:1px 5px; border-radius:4px; margin-left:4px; }
 .os-informes { border:1px solid #cfd8e0; border-radius:10px; padding:16px 18px 10px; background:#fff; text-align:left; }
