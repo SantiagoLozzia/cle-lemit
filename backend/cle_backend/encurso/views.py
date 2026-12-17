@@ -1233,11 +1233,14 @@ class RechazarInterareaPrincipal(APIView):
         except AttributeError:
             return Response({'error': 'Sin permisos.'}, status=status.HTTP_403_FORBIDDEN)
         comentario = request.data.get('comentario', '').strip()
+        comentario_registros = (request.data.get('comentario_registros') or '').strip()
         tipo = request.data.get('tipo', '').strip()
         if not comentario:
             return Response({'error': 'Se requiere un comentario para rechazar.'}, status=status.HTTP_400_BAD_REQUEST)
         if tipo not in ('informe', 'registros_ensayo', 'ambos'):
             return Response({'error': 'Tipo de rechazo inválido.'}, status=status.HTTP_400_BAD_REQUEST)
+        if tipo == 'ambos' and not comentario_registros:
+            return Response({'error': 'Se requiere el motivo del rechazo de los registros.'}, status=status.HTTP_400_BAD_REQUEST)
         solicitud.confirmado_ap = False
         solicitud.comentario_rechazo_ap = comentario
         solicitud.tipo_rechazo_ap = tipo
@@ -1246,7 +1249,7 @@ class RechazarInterareaPrincipal(APIView):
             solicitud.comentario_rechazo_informe_ap = comentario
         if tipo in ('registros_ensayo', 'ambos'):
             solicitud.estado_correc_registros = 'rechazado'
-            solicitud.comentario_rechazo_registros_ap = comentario
+            solicitud.comentario_rechazo_registros_ap = (comentario_registros or comentario) if tipo == 'ambos' else comentario
         solicitud.save()
         _log(request, 'rechazar_interarea_principal',
              f'Área principal rechazó inter-área #{nro_solicitud} (tipo: {tipo}): {comentario}',
@@ -2067,7 +2070,7 @@ class SubirInformeCorregidoAreaCicloIA(APIView):
         solicitud = ciclo_ia.nro_solicitudInterarea
         if not user_can_manage_ciclo_ia(request.user, solicitud):
             return Response({'error': 'No tiene permisos para esta solicitud inter-area.'}, status=status.HTTP_403_FORBIDDEN)
-        if not (ciclo_ia.rechazo_st_destino == 'area' and (ciclo_ia.rechazo_st_tipo or 'informe') == 'informe'):
+        if not (ciclo_ia.rechazo_st_destino == 'area' and (ciclo_ia.rechazo_st_tipo or 'informe') in ('informe', 'ambos')):
             return Response({'error': 'Este informe no tiene una corrección pendiente.'}, status=status.HTTP_400_BAD_REQUEST)
         archivo = request.FILES.get('archivo')
         if not archivo:
@@ -2084,8 +2087,14 @@ class SubirInformeCorregidoAreaCicloIA(APIView):
         ciclo_ia.pdf_confirmado_admin = False
         ciclo_ia.revision_confirmada = False
         ciclo_ia.corregir = True  # vuelve a Administración (formato institucional) y luego a ST
-        ciclo_ia.rechazo_st_destino = None
-        ciclo_ia.rechazo_st_tipo = None
+        if ciclo_ia.rechazo_st_tipo == 'ambos':
+            # Queda pendiente la corrección de los registros
+            ciclo_ia.rechazo_st_tipo = 'registros_ensayo'
+            ciclo_ia.nota_rechazo_st = ciclo_ia.nota_rechazo_st_registros
+            ciclo_ia.nota_rechazo_st_registros = None
+        else:
+            ciclo_ia.rechazo_st_destino = None
+            ciclo_ia.rechazo_st_tipo = None
         ciclo_ia.save()
         _log(request, 'subir_informe_corregido_ia',
              f'Informe corregido (con formato) subido por el inter-área — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
@@ -2110,6 +2119,11 @@ class SubirRegistroEnsayoCicloIA(APIView):
             ciclo_ia.rechazo_st_destino = None
             ciclo_ia.rechazo_st_tipo = None
             ciclo_ia.save(update_fields=['rechazo_st_destino', 'rechazo_st_tipo'])
+        elif ciclo_ia.rechazo_st_destino == 'area' and ciclo_ia.rechazo_st_tipo == 'ambos':
+            # Queda pendiente la corrección del informe (su motivo es nota_rechazo_st)
+            ciclo_ia.rechazo_st_tipo = 'informe'
+            ciclo_ia.nota_rechazo_st_registros = None
+            ciclo_ia.save(update_fields=['rechazo_st_tipo', 'nota_rechazo_st_registros'])
         # Si hay corrección de registros pendiente, marcar como subido para que área principal revise
         if solicitud.estado_correc_registros == 'rechazado':
             solicitud.estado_correc_registros = 'subido'
@@ -2268,10 +2282,15 @@ class RechazarRevisionSTCicloIA(APIView):
             # Vuelve al inter-área (un solo motivo por vez: informe o registros de ensayo).
             # El informe que vuelve es el que ya tiene formato institucional.
             tipo = request.data.get('tipo')
-            if tipo not in ('informe', 'registros_ensayo'):
-                return Response({'error': 'Indicá si se rechaza el informe o los registros de ensayo.'},
+            if tipo not in ('informe', 'registros_ensayo', 'ambos'):
+                return Response({'error': 'Indicá si se rechaza el informe, los registros de ensayo o ambos.'},
+                                status=status.HTTP_400_BAD_REQUEST)
+            nota_registros = (request.data.get('nota_registros') or '').strip()
+            if tipo == 'ambos' and not nota_registros:
+                return Response({'error': 'Escribí el motivo del rechazo de los registros.'},
                                 status=status.HTTP_400_BAD_REQUEST)
             ciclo_ia.nota_rechazo_st = nota
+            ciclo_ia.nota_rechazo_st_registros = nota_registros if tipo == 'ambos' else None
             ciclo_ia.rechazo_st_destino = 'area'
             ciclo_ia.rechazo_st_tipo = tipo
         ciclo_ia.save()

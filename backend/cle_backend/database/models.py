@@ -459,7 +459,8 @@ class CicloInterarea(models.Model):
 
     nota_rechazo_st = models.TextField(null=True, blank=True)
     rechazo_st_destino = models.CharField(max_length=20, null=True, blank=True)
-    rechazo_st_tipo = models.CharField(max_length=20, null=True, blank=True)  # informe | registros_ensayo
+    rechazo_st_tipo = models.CharField(max_length=20, null=True, blank=True)  # informe | registros_ensayo | ambos
+    nota_rechazo_st_registros = models.TextField(null=True, blank=True)  # motivo de los registros cuando tipo = ambos
     nota_rechazo_area = models.TextField(null=True, blank=True)
     rechazo_area_destino = models.CharField(max_length=20, null=True, blank=True)
     nota_rechazo_direccion = models.TextField(null=True, blank=True)

@@ -519,7 +519,7 @@
                        @click.stop="verMotivoInformeIA(ia)" title="Ver nota de rechazo"></i>
                     <div v-if="popupCorreccionIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -120deg"
-                           @click.stop="abrirArchivo(iaStTipo(ultimoCicloIA(ia)) === 'informe' ? ultimoCicloIA(ia).adjunto_informeServicio : ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
+                           @click.stop="abrirArchivo(iaStInforme(ultimoCicloIA(ia)) ? ultimoCicloIA(ia).adjunto_informeServicio : ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar informe">
@@ -528,7 +528,7 @@
                         </label>
                         <input :id="'ia-informe-corr-' + ia.id" style="display:none;" type="file"
                                accept=".doc,.docx,.odt,.rtf"
-                               @change="(iaStTipo(ultimoCicloIA(ia)) === 'informe' ? subirInformeCorregidoAreaIA($event, ia) : subirInformeAreaCicloIA($event, ia)); popupCorreccionIAId = null">
+                               @change="(iaStInforme(ultimoCicloIA(ia)) ? subirInformeCorregidoAreaIA($event, ia) : subirInformeAreaCicloIA($event, ia)); popupCorreccionIAId = null">
                       </div>
                     </div>
                   </div>
@@ -2737,53 +2737,14 @@
       </div>
     </div>
 
-    <!-- Modal Rechazar Inter-Área -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazarIA }" id="modalRechazarIA">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Rechazar solicitud inter-área</h5>
-            <button type="button" class="btn-close" @click="cerrarModalRechazarIA"></button>
-          </div>
-          <div class="modal-body">
-            <div v-if="!tipoRechazoIAFijo" class="mb-3">
-              <label class="form-label fw-semibold">¿Qué se rechaza?</label>
-              <div class="d-flex gap-2 flex-wrap">
-                <button type="button"
-                  class="btn btn-lg flex-fill ia-tipo-btn"
-                  :class="tipoRechazoIA === 'informe' ? 'btn-warning' : 'btn-outline-warning'"
-                  @click="tipoRechazoIA = 'informe'">
-                  <i class="bi bi-file-earmark-text me-1"></i> Informe
-                </button>
-                <button type="button"
-                  class="btn btn-lg flex-fill ia-tipo-btn"
-                  :class="tipoRechazoIA === 'registros_ensayo' ? 'btn-warning' : 'btn-outline-warning'"
-                  @click="tipoRechazoIA = 'registros_ensayo'">
-                  <i class="bi bi-clipboard-data me-1"></i> Registros de ensayo
-                </button>
-                <button type="button"
-                  class="btn btn-lg flex-fill ia-tipo-btn"
-                  :class="tipoRechazoIA === 'ambos' ? 'btn-danger' : 'btn-outline-danger'"
-                  @click="tipoRechazoIA = 'ambos'">
-                  <i class="bi bi-exclamation-triangle me-1"></i> Ambos
-                </button>
-              </div>
-            </div>
-            <div v-else class="mb-2 text-muted small">
-              Rechazando: <strong>{{ tipoRechazoIAFijo === 'informe' ? 'Informe' : 'Registros de ensayo' }}</strong>
-            </div>
-            <div class="mb-3">
-              <label class="form-label">Comentario / motivo del rechazo</label>
-              <textarea v-model="comentarioRechazoIA" class="form-control" rows="4" placeholder="Describí qué debe corregir el inter-área..."></textarea>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-danger" @click="rechazarInterareaPrincipal" :disabled="!comentarioRechazoIA.trim()">Rechazar</button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalRechazarIA">Cancelar</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Modal Rechazar Inter-Área (área principal) -->
+    <RechazoModal
+      :visible="mostrarModalRechazarIA" titulo="Rechazar inter-área" ayuda="El inter-área recibirá el motivo y deberá corregir."
+      con-tipo label-informe="Informe del inter-área" :tipo-fijo="tipoRechazoIAFijo"
+      v-model:nota="comentarioRechazoIA" v-model:nota-registros="comentarioRechazoRegistrosIA"
+      v-model:tipo-informe="tipoRechazoIAToggle.inf.value" v-model:tipo-registros="tipoRechazoIAToggle.reg.value"
+      :error="errorRechazoIA" confirm-label="Rechazar" id-nota="rz-nota-ia"
+      @cerrar="cerrarModalRechazarIA" @confirmar="rechazarInterareaPrincipal" />
 
     <!-- Modal Ver Comentario de Rechazo IA -->
     <div class="modal" :class="{ 'show': mostrarModalComentarioRechazo }" id="modalComentarioRechazoIA">
@@ -3030,96 +2991,20 @@
     </div>
 
     <!-- Modal Rechazo Responsable Área -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoArea }" id="mostrarModalRechazoArea">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" style="color:#026290;">Rechazar Informe — Responsable Área</h5>
-            <button type="button" class="btn-close" @click="cerrarModalRechazoArea"></button>
-          </div>
-          <div class="modal-body">
-            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
-              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
-              <div>
-                <p style="margin:0 0 4px 0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
-                <p style="margin:0; font-size:13px; color:#555;">Tu firma se borra en todos los casos.</p>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex flex-column gap-2">
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAreaDestino" value="area"> Área
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAreaDestino" value="administracion"> Administración
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAreaDestino" value="st"> Servicios Tecnológicos
-                </label>
-              </div>
-              <p v-if="errorMotivoRechazoArea === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoArea }}</p>
-            </div>
-            <div class="mb-2">
-              <label class="form-label fw-semibold">Motivo del rechazo:</label>
-              <textarea v-model="rechazoAreaNota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoArea === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoArea }}</p>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoArea" style="min-width:110px;">Cancelar</button>
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoArea" style="min-width:110px;">Rechazar firma</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <RechazoModal
+      :visible="mostrarModalRechazoArea" titulo="Rechazar firma — Responsable de área"
+      :destinos="[{ value: 'area', label: 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
+      v-model:destino="rechazoAreaDestino" v-model:nota="rechazoAreaNota"
+      :error="errorMotivoRechazoArea" confirm-label="Rechazar" id-nota="rz-nota-area"
+      @cerrar="cerrarModalRechazoArea" @confirmar="confirmarRechazoArea" />
 
     <!-- Modal Rechazo Firma AP -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoAPIA }" id="mostrarModalRechazoAPIA">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" style="color:#026290;">Rechazar Firma — Área Principal</h5>
-            <button type="button" class="btn-close" @click="cerrarModalRechazoAPIA"></button>
-          </div>
-          <div class="modal-body">
-            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
-              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
-              <div>
-                <p style="margin:0 0 4px 0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
-                <p style="margin:0; font-size:13px; color:#555;">Tu firma y la del Jefe Inter-Área se borran en todos los casos.</p>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex flex-column gap-2">
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="area"> Inter-Área
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="administracion"> Administración
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoAPIADestino" value="st"> Servicios Tecnológicos
-                </label>
-              </div>
-              <p v-if="errorMotivoRechazoAPIA === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoAPIA }}</p>
-            </div>
-            <div class="mb-2">
-              <label class="form-label fw-semibold">Motivo del rechazo:</label>
-              <textarea v-model="rechazoAPIANota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoAPIA === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoAPIA }}</p>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoAPIA" style="min-width:110px;">Cancelar</button>
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoAPIA" style="min-width:110px;">Rechazar firma</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <RechazoModal
+      :visible="mostrarModalRechazoAPIA" titulo="Rechazar firma — Área principal"
+      :destinos="[{ value: 'area', label: 'Inter-Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
+      v-model:destino="rechazoAPIADestino" v-model:nota="rechazoAPIANota"
+      :error="errorMotivoRechazoAPIA" confirm-label="Rechazar" id-nota="rz-nota-ap"
+      @cerrar="cerrarModalRechazoAPIA" @confirmar="confirmarRechazoAPIA" />
 
     <!-- Modal Datos de Facturación -->
     <div class="modal" :class="{ 'show': mostrarModalFacturacion }" id="mostrarModalFacturacion">
@@ -3326,59 +3211,14 @@
     </div>
 
     <!-- Modal Rechazo ST -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoST }" id="mostrarModalRechazoST">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" style="color:#026290;">Rechazar Informe — Servicios Tecnológicos</h5>
-            <button type="button" class="btn-close" @click="cerrarModalRechazoST"></button>
-          </div>
-          <div class="modal-body">
-            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
-              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
-              <div>
-                <p style="margin:0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex flex-column gap-2">
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoSTDestino" value="area"> Área
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoSTDestino" value="administracion"> Administración
-                </label>
-              </div>
-              <p v-if="errorMotivoRechazoST === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
-            </div>
-            <div v-if="cicloIsIA && rechazoSTDestino === 'area'" class="mb-3">
-              <label class="form-label fw-semibold">¿Qué se rechaza?</label>
-              <div class="d-flex flex-column gap-2">
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoSTTipo" value="informe"> Informe
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoSTTipo" value="registros_ensayo"> Registros de ensayo
-                </label>
-              </div>
-              <p class="small mt-1" style="color:#6b7280;">Se rechaza una cosa por vez; si falta la otra, se rechazará en la próxima revisión.</p>
-              <p v-if="errorMotivoRechazoST === 'Elegí qué se rechaza'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
-            </div>
-            <div class="mb-2">
-              <label class="form-label fw-semibold">Motivo del rechazo:</label>
-              <textarea v-model="rechazoSTNota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoST === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoST" style="min-width:110px;">Cancelar</button>
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoST" style="min-width:110px;">Rechazar informe</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <RechazoModal
+      :visible="mostrarModalRechazoST" titulo="Rechazar informe — Servicios Tecnológicos"
+      :destinos="[{ value: 'area', label: cicloIsIA ? 'Inter-Área' : 'Área' }, { value: 'administracion', label: 'Administración' }]"
+      :con-tipo="cicloIsIA" :label-informe="cicloIsIA ? 'Informe del inter-área' : 'Informe del área'"
+      v-model:destino="rechazoSTDestino" v-model:nota="rechazoSTNota" v-model:nota-registros="rechazoSTNotaRegistros"
+      v-model:tipo-informe="rechazoSTTipoToggle.inf.value" v-model:tipo-registros="rechazoSTTipoToggle.reg.value"
+      :error="errorMotivoRechazoST" confirm-label="Rechazar" id-nota="rz-nota-st"
+      @cerrar="cerrarModalRechazoST" @confirmar="confirmarRechazoST" />
 
     <!-- Modal Ver Nota Rechazo ST -->
     <div class="modal" :class="{ 'show': mostrarModalVerRechazoST }" id="mostrarModalVerRechazoST">
@@ -3407,50 +3247,12 @@
     </div>
 
     <!-- Modal Rechazo Dirección -->
-    <div class="modal" :class="{ 'show': mostrarModalRechazoDireccion }" id="mostrarModalRechazoDireccion">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" style="color:#026290;">Rechazar Firma — Dirección</h5>
-            <button type="button" class="btn-close" @click="cerrarModalRechazoDireccion"></button>
-          </div>
-          <div class="modal-body">
-            <div style="background:#e8f4f8; border-radius:6px; padding:10px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px;">
-              <i class="bi bi-info-circle" style="color:#026290; font-size:14px; margin-top:1px; flex-shrink:0;"></i>
-              <div>
-                <p style="margin:0 0 4px 0; font-size:13px; color:#333;">El informe volverá al paso seleccionado.</p>
-                <p style="margin:0; font-size:13px; color:#555;">Las firmas del Responsable de Área se eliminan en todos los casos.</p>
-              </div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Enviar de vuelta a:</label>
-              <div class="d-flex flex-column gap-2">
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoDireccionDestino" value="area"> Área
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoDireccionDestino" value="administracion"> Administración
-                </label>
-                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
-                  <input type="radio" v-model="rechazoDireccionDestino" value="st"> Servicios Tecnológicos
-                </label>
-              </div>
-              <p v-if="errorMotivoRechazoDireccion === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoDireccion }}</p>
-            </div>
-            <div class="mb-2">
-              <label class="form-label fw-semibold">Motivo del rechazo:</label>
-              <textarea v-model="rechazoDireccionNota" class="form-control" rows="4"
-                        placeholder="Describí los cambios necesarios..." style="border-color:#026290;"></textarea>
-              <p v-if="errorMotivoRechazoDireccion === 'Escribí el motivo del rechazo'" class="text-danger small mt-1">{{ errorMotivoRechazoDireccion }}</p>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-between">
-            <button type="button" class="btn btn-outline-secondary" @click="cerrarModalRechazoDireccion" style="min-width:110px;">Cancelar</button>
-            <button type="button" class="btn btn-danger" @click="confirmarRechazoDireccion" style="min-width:110px;">Rechazar firma</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <RechazoModal
+      :visible="mostrarModalRechazoDireccion" titulo="Rechazar firma — Dirección"
+      :destinos="[{ value: 'area', label: 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
+      v-model:destino="rechazoDireccionDestino" v-model:nota="rechazoDireccionNota"
+      :error="errorMotivoRechazoDireccion" confirm-label="Rechazar" id-nota="rz-nota-dir"
+      @cerrar="cerrarModalRechazoDireccion" @confirmar="confirmarRechazoDireccion" />
 
     <!-- Modal Ver Nota Rechazo Dirección -->
     <div class="modal" :class="{ 'show': mostrarModalVerRechazo }" id="mostrarModalVerRechazo">
@@ -3573,9 +3375,10 @@
   import { AREAS_TEMATICAS } from '@/constants/areas.js';
   import AttachmentCell from './AttachmentCell.vue';
   import ISOHeader from '@/components/ISOHeader.vue';
+  import RechazoModal from './RechazoModal.vue';
 
   export default {
-    components: { AttachmentCell, ISOHeader },
+    components: { AttachmentCell, ISOHeader, RechazoModal },
     setup() {
 
       // Setup General
@@ -4421,6 +4224,19 @@
       const cicloVerRechazoST = ref(null);
       const rechazoSTDestino = ref(null);
       const rechazoSTTipo = ref(null);
+      const rechazoSTNotaRegistros = ref('');
+      // Casillas "informe" / "registros" a partir de un valor 'informe' | 'registros_ensayo' | 'ambos' | null
+      const tiposToggle = (r) => ({
+        inf: computed({
+          get: () => r.value === 'informe' || r.value === 'ambos',
+          set: (v) => { const reg = r.value === 'registros_ensayo' || r.value === 'ambos'; r.value = v && reg ? 'ambos' : v ? 'informe' : reg ? 'registros_ensayo' : null; },
+        }),
+        reg: computed({
+          get: () => r.value === 'registros_ensayo' || r.value === 'ambos',
+          set: (v) => { const inf = r.value === 'informe' || r.value === 'ambos'; r.value = v && inf ? 'ambos' : v ? 'registros_ensayo' : inf ? 'informe' : null; },
+        }),
+      });
+      const rechazoSTTipoToggle = tiposToggle(rechazoSTTipo);
       const rechazoSTNota = ref('');
       const errorMotivoRechazoST = ref('');
 
@@ -4644,6 +4460,7 @@
                       nota_rechazo_st: c.nota_rechazo_st,
                       rechazo_st_destino: c.rechazo_st_destino,
                       rechazo_st_tipo: c.rechazo_st_tipo || null,
+                      nota_rechazo_st_registros: c.nota_rechazo_st_registros || null,
                       nota_rechazo_area: c.nota_rechazo_area,
                       rechazo_area_destino: c.rechazo_area_destino,
                       nota_rechazo_direccion: c.nota_rechazo_direccion || null,
@@ -6340,12 +6157,17 @@
       const tipoRechazoIA = ref('informe');
       const tipoRechazoIAFijo = ref(null); // cuando viene de un botón específico, bloquea el selector
       const comentarioRechazoIA = ref('');
+      const comentarioRechazoRegistrosIA = ref('');
+      const errorRechazoIA = ref('');
+      const tipoRechazoIAToggle = tiposToggle(tipoRechazoIA);
 
       const abrirModalRechazarIA = (ia, tipoFijo = null) => {
         iaParaRechazar.value = ia;
         tipoRechazoIAFijo.value = tipoFijo;
         tipoRechazoIA.value = tipoFijo || 'informe';
         comentarioRechazoIA.value = '';
+        comentarioRechazoRegistrosIA.value = '';
+        errorRechazoIA.value = '';
         mostrarModalRechazarIA.value = true;
       };
 
@@ -6354,17 +6176,26 @@
         iaParaRechazar.value = null;
         tipoRechazoIAFijo.value = null;
         comentarioRechazoIA.value = '';
+        comentarioRechazoRegistrosIA.value = '';
+        errorRechazoIA.value = '';
       };
 
       const rechazarInterareaPrincipal = async () => {
-        if (!comentarioRechazoIA.value.trim()) {
-          alert('El comentario es obligatorio.');
-          return;
-        }
+        const tipo = tipoRechazoIA.value;
+        if (!tipo) { errorRechazoIA.value = 'Elegí qué se rechaza'; return; }
+        const hayInforme = tipo === 'informe' || tipo === 'ambos';
+        const hayRegistros = tipo === 'registros_ensayo' || tipo === 'ambos';
+        const motivoInforme = comentarioRechazoIA.value.trim();
+        const motivoRegistros = comentarioRechazoRegistrosIA.value.trim();
+        if (hayInforme && !motivoInforme) { errorRechazoIA.value = 'Escribí el motivo del rechazo del informe'; return; }
+        if (tipo === 'ambos' && !motivoRegistros) { errorRechazoIA.value = 'Escribí el motivo del rechazo de los registros'; return; }
+        if (tipo === 'registros_ensayo' && !motivoInforme) { errorRechazoIA.value = 'Escribí el motivo del rechazo de los registros'; return; }
+        errorRechazoIA.value = '';
         try {
           await api.post(`/encurso/ia/solicitud/${iaParaRechazar.value.id}/rechazar_principal/`, {
-            tipo: tipoRechazoIA.value,
-            comentario: comentarioRechazoIA.value.trim(),
+            tipo,
+            comentario: motivoInforme,
+            comentario_registros: hayInforme && hayRegistros ? motivoRegistros : undefined,
           });
           cerrarModalRechazarIA();
           fetchData();
@@ -6396,15 +6227,20 @@
       const iaRechazoHaciaST = (c) => !!c && (c.rechazo_area_destino === 'st' || c.rechazo_destino === 'st');
       // Rechazo de ST hacia el área: 'informe' | 'registros_ensayo' | null
       const iaStTipo = (c) => (c && c.rechazo_st_destino === 'area') ? (c.rechazo_st_tipo || 'informe') : null;
+      const iaStInforme = (c) => ['informe', 'ambos'].includes(iaStTipo(c));
       // ¿Hay una corrección pendiente del inter-área sobre el informe / los registros?
       const iaRechInformeArea = (ia) => ia.estado_correc_informe === 'rechazado' ||
         (iaRechazoHaciaArea(ultimoCicloIA(ia)) && iaStTipo(ultimoCicloIA(ia)) !== 'registros_ensayo');
       const iaRechRegistrosArea = (ia) => ia.estado_correc_registros === 'rechazado' ||
-        iaStTipo(ultimoCicloIA(ia)) === 'registros_ensayo';
+        ['registros_ensayo', 'ambos'].includes(iaStTipo(ultimoCicloIA(ia)));
       const verMotivoInformeIA = (ia) => ia.estado_correc_informe === 'rechazado'
         ? verComentarioRechazoIA(ia, 'informe') : verRechazoCiclo(ultimoCicloIA(ia));
-      const verMotivoRegistrosIA = (ia) => ia.estado_correc_registros === 'rechazado'
-        ? verComentarioRechazoIA(ia, 'registros') : verRechazoCiclo(ultimoCicloIA(ia));
+      const verMotivoRegistrosIA = (ia) => {
+        const c = ultimoCicloIA(ia);
+        if (ia.estado_correc_registros === 'rechazado') verComentarioRechazoIA(ia, 'registros');
+        else if (c && c.rechazo_st_tipo === 'ambos' && c.rechazo_st_destino === 'area') abrirModalVerRechazoST({ ...c, nota_rechazo_st: c.nota_rechazo_st_registros });
+        else verRechazoCiclo(c);
+      };
       const iaRechazoHaciaArea = (c) => !!c && (c.rechazo_st_destino === 'area' || c.rechazo_area_destino === 'area' || c.rechazo_destino === 'area');
       // Abre la nota del rechazo vigente (Dirección > responsable de área > ST)
       const verRechazoCiclo = (c) => {
@@ -7245,6 +7081,7 @@
           rechazoSTDestino.value = null;
           rechazoSTTipo.value = null;
           rechazoSTNota.value = '';
+          rechazoSTNotaRegistros.value = '';
           errorMotivoRechazoST.value = '';
           mostrarModalRechazoST.value = true;
         };
@@ -7272,13 +7109,20 @@
             errorMotivoRechazoST.value = 'Escribí el motivo del rechazo';
             return;
           }
+          if (cicloIsIA.value && rechazoSTDestino.value === 'area' && rechazoSTTipo.value === 'ambos' && !rechazoSTNotaRegistros.value.trim()) {
+            errorMotivoRechazoST.value = 'Escribí el motivo del rechazo de los registros';
+            return;
+          }
           errorMotivoRechazoST.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_revision_st/`
               : `/encurso/rechazar_revision_st_ciclo/${ciclo.id}/`;
             const payload = { destino: rechazoSTDestino.value, nota: rechazoSTNota.value };
-            if (cicloIsIA.value && rechazoSTDestino.value === 'area') payload.tipo = rechazoSTTipo.value;
+            if (cicloIsIA.value && rechazoSTDestino.value === 'area') {
+              payload.tipo = rechazoSTTipo.value;
+              if (rechazoSTTipo.value === 'ambos') payload.nota_registros = rechazoSTNotaRegistros.value.trim();
+            }
             await api.put(url, payload);
             mostrarModalRechazoST.value = false;
             cicloIsIA.value = false;
@@ -8017,7 +7861,8 @@
         abrirModalVerRechazoArea, confirmarRechazoArea,
         // Rechazo ST
         mostrarModalRechazoST, mostrarModalVerRechazoST, cicloVerRechazoST,
-        rechazoSTDestino, rechazoSTTipo, rechazoSTNota, errorMotivoRechazoST,
+        rechazoSTDestino, rechazoSTTipo, rechazoSTNota, errorMotivoRechazoST, rechazoSTNotaRegistros, rechazoSTTipoToggle,
+        comentarioRechazoRegistrosIA, errorRechazoIA, tipoRechazoIAToggle, iaStInforme,
         abrirModalRechazoST, cerrarModalRechazoST,
         abrirModalVerRechazoST, confirmarRechazoST,
         abrirModalRechazoSTIA,
@@ -9377,6 +9222,23 @@
   transition: border-color 0.15s, background 0.15s;
 }
 .btn-modal-secundario:hover { border-color: #888; background: #f8f9fa; }
+.btn-modal-rechazar {
+  background: #9B2C2C;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  min-width: 140px;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.15s;
+}
+.btn-modal-rechazar:hover { background: #7F2323; }
+.btn-modal-rechazar:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Lab picker — grilla estilo almanaque */
 .lab-cal-trigger {
