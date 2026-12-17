@@ -1221,7 +1221,7 @@
                       <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && !iaRechazoHaciaST(ultimoCicloIA(ia)) && !ultimoCicloIA(ia).nota_rechazo_st" class="st-sd-badge"></span>
                       <span v-if="stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && !iaRechazoHaciaST(ultimoCicloIA(ia))" class="st-sd-badge st-sd-badge--confirmar"></span>
                       <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
-                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia))"
+                      <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia))"
                             class="nota-correc--verificando"
                             style="position:absolute; top:-6px; right:-6px; z-index:11;">
                         <i class="bi bi-sticky" style="font-size:11px;"></i>
@@ -1286,7 +1286,7 @@
                       <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_destino !== 'administracion' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area' && !ciclo.nota_rechazo_st" class="st-sd-badge"></span>
                       <span v-if="stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_destino !== 'administracion' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge st-sd-badge--confirmar"></span>
                       <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
-                      <span v-if="ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
+                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
                             class="nota-correc--verificando"
                             style="position:absolute; top:-6px; right:-6px; z-index:11;">
                         <i class="bi bi-sticky" style="font-size:11px;"></i>
@@ -2818,22 +2818,21 @@
 
     <!-- Modal Registrar Corrección ST -->
     <div class="modal" :class="{ 'show': mostrarModalCorreccionST }" id="modalCorreccionST">
-      <div class="modal-dialog modal-xl">
+      <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">¿Registrar corrección?</h5>
+            <h5 class="modal-title">Registrar corrección</h5>
             <button type="button" class="btn-close" @click="cerrarModalCorreccionST"></button>
           </div>
           <div class="modal-body">
-            <textarea v-model="textoCorreccionST" class="form-control" rows="10"></textarea>
+            <label class="os-dato-label" for="textoCorreccionST" style="display:block; margin-bottom:6px;">¿Qué corregiste en el informe?</label>
+            <textarea id="textoCorreccionST" v-model="textoCorreccionST" class="form-control" rows="6"
+                      placeholder="Describí brevemente el cambio realizado..."></textarea>
+            <p class="os-nota" style="margin:8px 0 0; font-size:13px; color:#5F6B7A;">Queda en el historial de correcciones del informe. Es opcional.</p>
           </div>
-          <div class="modal-footer flex-wrap gap-1">
-            <button type="button" class="btn btn-primary" @click="registrarCorreccionST" :disabled="!textoCorreccionST.trim()">
-              Registrar
-            </button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalCorreccionST">
-              No registrar
-            </button>
+          <div class="modal-footer gap-2">
+            <button type="button" class="btn-modal-secundario" @click="cerrarModalCorreccionST">No registrar</button>
+            <button type="button" class="btn-modal-archivar" @click="registrarCorreccionST" :disabled="!textoCorreccionST.trim()">Registrar</button>
           </div>
         </div>
       </div>
