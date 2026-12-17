@@ -923,6 +923,9 @@
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                         <span class="st-sd-badge"></span>
                       </button>
+                      <i v-if="ultimoCicloIA(ia).nota_rechazo_st" class="bi bi-sticky-fill nota-correc"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
+                         @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
                       <div v-if="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA">
                           <i class="bi bi-eye"></i>

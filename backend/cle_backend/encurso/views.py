@@ -2016,8 +2016,8 @@ class SubirInformeAreaCicloIA(APIView):
 
 class SubirInformeCorregidoAreaCicloIA(APIView):
     """El inter-área sube la versión corregida del informe CON formato institucional,
-    tras un rechazo de ST hacia el área. Reemplaza el Word institucional y vuelve a ST
-    (Administración no interviene)."""
+    tras un rechazo de ST hacia el área. Reemplaza el Word institucional y vuelve a Administración
+    (formato institucional) antes de pasar a ST."""
     permission_classes = [IsAuthenticated, IsAreaUser]
 
     def post(self, request, ciclo_id):
@@ -2041,6 +2041,7 @@ class SubirInformeCorregidoAreaCicloIA(APIView):
         ciclo_ia.fecha_informeServicio = timezone.now().date()
         ciclo_ia.pdf_confirmado_admin = False
         ciclo_ia.revision_confirmada = False
+        ciclo_ia.corregir = True  # vuelve a Administración (formato institucional) y luego a ST
         ciclo_ia.rechazo_st_destino = None
         ciclo_ia.rechazo_st_tipo = None
         ciclo_ia.save()
