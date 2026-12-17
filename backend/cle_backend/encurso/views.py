@@ -1981,6 +1981,44 @@ class RechazarFirmaResponsableAreaCiclo(APIView):
 
 # ── Ciclos de Informe Inter-Area ──────────────────────────────────────────────
 
+def _tipo_area_desde_request(request, destino):
+    """Qué se rechaza cuando el destino es el área: (tipo, nota_registros, error)."""
+    if destino != 'area':
+        return None, None, None
+    tipo = request.data.get('tipo') or 'informe'
+    if tipo not in ('informe', 'registros_ensayo', 'ambos'):
+        return None, None, 'Tipo de rechazo inválido.'
+    nota_reg = (request.data.get('nota_registros') or '').strip()
+    if tipo == 'ambos' and not nota_reg:
+        return None, None, 'Escribí el motivo del rechazo de los registros.'
+    return tipo, (nota_reg if tipo == 'ambos' else None), None
+
+
+def _destino_area_activo(c):
+    return 'area' in (c.rechazo_st_destino, c.rechazo_area_destino, c.rechazo_destino)
+
+
+def _nota_origen_area(c, nota):
+    """Escribe la nota en el campo de quien rechazó hacia el área."""
+    if c.rechazo_st_destino == 'area':
+        c.nota_rechazo_st = nota
+    elif c.rechazo_area_destino == 'area':
+        c.nota_rechazo_area = nota
+    elif c.rechazo_destino == 'area':
+        c.nota_rechazo_direccion = nota
+
+
+def _limpiar_destino_area(c):
+    if c.rechazo_st_destino == 'area':
+        c.rechazo_st_destino = None
+    if c.rechazo_area_destino == 'area':
+        c.rechazo_area_destino = None
+    if c.rechazo_destino == 'area':
+        c.rechazo_destino = None
+    c.area_corr_tipo = None
+    c.area_corr_nota_registros = None
+
+
 def user_can_manage_ciclo_ia(user, solicitud):
     """Return True if the user is privileged or belongs to the inter_areaTematica."""
     try:
@@ -2070,7 +2108,7 @@ class SubirInformeCorregidoAreaCicloIA(APIView):
         solicitud = ciclo_ia.nro_solicitudInterarea
         if not user_can_manage_ciclo_ia(request.user, solicitud):
             return Response({'error': 'No tiene permisos para esta solicitud inter-area.'}, status=status.HTTP_403_FORBIDDEN)
-        if not (ciclo_ia.rechazo_st_destino == 'area' and (ciclo_ia.rechazo_st_tipo or 'informe') in ('informe', 'ambos')):
+        if not (_destino_area_activo(ciclo_ia) and (ciclo_ia.area_corr_tipo or 'informe') in ('informe', 'ambos')):
             return Response({'error': 'Este informe no tiene una corrección pendiente.'}, status=status.HTTP_400_BAD_REQUEST)
         archivo = request.FILES.get('archivo')
         if not archivo:
@@ -2087,14 +2125,13 @@ class SubirInformeCorregidoAreaCicloIA(APIView):
         ciclo_ia.pdf_confirmado_admin = False
         ciclo_ia.revision_confirmada = False
         ciclo_ia.corregir = True  # vuelve a Administración (formato institucional) y luego a ST
-        if ciclo_ia.rechazo_st_tipo == 'ambos':
-            # Queda pendiente la corrección de los registros
-            ciclo_ia.rechazo_st_tipo = 'registros_ensayo'
-            ciclo_ia.nota_rechazo_st = ciclo_ia.nota_rechazo_st_registros
-            ciclo_ia.nota_rechazo_st_registros = None
+        if ciclo_ia.area_corr_tipo == 'ambos':
+            # Queda pendiente la corrección de los registros: su motivo pasa a ser el vigente
+            _nota_origen_area(ciclo_ia, ciclo_ia.area_corr_nota_registros)
+            ciclo_ia.area_corr_tipo = 'registros_ensayo'
+            ciclo_ia.area_corr_nota_registros = None
         else:
-            ciclo_ia.rechazo_st_destino = None
-            ciclo_ia.rechazo_st_tipo = None
+            _limpiar_destino_area(ciclo_ia)
         ciclo_ia.save()
         _log(request, 'subir_informe_corregido_ia',
              f'Informe corregido (con formato) subido por el inter-área — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
@@ -2115,15 +2152,14 @@ class SubirRegistroEnsayoCicloIA(APIView):
             return Response({'error': 'Archivo requerido.'}, status=status.HTTP_400_BAD_REQUEST)
         registro = RegistroEnsayoCicloIA.objects.create(ciclo_ia=ciclo_ia, archivo=archivo)
         # Corrección pedida por ST sobre los registros: vuelve a ST (la nota queda hasta que ST la confirme)
-        if ciclo_ia.rechazo_st_destino == 'area' and ciclo_ia.rechazo_st_tipo == 'registros_ensayo':
-            ciclo_ia.rechazo_st_destino = None
-            ciclo_ia.rechazo_st_tipo = None
-            ciclo_ia.save(update_fields=['rechazo_st_destino', 'rechazo_st_tipo'])
-        elif ciclo_ia.rechazo_st_destino == 'area' and ciclo_ia.rechazo_st_tipo == 'ambos':
-            # Queda pendiente la corrección del informe (su motivo es nota_rechazo_st)
-            ciclo_ia.rechazo_st_tipo = 'informe'
-            ciclo_ia.nota_rechazo_st_registros = None
-            ciclo_ia.save(update_fields=['rechazo_st_tipo', 'nota_rechazo_st_registros'])
+        if _destino_area_activo(ciclo_ia) and ciclo_ia.area_corr_tipo == 'registros_ensayo':
+            _limpiar_destino_area(ciclo_ia)
+            ciclo_ia.save()
+        elif _destino_area_activo(ciclo_ia) and ciclo_ia.area_corr_tipo == 'ambos':
+            # Queda pendiente la corrección del informe (su motivo es el de la nota principal)
+            ciclo_ia.area_corr_tipo = 'informe'
+            ciclo_ia.area_corr_nota_registros = None
+            ciclo_ia.save(update_fields=['area_corr_tipo', 'area_corr_nota_registros'])
         # Si hay corrección de registros pendiente, marcar como subido para que área principal revise
         if solicitud.estado_correc_registros == 'rechazado':
             solicitud.estado_correc_registros = 'subido'
@@ -2175,6 +2211,8 @@ class SubirInformeServicioCicloIA(APIView):
         ciclo_ia.rechazo_area_destino = None
         ciclo_ia.nota_rechazo_direccion = None
         ciclo_ia.rechazo_destino = None
+        ciclo_ia.area_corr_tipo = None
+        ciclo_ia.area_corr_nota_registros = None
         ciclo_ia.firma_responsable_area = False
         ciclo_ia.firma_responsable_ap = False
         ciclo_ia.firma_direccion = False
@@ -2278,21 +2316,18 @@ class RechazarRevisionSTCicloIA(APIView):
                 ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
                 ciclo_ia.adjunto_informeServicio_pdf = None
             ciclo_ia.pdf_confirmado_admin = False
+            ciclo_ia.area_corr_tipo = None
+            ciclo_ia.area_corr_nota_registros = None
         else:
             # Vuelve al inter-área (un solo motivo por vez: informe o registros de ensayo).
             # El informe que vuelve es el que ya tiene formato institucional.
-            tipo = request.data.get('tipo')
-            if tipo not in ('informe', 'registros_ensayo', 'ambos'):
-                return Response({'error': 'Indicá si se rechaza el informe, los registros de ensayo o ambos.'},
-                                status=status.HTTP_400_BAD_REQUEST)
-            nota_registros = (request.data.get('nota_registros') or '').strip()
-            if tipo == 'ambos' and not nota_registros:
-                return Response({'error': 'Escribí el motivo del rechazo de los registros.'},
-                                status=status.HTTP_400_BAD_REQUEST)
+            tipo, nota_registros, error = _tipo_area_desde_request(request, 'area')
+            if error:
+                return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
             ciclo_ia.nota_rechazo_st = nota
-            ciclo_ia.nota_rechazo_st_registros = nota_registros if tipo == 'ambos' else None
             ciclo_ia.rechazo_st_destino = 'area'
-            ciclo_ia.rechazo_st_tipo = tipo
+            ciclo_ia.area_corr_tipo = tipo
+            ciclo_ia.area_corr_nota_registros = nota_registros
         ciclo_ia.save()
         CorreccionIA.objects.create(
             ciclo_ia=ciclo_ia,
@@ -2428,6 +2463,9 @@ class RechazarFirmaResponsableAreaCicloIA(APIView):
 
         destino = request.data.get('destino', 'st')
         nota = request.data.get('nota_rechazo', '')
+        tipo_area, nota_reg_area, err_area = _tipo_area_desde_request(request, destino)
+        if err_area:
+            return JsonResponse({'error': err_area}, status=400)
 
         if ciclo_ia.adjunto_firmado_area:
             ciclo_ia.adjunto_firmado_area.delete(save=False)
@@ -2448,6 +2486,8 @@ class RechazarFirmaResponsableAreaCicloIA(APIView):
         ciclo_ia.revision_confirmada = False
         ciclo_ia.nota_rechazo_area = nota
         ciclo_ia.rechazo_area_destino = destino
+        ciclo_ia.area_corr_tipo = tipo_area
+        ciclo_ia.area_corr_nota_registros = nota_reg_area
         ciclo_ia.nota_rechazo_direccion = None
         ciclo_ia.rechazo_destino = None
         ciclo_ia.save()
@@ -2555,6 +2595,9 @@ class RechazarFirmaResponsableAPCicloIA(APIView):
 
         destino = request.data.get('destino', 'area')  # 'area', 'administracion', 'st'
         nota = request.data.get('nota_rechazo', '')
+        tipo_area, nota_reg_area, err_area = _tipo_area_desde_request(request, destino)
+        if err_area:
+            return JsonResponse({'error': err_area}, status=400)
 
         # Siempre se borran firma AP y Dirección
         if ciclo_ia.adjunto_firmado_ap:
@@ -2585,6 +2628,8 @@ class RechazarFirmaResponsableAPCicloIA(APIView):
 
         ciclo_ia.nota_rechazo_area = nota
         ciclo_ia.rechazo_area_destino = destino
+        ciclo_ia.area_corr_tipo = tipo_area
+        ciclo_ia.area_corr_nota_registros = nota_reg_area
         ciclo_ia.nota_rechazo_direccion = None
         ciclo_ia.rechazo_destino = None
         ciclo_ia.save()
@@ -2674,6 +2719,9 @@ class RechazarFirmaDireccionCicloIA(APIView):
         ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
         destino = request.data.get('destino', 'st')
         nota = request.data.get('nota_rechazo', '')
+        tipo_area, nota_reg_area, err_area = _tipo_area_desde_request(request, destino)
+        if err_area:
+            return JsonResponse({'error': err_area}, status=400)
 
         if ciclo_ia.adjunto_firmado_area:
             ciclo_ia.adjunto_firmado_area.delete(save=False)
@@ -2699,6 +2747,8 @@ class RechazarFirmaDireccionCicloIA(APIView):
         ciclo_ia.rechazo_area_destino = None
         ciclo_ia.nota_rechazo_direccion = nota
         ciclo_ia.rechazo_destino = destino
+        ciclo_ia.area_corr_tipo = tipo_area
+        ciclo_ia.area_corr_nota_registros = nota_reg_area
         ciclo_ia.save()
         if nota:
             CorreccionIA.objects.create(

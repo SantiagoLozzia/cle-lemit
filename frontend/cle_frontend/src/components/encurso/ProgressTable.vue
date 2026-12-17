@@ -952,9 +952,9 @@
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                         <span class="st-sd-badge"></span>
                       </button>
-                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st" class="nota-correc--verificando"
+                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st || ultimoCicloIA(ia).nota_rechazo_area || ultimoCicloIA(ia).nota_rechazo_direccion" class="nota-correc--verificando"
                             style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:10; cursor:pointer;"
-                            @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Corregido por el inter-área — ver nota de rechazo de ST">
+                            @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Corregido por el inter-área — ver nota de rechazo">
                         <i class="bi bi-sticky" style="font-size:13px;"></i>
                         <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
                       </span>
@@ -2994,7 +2994,9 @@
     <RechazoModal
       :visible="mostrarModalRechazoArea" titulo="Rechazar firma — Responsable de área"
       :destinos="[{ value: 'area', label: 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
-      v-model:destino="rechazoAreaDestino" v-model:nota="rechazoAreaNota"
+      :con-tipo="cicloIsIA" label-informe="Informe del inter-área"
+      v-model:destino="rechazoAreaDestino" v-model:nota="rechazoAreaNota" v-model:nota-registros="rechazoAreaNotaRegistros"
+      v-model:tipo-informe="rechazoAreaTipoToggle.inf.value" v-model:tipo-registros="rechazoAreaTipoToggle.reg.value"
       :error="errorMotivoRechazoArea" confirm-label="Rechazar" id-nota="rz-nota-area"
       @cerrar="cerrarModalRechazoArea" @confirmar="confirmarRechazoArea" />
 
@@ -3002,7 +3004,9 @@
     <RechazoModal
       :visible="mostrarModalRechazoAPIA" titulo="Rechazar firma — Área principal"
       :destinos="[{ value: 'area', label: 'Inter-Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
-      v-model:destino="rechazoAPIADestino" v-model:nota="rechazoAPIANota"
+      con-tipo label-informe="Informe del inter-área"
+      v-model:destino="rechazoAPIADestino" v-model:nota="rechazoAPIANota" v-model:nota-registros="rechazoAPIANotaRegistros"
+      v-model:tipo-informe="rechazoAPIATipoToggle.inf.value" v-model:tipo-registros="rechazoAPIATipoToggle.reg.value"
       :error="errorMotivoRechazoAPIA" confirm-label="Rechazar" id-nota="rz-nota-ap"
       @cerrar="cerrarModalRechazoAPIA" @confirmar="confirmarRechazoAPIA" />
 
@@ -3250,7 +3254,9 @@
     <RechazoModal
       :visible="mostrarModalRechazoDireccion" titulo="Rechazar firma — Dirección"
       :destinos="[{ value: 'area', label: 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
-      v-model:destino="rechazoDireccionDestino" v-model:nota="rechazoDireccionNota"
+      :con-tipo="cicloIsIA" label-informe="Informe del inter-área"
+      v-model:destino="rechazoDireccionDestino" v-model:nota="rechazoDireccionNota" v-model:nota-registros="rechazoDireccionNotaRegistros"
+      v-model:tipo-informe="rechazoDireccionTipoToggle.inf.value" v-model:tipo-registros="rechazoDireccionTipoToggle.reg.value"
       :error="errorMotivoRechazoDireccion" confirm-label="Rechazar" id-nota="rz-nota-dir"
       @cerrar="cerrarModalRechazoDireccion" @confirmar="confirmarRechazoDireccion" />
 
@@ -4225,6 +4231,22 @@
       const rechazoSTDestino = ref(null);
       const rechazoSTTipo = ref(null);
       const rechazoSTNotaRegistros = ref('');
+      // Armado y validación comunes de los rechazos: devuelve { error } o { payload }
+      const armarRechazo = (destino, tipo, notaInf, notaReg, conTipo) => {
+        if (!destino) return { error: 'Elegí un destino' };
+        const inf = (notaInf || '').trim();
+        const reg = (notaReg || '').trim();
+        if (conTipo && destino === 'area') {
+          if (!tipo) return { error: 'Elegí qué se rechaza' };
+          if ((tipo === 'informe' || tipo === 'ambos') && !inf) return { error: 'Escribí el motivo del rechazo del informe' };
+          if ((tipo === 'registros_ensayo' || tipo === 'ambos') && !reg) return { error: 'Escribí el motivo del rechazo de los registros' };
+          const payload = { destino, tipo, nota: tipo === 'registros_ensayo' ? reg : inf };
+          if (tipo === 'ambos') payload.nota_registros = reg;
+          return { payload };
+        }
+        if (!inf) return { error: 'Escribí el motivo del rechazo' };
+        return { payload: { destino, nota: inf } };
+      };
       // Casillas "informe" / "registros" a partir de un valor 'informe' | 'registros_ensayo' | 'ambos' | null
       const tiposToggle = (r) => ({
         inf: computed({
@@ -4237,6 +4259,15 @@
         }),
       });
       const rechazoSTTipoToggle = tiposToggle(rechazoSTTipo);
+      const rechazoAreaTipo = ref(null);
+      const rechazoAreaNotaRegistros = ref('');
+      const rechazoAreaTipoToggle = tiposToggle(rechazoAreaTipo);
+      const rechazoAPIATipo = ref(null);
+      const rechazoAPIANotaRegistros = ref('');
+      const rechazoAPIATipoToggle = tiposToggle(rechazoAPIATipo);
+      const rechazoDireccionTipo = ref(null);
+      const rechazoDireccionNotaRegistros = ref('');
+      const rechazoDireccionTipoToggle = tiposToggle(rechazoDireccionTipo);
       const rechazoSTNota = ref('');
       const errorMotivoRechazoST = ref('');
 
@@ -4459,8 +4490,8 @@
                       adjunto_firmado_direccion: c.adjunto_firmado_direccion || null,
                       nota_rechazo_st: c.nota_rechazo_st,
                       rechazo_st_destino: c.rechazo_st_destino,
-                      rechazo_st_tipo: c.rechazo_st_tipo || null,
-                      nota_rechazo_st_registros: c.nota_rechazo_st_registros || null,
+                      area_corr_tipo: c.area_corr_tipo || null,
+                      area_corr_nota_registros: c.area_corr_nota_registros || null,
                       nota_rechazo_area: c.nota_rechazo_area,
                       rechazo_area_destino: c.rechazo_area_destino,
                       nota_rechazo_direccion: c.nota_rechazo_direccion || null,
@@ -6226,7 +6257,7 @@
       const iaRechazoHaciaAdmin = (c) => !!c && (c.rechazo_st_destino === 'administracion' || c.rechazo_area_destino === 'administracion' || c.rechazo_destino === 'administracion');
       const iaRechazoHaciaST = (c) => !!c && (c.rechazo_area_destino === 'st' || c.rechazo_destino === 'st');
       // Rechazo de ST hacia el área: 'informe' | 'registros_ensayo' | null
-      const iaStTipo = (c) => (c && c.rechazo_st_destino === 'area') ? (c.rechazo_st_tipo || 'informe') : null;
+      const iaStTipo = (c) => iaRechazoHaciaArea(c) ? (c.area_corr_tipo || 'informe') : null;
       const iaStInforme = (c) => ['informe', 'ambos'].includes(iaStTipo(c));
       // ¿Hay una corrección pendiente del inter-área sobre el informe / los registros?
       const iaRechInformeArea = (ia) => ia.estado_correc_informe === 'rechazado' ||
@@ -6238,15 +6269,17 @@
       const verMotivoRegistrosIA = (ia) => {
         const c = ultimoCicloIA(ia);
         if (ia.estado_correc_registros === 'rechazado') verComentarioRechazoIA(ia, 'registros');
-        else if (c && c.rechazo_st_tipo === 'ambos' && c.rechazo_st_destino === 'area') abrirModalVerRechazoST({ ...c, nota_rechazo_st: c.nota_rechazo_st_registros });
+        else if (c && c.area_corr_tipo === 'ambos' && c.rechazo_st_destino === 'area') abrirModalVerRechazoST({ ...c, nota_rechazo_st: c.area_corr_nota_registros });
+        else if (c && c.area_corr_tipo === 'ambos' && c.rechazo_area_destino === 'area') abrirModalVerRechazoArea({ ...c, nota_rechazo_area: c.area_corr_nota_registros });
+        else if (c && c.area_corr_tipo === 'ambos' && c.rechazo_destino === 'area') abrirModalVerRechazo({ ...c, nota_rechazo_direccion: c.area_corr_nota_registros });
         else verRechazoCiclo(c);
       };
       const iaRechazoHaciaArea = (c) => !!c && (c.rechazo_st_destino === 'area' || c.rechazo_area_destino === 'area' || c.rechazo_destino === 'area');
       // Abre la nota del rechazo vigente (Dirección > responsable de área > ST)
       const verRechazoCiclo = (c) => {
         if (!c) return;
-        if (c.rechazo_destino && c.nota_rechazo_direccion) abrirModalVerRechazo(c);
-        else if (c.rechazo_area_destino && c.nota_rechazo_area) abrirModalVerRechazoArea(c);
+        if (c.nota_rechazo_direccion) abrirModalVerRechazo(c);
+        else if (c.nota_rechazo_area) abrirModalVerRechazoArea(c);
         else abrirModalVerRechazoST(c);
       };
 
@@ -6909,6 +6942,8 @@
         const abrirModalRechazoAPIA = (cicloIA) => {
           cicloIAParaRechazoAP.value = cicloIA;
           rechazoAPIADestino.value = null;
+          rechazoAPIATipo.value = null;
+          rechazoAPIANotaRegistros.value = '';
           rechazoAPIANota.value = '';
           errorMotivoRechazoAPIA.value = '';
           mostrarModalRechazoAPIA.value = true;
@@ -6921,20 +6956,12 @@
         const confirmarRechazoAPIA = async () => {
           const ciclo = cicloIAParaRechazoAP.value;
           if (!ciclo) return;
-          if (!rechazoAPIADestino.value) {
-            errorMotivoRechazoAPIA.value = 'Elegí un destino';
-            return;
-          }
-          if (!rechazoAPIANota.value.trim()) {
-            errorMotivoRechazoAPIA.value = 'Escribí el motivo del rechazo';
-            return;
-          }
+          const r = armarRechazo(rechazoAPIADestino.value, rechazoAPIATipo.value, rechazoAPIANota.value, rechazoAPIANotaRegistros.value, true);
+          if (r.error) { errorMotivoRechazoAPIA.value = r.error; return; }
           errorMotivoRechazoAPIA.value = '';
           try {
-            await api.put(`/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_ap/`, {
-              destino: rechazoAPIADestino.value,
-              nota_rechazo: rechazoAPIANota.value,
-            });
+            const { nota, ...resto } = r.payload;
+            await api.put(`/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_ap/`, { ...resto, nota_rechazo: nota });
             mostrarModalRechazoAPIA.value = false;
             cicloIAParaRechazoAP.value = null;
             fetchData();
@@ -6953,6 +6980,8 @@
           cicloSeleccionado.value = ciclo;
           cicloIsIA.value = false;
           rechazoDireccionDestino.value = null;
+          rechazoDireccionTipo.value = null;
+          rechazoDireccionNotaRegistros.value = '';
           rechazoDireccionNota.value = '';
           errorMotivoRechazoDireccion.value = '';
           mostrarModalRechazoDireccion.value = true;
@@ -6961,6 +6990,8 @@
           cicloSeleccionado.value = cicloIA;
           cicloIsIA.value = true;
           rechazoDireccionDestino.value = null;
+          rechazoDireccionTipo.value = null;
+          rechazoDireccionNotaRegistros.value = '';
           rechazoDireccionNota.value = '';
           errorMotivoRechazoDireccion.value = '';
           mostrarModalRechazoDireccion.value = true;
@@ -6977,23 +7008,15 @@
         const confirmarRechazoDireccion = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
-          if (!rechazoDireccionDestino.value) {
-            errorMotivoRechazoDireccion.value = 'Elegí un destino';
-            return;
-          }
-          if (!rechazoDireccionNota.value.trim()) {
-            errorMotivoRechazoDireccion.value = 'Escribí el motivo del rechazo';
-            return;
-          }
+          const r = armarRechazo(rechazoDireccionDestino.value, rechazoDireccionTipo.value, rechazoDireccionNota.value, rechazoDireccionNotaRegistros.value, cicloIsIA.value);
+          if (r.error) { errorMotivoRechazoDireccion.value = r.error; return; }
           errorMotivoRechazoDireccion.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_direccion/`
               : `/encurso/rechazar_firma_direccion_ciclo/${ciclo.id}/`;
-            await api.put(url, {
-              destino: rechazoDireccionDestino.value,
-              nota_rechazo: rechazoDireccionNota.value,
-            });
+            const { nota, ...resto } = r.payload;
+            await api.put(url, { ...resto, nota_rechazo: nota });
             mostrarModalRechazoDireccion.value = false;
             cicloIsIA.value = false;
             fetchData();
@@ -7012,6 +7035,8 @@
           cicloSeleccionado.value = ciclo;
           cicloIsIA.value = false;
           rechazoAreaDestino.value = null;
+          rechazoAreaTipo.value = null;
+          rechazoAreaNotaRegistros.value = '';
           rechazoAreaNota.value = '';
           errorMotivoRechazoArea.value = '';
           mostrarModalRechazoArea.value = true;
@@ -7020,6 +7045,8 @@
           cicloSeleccionado.value = cicloIA;
           cicloIsIA.value = true;
           rechazoAreaDestino.value = null;
+          rechazoAreaTipo.value = null;
+          rechazoAreaNotaRegistros.value = '';
           rechazoAreaNota.value = '';
           errorMotivoRechazoArea.value = '';
           mostrarModalRechazoArea.value = true;
@@ -7036,23 +7063,15 @@
         const confirmarRechazoArea = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
-          if (!rechazoAreaDestino.value) {
-            errorMotivoRechazoArea.value = 'Elegí un destino';
-            return;
-          }
-          if (!rechazoAreaNota.value.trim()) {
-            errorMotivoRechazoArea.value = 'Escribí el motivo del rechazo';
-            return;
-          }
+          const r = armarRechazo(rechazoAreaDestino.value, rechazoAreaTipo.value, rechazoAreaNota.value, rechazoAreaNotaRegistros.value, cicloIsIA.value);
+          if (r.error) { errorMotivoRechazoArea.value = r.error; return; }
           errorMotivoRechazoArea.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_firma_area/`
               : `/encurso/rechazar_firma_area_ciclo/${ciclo.id}/`;
-            await api.put(url, {
-              destino: rechazoAreaDestino.value,
-              nota_rechazo: rechazoAreaNota.value,
-            });
+            const { nota, ...resto } = r.payload;
+            await api.put(url, { ...resto, nota_rechazo: nota });
             mostrarModalRechazoArea.value = false;
             cicloIsIA.value = false;
             fetchData();
@@ -7101,28 +7120,14 @@
             errorMotivoRechazoST.value = 'Elegí un destino';
             return;
           }
-          if (cicloIsIA.value && rechazoSTDestino.value === 'area' && !rechazoSTTipo.value) {
-            errorMotivoRechazoST.value = 'Elegí qué se rechaza';
-            return;
-          }
-          if (!rechazoSTNota.value.trim()) {
-            errorMotivoRechazoST.value = 'Escribí el motivo del rechazo';
-            return;
-          }
-          if (cicloIsIA.value && rechazoSTDestino.value === 'area' && rechazoSTTipo.value === 'ambos' && !rechazoSTNotaRegistros.value.trim()) {
-            errorMotivoRechazoST.value = 'Escribí el motivo del rechazo de los registros';
-            return;
-          }
+          const r = armarRechazo(rechazoSTDestino.value, rechazoSTTipo.value, rechazoSTNota.value, rechazoSTNotaRegistros.value, cicloIsIA.value);
+          if (r.error) { errorMotivoRechazoST.value = r.error; return; }
           errorMotivoRechazoST.value = '';
           try {
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_revision_st/`
               : `/encurso/rechazar_revision_st_ciclo/${ciclo.id}/`;
-            const payload = { destino: rechazoSTDestino.value, nota: rechazoSTNota.value };
-            if (cicloIsIA.value && rechazoSTDestino.value === 'area') {
-              payload.tipo = rechazoSTTipo.value;
-              if (rechazoSTTipo.value === 'ambos') payload.nota_registros = rechazoSTNotaRegistros.value.trim();
-            }
+            const payload = r.payload;
             await api.put(url, payload);
             mostrarModalRechazoST.value = false;
             cicloIsIA.value = false;
@@ -7863,6 +7868,8 @@
         mostrarModalRechazoST, mostrarModalVerRechazoST, cicloVerRechazoST,
         rechazoSTDestino, rechazoSTTipo, rechazoSTNota, errorMotivoRechazoST, rechazoSTNotaRegistros, rechazoSTTipoToggle,
         comentarioRechazoRegistrosIA, errorRechazoIA, tipoRechazoIAToggle, iaStInforme,
+        rechazoAreaNotaRegistros, rechazoAreaTipoToggle, rechazoAPIANotaRegistros, rechazoAPIATipoToggle,
+        rechazoDireccionNotaRegistros, rechazoDireccionTipoToggle,
         abrirModalRechazoST, cerrarModalRechazoST,
         abrirModalVerRechazoST, confirmarRechazoST,
         abrirModalRechazoSTIA,
