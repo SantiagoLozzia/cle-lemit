@@ -964,12 +964,6 @@
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                         <span class="st-sd-badge"></span>
                       </button>
-                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st || ultimoCicloIA(ia).nota_rechazo_area || ultimoCicloIA(ia).nota_rechazo_direccion" class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:10; cursor:pointer;"
-                            @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Corregido por el inter-área — ver nota de rechazo">
-                        <i class="bi bi-sticky" style="font-size:13px;"></i>
-                        <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
-                      </span>
                       <div v-if="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA">
                           <i class="bi bi-eye"></i>
@@ -1236,12 +1230,6 @@
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                         <span class="st-sd-badge"></span>
                       </button>
-                      <span v-if="ciclo.nota_rechazo_st || ciclo.nota_rechazo_area || ciclo.nota_rechazo_direccion" class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:10; cursor:pointer;"
-                            @click.stop="verRechazoCiclo(ciclo)" title="Corregido por el área — ver nota de rechazo">
-                        <i class="bi bi-sticky" style="font-size:13px;"></i>
-                        <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
-                      </span>
                       <div v-if="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -135deg"
                              @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
