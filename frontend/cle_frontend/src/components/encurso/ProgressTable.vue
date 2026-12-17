@@ -512,6 +512,7 @@
                     <button class="st-sd-trigger" style="border-color:#2b579a; color:#2b579a;"
                             @click.stop="togglePopupCorreccionIA(ia.id)" title="Ver / Reemplazar informe rechazado">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
+                      <span class="st-sd-badge"></span>
                     </button>
                     <i class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
@@ -3308,6 +3309,19 @@
               </div>
               <p v-if="errorMotivoRechazoST === 'Elegí un destino'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
             </div>
+            <div v-if="cicloIsIA && rechazoSTDestino === 'area'" class="mb-3">
+              <label class="form-label fw-semibold">¿Qué se rechaza?</label>
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoSTTipo" value="informe"> Informe
+                </label>
+                <label class="d-flex align-items-center gap-2" style="cursor:pointer;">
+                  <input type="radio" v-model="rechazoSTTipo" value="registros_ensayo"> Registros de ensayo
+                </label>
+              </div>
+              <p class="small mt-1" style="color:#6b7280;">Se rechaza una cosa por vez; si falta la otra, se rechazará en la próxima revisión.</p>
+              <p v-if="errorMotivoRechazoST === 'Elegí qué se rechaza'" class="text-danger small mt-1">{{ errorMotivoRechazoST }}</p>
+            </div>
             <div class="mb-2">
               <label class="form-label fw-semibold">Motivo del rechazo:</label>
               <textarea v-model="rechazoSTNota" class="form-control" rows="4"
@@ -3732,6 +3746,13 @@
               if (!esInterAreaDeIA(ia)) continue;
               const uc = ultimoCicloIA(ia);
 
+              // Correcciones pedidas (por el área principal o por ST)
+              if (ia.estado_correc_informe === 'rechazado' || ia.estado_correc_registros === 'rechazado') {
+                if (ia.estado_correc_informe === 'rechazado') count++;
+                if (ia.estado_correc_registros === 'rechazado') count++;
+                continue;
+              }
+
               // Informe IA pendiente de subir
               if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { count++; continue; }
 
@@ -3837,6 +3858,11 @@
             for (const ia of ias) {
               if (!esInterAreaDeIA(ia)) continue;
               const uc = ultimoCicloIA(ia);
+              if (ia.estado_correc_informe === 'rechazado' || ia.estado_correc_registros === 'rechazado') {
+                if (ia.estado_correc_informe === 'rechazado') items.push(`${id} · Corregir informe IA (${ia.areaTematica_origen})`);
+                if (ia.estado_correc_registros === 'rechazado') items.push(`${id} · Corregir registros IA (${ia.areaTematica_origen})`);
+                continue;
+              }
               if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { items.push(`${id} · Informe IA (${ia.areaTematica_origen})`); continue; }
               if (!ia.confirmado_ap && uc && uc.adjunto_informeArea && (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) { items.push(`${id} · Registros IA (${ia.areaTematica_origen})`); continue; }
               if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) items.push(`${id} · Firma inter-área (${ia.areaTematica_origen})`);
@@ -4342,6 +4368,7 @@
       const mostrarModalVerRechazoST = ref(false);
       const cicloVerRechazoST = ref(null);
       const rechazoSTDestino = ref(null);
+      const rechazoSTTipo = ref(null);
       const rechazoSTNota = ref('');
       const errorMotivoRechazoST = ref('');
 
@@ -7072,6 +7099,7 @@
           cicloSeleccionado.value = cicloIA;
           cicloIsIA.value = true;
           rechazoSTDestino.value = null;
+          rechazoSTTipo.value = null;
           rechazoSTNota.value = '';
           errorMotivoRechazoST.value = '';
           mostrarModalRechazoST.value = true;
@@ -7092,6 +7120,10 @@
             errorMotivoRechazoST.value = 'Elegí un destino';
             return;
           }
+          if (cicloIsIA.value && rechazoSTDestino.value === 'area' && !rechazoSTTipo.value) {
+            errorMotivoRechazoST.value = 'Elegí qué se rechaza';
+            return;
+          }
           if (!rechazoSTNota.value.trim()) {
             errorMotivoRechazoST.value = 'Escribí el motivo del rechazo';
             return;
@@ -7101,10 +7133,9 @@
             const url = cicloIsIA.value
               ? `/encurso/ia/ciclo/${ciclo.id}/rechazar_revision_st/`
               : `/encurso/rechazar_revision_st_ciclo/${ciclo.id}/`;
-            await api.put(url, {
-              destino: rechazoSTDestino.value,
-              nota: rechazoSTNota.value,
-            });
+            const payload = { destino: rechazoSTDestino.value, nota: rechazoSTNota.value };
+            if (cicloIsIA.value && rechazoSTDestino.value === 'area') payload.tipo = rechazoSTTipo.value;
+            await api.put(url, payload);
             mostrarModalRechazoST.value = false;
             cicloIsIA.value = false;
             fetchData();
@@ -7839,7 +7870,7 @@
         abrirModalVerRechazoArea, confirmarRechazoArea,
         // Rechazo ST
         mostrarModalRechazoST, mostrarModalVerRechazoST, cicloVerRechazoST,
-        rechazoSTDestino, rechazoSTNota, errorMotivoRechazoST,
+        rechazoSTDestino, rechazoSTTipo, rechazoSTNota, errorMotivoRechazoST,
         abrirModalRechazoST, cerrarModalRechazoST,
         abrirModalVerRechazoST, confirmarRechazoST,
         abrirModalRechazoSTIA,

@@ -2006,6 +2006,20 @@ class SubirInformeAreaCicloIA(APIView):
         if ciclo_ia.rechazo_st_destino == 'area':
             ciclo_ia.nota_rechazo_st = None
             ciclo_ia.rechazo_st_destino = None
+        if solicitud.estado_correc_informe == 'rechazado':
+            # Informe nuevo: Administración debe volver a darle formato (se descartan Word institucional, PDF y firmas)
+            for campo in ('adjunto_informeServicio', 'adjunto_informeServicio_pdf',
+                          'adjunto_firmado_area', 'adjunto_firmado_ap', 'adjunto_firmado_direccion'):
+                archivo = getattr(ciclo_ia, campo)
+                if archivo:
+                    archivo.delete(save=False)
+                    setattr(ciclo_ia, campo, None)
+            ciclo_ia.revision_confirmada = False
+            ciclo_ia.pdf_confirmado_admin = False
+            ciclo_ia.corregir = False
+            ciclo_ia.firma_responsable_area = False
+            ciclo_ia.firma_responsable_ap = False
+            ciclo_ia.firma_direccion = False
         ciclo_ia.save()
         # Si hay corrección de informe pendiente, marcar como subido para que área principal revise
         if solicitud.estado_correc_informe == 'rechazado':
@@ -2174,14 +2188,36 @@ class RechazarRevisionSTCicloIA(APIView):
             return Response({'error': 'Destino inválido.'}, status=status.HTTP_400_BAD_REQUEST)
         if not nota:
             return Response({'error': 'La nota es requerida.'}, status=status.HTTP_400_BAD_REQUEST)
-        ciclo_ia.nota_rechazo_st = nota
-        ciclo_ia.rechazo_st_destino = destino
         ciclo_ia.revision_confirmada = False
+        solicitud = ciclo_ia.nro_solicitudInterarea
         if destino == 'administracion':
+            ciclo_ia.nota_rechazo_st = nota
+            ciclo_ia.rechazo_st_destino = destino
             if ciclo_ia.adjunto_informeServicio_pdf:
                 ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
                 ciclo_ia.adjunto_informeServicio_pdf = None
             ciclo_ia.pdf_confirmado_admin = False
+        else:
+            # Vuelve al inter-área por el mismo camino que un rechazo del área principal
+            # (un solo motivo por vez: informe o registros de ensayo).
+            tipo = request.data.get('tipo')
+            if tipo not in ('informe', 'registros_ensayo'):
+                return Response({'error': 'Indicá si se rechaza el informe o los registros de ensayo.'},
+                                status=status.HTTP_400_BAD_REQUEST)
+            ciclo_ia.nota_rechazo_st = None
+            ciclo_ia.rechazo_st_destino = None
+            solicitud.confirmado_ap = False
+            solicitud.tipo_rechazo_ap = tipo
+            solicitud.comentario_rechazo_ap = nota
+            if tipo == 'informe':
+                solicitud.estado_correc_informe = 'rechazado'
+                solicitud.estado_correc_registros = 'confirmado'
+                solicitud.comentario_rechazo_informe_ap = nota
+            else:
+                solicitud.estado_correc_registros = 'rechazado'
+                solicitud.estado_correc_informe = 'confirmado'
+                solicitud.comentario_rechazo_registros_ap = nota
+            solicitud.save()
         ciclo_ia.save()
         CorreccionIA.objects.create(
             ciclo_ia=ciclo_ia,
@@ -2190,7 +2226,6 @@ class RechazarRevisionSTCicloIA(APIView):
             descripcion=nota,
             autor=request.user,
         )
-        solicitud = ciclo_ia.nro_solicitudInterarea
         _log(request, 'rechazar_revision_st_ia',
              f'Revisión ST inter-area rechazada → {destino} — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
              nro_circuito=solicitud.nro_circuito_id)
