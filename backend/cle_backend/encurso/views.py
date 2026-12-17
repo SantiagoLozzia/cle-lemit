@@ -913,6 +913,49 @@ class SubirInformeAreaCiclo(APIView):
         return Response(CicloInformeSerializer(ciclo).data, status=status.HTTP_200_OK)
 
 
+class SubirInformeCorregidoAreaCiclo(APIView):
+    """El área sube la versión corregida del informe CON formato institucional tras un rechazo
+    (de ST, responsable de área o Dirección). Reemplaza el Word institucional y vuelve a Administración."""
+    permission_classes = [IsAuthenticated, IsAreaUser]
+
+    def post(self, request, ciclo_id):
+        ciclo = get_object_or_404(CicloInforme, id=ciclo_id)
+        if not user_can_access_circuit(request.user, ciclo.nro_circuito_id):
+            return Response({'error': 'No tiene permisos para este circuito.'}, status=status.HTTP_403_FORBIDDEN)
+        if not (_destino_area_activo(ciclo) and (ciclo.area_corr_tipo or 'informe') in ('informe', 'ambos')):
+            return Response({'error': 'Este informe no tiene una corrección pendiente.'}, status=status.HTTP_400_BAD_REQUEST)
+        archivo = request.FILES.get('archivo')
+        if not archivo:
+            return Response({'error': 'Archivo requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_editable_document(archivo)
+        except ValueError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        for campo in ('adjunto_informeServicio_pdf', 'adjunto_firmado_area', 'adjunto_firmado_direccion'):
+            viejo = getattr(ciclo, campo)
+            if viejo:
+                viejo.delete(save=False)
+                setattr(ciclo, campo, None)
+        ciclo.adjunto_informeServicio = archivo
+        ciclo.fecha_informeServicio = timezone.now().date()
+        ciclo.pdf_confirmado_admin = False
+        ciclo.revision_confirmada = False
+        ciclo.firma_responsable_area = False
+        ciclo.firma_direccion = False
+        ciclo.corregir = True  # vuelve a Administración (formato institucional) y luego a ST
+        if ciclo.area_corr_tipo == 'ambos':
+            _nota_origen_area(ciclo, ciclo.area_corr_nota_registros)
+            ciclo.area_corr_tipo = 'registros_ensayo'
+            ciclo.area_corr_nota_registros = None
+        else:
+            _limpiar_destino_area(ciclo)
+        ciclo.save()
+        _log(request, 'subir_informe_corregido',
+             f'Informe corregido (con formato) subido por el área — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',
+             nro_circuito=ciclo.nro_circuito_id)
+        return Response(CicloInformeSerializer(ciclo).data, status=status.HTTP_200_OK)
+
+
 class ConfirmarEnvioInformeAreaCiclo(APIView):
     """El área confirma el envío de su informe (pasa a Administración / formato institucional)."""
     permission_classes = [IsAuthenticated, IsAreaUser]
@@ -942,6 +985,14 @@ class SubirRegistroEnsayoCiclo(APIView):
         if not archivo:
             return Response({'error': 'Archivo requerido.'}, status=status.HTTP_400_BAD_REQUEST)
         registro = RegistroEnsayoCiclo.objects.create(ciclo=ciclo, archivo=archivo)
+        # Corrección de registros pedida hacia el área
+        if _destino_area_activo(ciclo) and ciclo.area_corr_tipo == 'registros_ensayo':
+            _limpiar_destino_area(ciclo)
+            ciclo.save()
+        elif _destino_area_activo(ciclo) and ciclo.area_corr_tipo == 'ambos':
+            ciclo.area_corr_tipo = 'informe'
+            ciclo.area_corr_nota_registros = None
+            ciclo.save(update_fields=['area_corr_tipo', 'area_corr_nota_registros'])
         _log(request, 'subir_registro_ensayo',
              f'Registro de ensayo subido — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',
              nro_circuito=ciclo.nro_circuito_id)
@@ -1543,6 +1594,8 @@ class SubirInformeServicioCiclo(APIView):
         ciclo.rechazo_st_destino = None
         ciclo.rechazo_area_destino = None
         ciclo.nota_rechazo_area = None
+        ciclo.area_corr_tipo = None
+        ciclo.area_corr_nota_registros = None
         ciclo.save()
         _log(request, 'subir_formato_institucional',
              f'Formato institucional subido — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',
@@ -1611,8 +1664,13 @@ class RechazarRevisionSTCiclo(APIView):
             return Response({'error': 'Destino inválido.'}, status=status.HTTP_400_BAD_REQUEST)
         if not nota:
             return Response({'error': 'La nota es requerida.'}, status=status.HTTP_400_BAD_REQUEST)
+        tipo_area, nota_reg_area, err_area = _tipo_area_desde_request(request, destino)
+        if err_area:
+            return Response({'error': err_area}, status=status.HTTP_400_BAD_REQUEST)
         ciclo.nota_rechazo_st = nota
         ciclo.rechazo_st_destino = destino
+        ciclo.area_corr_tipo = tipo_area
+        ciclo.area_corr_nota_registros = nota_reg_area
         ciclo.revision_confirmada = False
         if destino == 'administracion':
             if ciclo.adjunto_informeServicio_pdf:
@@ -1880,6 +1938,9 @@ class RechazarFirmaDireccionCiclo(APIView):
         ciclo = get_object_or_404(CicloInforme, id=ciclo_id)
         destino = request.data.get('destino', 'st')  # 'st', 'administracion' o 'area'
         nota = request.data.get('nota_rechazo', '')
+        tipo_area, nota_reg_area, err_area = _tipo_area_desde_request(request, destino)
+        if err_area:
+            return JsonResponse({'error': err_area}, status=400)
 
         # Borrar PDF firmado por área y dirección
         if ciclo.adjunto_firmado_area:
@@ -1910,6 +1971,8 @@ class RechazarFirmaDireccionCiclo(APIView):
         # Guardar nota de rechazo y destino
         ciclo.nota_rechazo_direccion = nota
         ciclo.rechazo_destino = destino
+        ciclo.area_corr_tipo = tipo_area
+        ciclo.area_corr_nota_registros = nota_reg_area
 
         ciclo.save()
         if nota:
@@ -1933,6 +1996,9 @@ class RechazarFirmaResponsableAreaCiclo(APIView):
         ciclo = get_object_or_404(CicloInforme, id=ciclo_id)
         destino = request.data.get('destino', 'st')  # 'st', 'administracion' o 'area'
         nota = request.data.get('nota_rechazo', '')
+        tipo_area, nota_reg_area, err_area = _tipo_area_desde_request(request, destino)
+        if err_area:
+            return JsonResponse({'error': err_area}, status=400)
 
         # Borrar PDF firmado por área y dirección
         if ciclo.adjunto_firmado_area:
@@ -1959,6 +2025,8 @@ class RechazarFirmaResponsableAreaCiclo(APIView):
         # Guardar nota de rechazo de área
         ciclo.nota_rechazo_area = nota
         ciclo.rechazo_area_destino = destino
+        ciclo.area_corr_tipo = tipo_area
+        ciclo.area_corr_nota_registros = nota_reg_area
 
         # Limpiar nota de rechazo de dirección si la había
         ciclo.nota_rechazo_direccion = None

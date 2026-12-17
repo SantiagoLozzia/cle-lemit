@@ -767,16 +767,13 @@
                          @click.stop="togglePopupInformeArea(slot.ciclo.id)"
                          :title="'Informe ' + (slot.ciclo.tipo === 'parcial' ? 'Parcial' : slot.ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + slot.ciclo.numero"></i>
                       <span v-if="informePendienteConfirmar(slot.ciclo, fila)" class="st-sd-badge st-sd-badge--confirmar" title="Informe subido — abrí para confirmar el envío"></span>
-                      <i v-if="slot.ciclo.rechazo_st_destino === 'area'"
+                      <i v-if="cicloRechInformeArea(slot.ciclo)"
                          class="bi bi-sticky-fill nota-correc ia-papelito-lado"
-                         @click.stop="abrirModalVerRechazoST(slot.ciclo)" title="Ver nota de rechazo de ST"></i>
-                      <i v-else-if="slot.ciclo.rechazo_area_destino === 'area' && !slot.ciclo.revision_confirmada"
-                         class="bi bi-sticky-fill nota-correc ia-papelito-lado"
-                         @click.stop="abrirModalVerRechazoArea(slot.ciclo)" title="Ver nota de rechazo del responsable de área"></i>
+                         @click.stop="verRechazoCiclo(slot.ciclo)" title="Informe rechazado — ver motivo"></i>
                       <div v-if="popupInformeAreaId === slot.ciclo.id"
                            class="st-sd-dial" @click.stop>
                         <div class="st-sd-opcion" :style="{ '--rotation': informePendienteConfirmar(slot.ciclo, fila) ? '-135deg' : '-120deg' }"
-                             @click.stop="abrirArchivo(slot.ciclo.adjunto_informeArea); popupInformeAreaId = null" title="Ver">
+                             @click.stop="abrirArchivo(iaStInforme(slot.ciclo) ? slot.ciclo.adjunto_informeServicio : slot.ciclo.adjunto_informeArea); popupInformeAreaId = null" title="Ver">
                           <i class="bi bi-eye"></i>
                         </div>
                         <template v-if="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)">
@@ -786,7 +783,7 @@
                           </label>
                           <input :id="'reemplazar-inf-area-' + slot.ciclo.id" style="display:none;" type="file"
                                  accept=".doc,.docx,.odt,.rtf"
-                                 @change="reemplazarInformeAreaCiclo($event, slot.ciclo)">
+                                 @change="iaStInforme(slot.ciclo) ? subirInformeCorregidoAreaCiclo($event, slot.ciclo) : reemplazarInformeAreaCiclo($event, slot.ciclo)">
                         </template>
                         <div v-if="informePendienteConfirmar(slot.ciclo, fila)" class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -45deg"
                              @click.stop="confirmarEnvioInformeArea(slot.ciclo); popupInformeAreaId = null" title="Confirmar y enviar">
@@ -857,7 +854,8 @@
               <div v-for="slot in slotsParaFila(fila)" :key="slot.ciclo ? slot.ciclo.id : ('r-ph-' + slot.tipo + '-' + slot.numero)"
                    class="ciclo-row"
                    :class="{ 'ciclo-row--final': fila.ciclos.some(c => c.tipo === 'final') }">
-                <AttachmentCell v-if="slot.ciclo"
+                <span v-if="slot.ciclo" class="ia-celda-papelito">
+                <AttachmentCell
                   :files="slot.ciclo.registros_ensayo"
                   :can-upload="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)"
                   :can-delete="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)"
@@ -868,6 +866,9 @@
                   @upload="subirRegistroEnsayoCiclo($event, slot.ciclo)"
                   @delete="eliminarRegistroEnsayoCiclo"
                 />
+                <i v-if="cicloRechRegistrosArea(slot.ciclo)" class="bi bi-sticky-fill nota-correc ia-papelito"
+                   @click.stop="verMotivoRegistrosCiclo(slot.ciclo)" title="Registros rechazados — ver motivo"></i>
+              </span>
               </div>
               <div v-if="slotsParaFila(fila).length === 0" class="ciclo-row" aria-hidden="true"></div>
               <div v-if="mostrarClipParaNuevoParcial(fila)" class="ciclo-row" aria-hidden="true" style="visibility:hidden;"><i class="bi bi-paperclip action-icon"></i></div>
@@ -1049,8 +1050,10 @@
               <template v-if="!esSoloInterAreaEnFila(fila)">
               <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
                 <template v-if="ciclo.adjunto_informeArea && ciclo.informe_area_confirmado && ciclo.registros_ensayo && ciclo.registros_ensayo.length > 0">
+                  <!-- Devuelto al área: en esta columna no figura nada -->
+                  <span v-if="iaRechazoHaciaArea(ciclo)" style="visibility:hidden;"><i class="bi bi-stopwatch"></i></span>
                   <!-- Sin informe servicio, sin corrección pendiente -->
-                  <template v-if="!ciclo.adjunto_informeServicio && !ciclo.corregir">
+                  <template v-else-if="!ciclo.adjunto_informeServicio && !ciclo.corregir">
                     <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
                       <button class="st-sd-trigger" @click.stop="togglePopupFormato(ciclo.id)"
                               :title="ciclo.tipo_cambiado_admin ? '⚠ El tipo de informe fue modificado · Formato institucional pendiente' : 'Formato institucional pendiente'"
@@ -1217,16 +1220,34 @@
                   </template>
                   <!-- Con corrección pendiente -->
                   <template v-else-if="ciclo.corregir">
-                    <div v-if="isAdministracion">
-                      <i class="bi bi-filetype-pdf action-icon" @click="abrirArchivo(ciclo.adjunto_informeServicio)" title="Ver informe"></i>
-                      <label :for="'inf-serv-corr-ciclo-' + ciclo.id" style="cursor:pointer; margin-left:4px;" title="Resubir">
-                        <i class="bi bi-upload action-icon"></i>
-                      </label>
-                      <input :id="'inf-serv-corr-ciclo-' + ciclo.id" style="display:none;" type="file"
-                             accept=".doc,.docx,.odt,.rtf"
-                             @change="subirInformeServicioCiclo($event, ciclo)">
-                      <i class="bi bi-backspace-fill text-danger action-icon"
-                         @click="abrirModalCorreccionesCiclo(ciclo)" title="Ver correcciones" style="font-size:0.8em;"></i>
+                    <div v-if="isAdministracion" class="st-sd-cell" @click.stop>
+                      <button class="st-sd-trigger" @click.stop="togglePopupFormato(ciclo.id)" title="Ver / Reemplazar informe">
+                        <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
+                        <span class="st-sd-badge"></span>
+                      </button>
+                      <span v-if="ciclo.nota_rechazo_st || ciclo.nota_rechazo_area || ciclo.nota_rechazo_direccion" class="nota-correc--verificando"
+                            style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:10; cursor:pointer;"
+                            @click.stop="verRechazoCiclo(ciclo)" title="Corregido por el área — ver nota de rechazo">
+                        <i class="bi bi-sticky" style="font-size:13px;"></i>
+                        <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
+                      </span>
+                      <div v-if="popupFormatoId === ciclo.id" class="st-sd-dial">
+                        <div class="st-sd-opcion" style="--rotation: -135deg"
+                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
+                          <i class="bi bi-eye"></i>
+                        </div>
+                        <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar informe">
+                          <label :for="'inf-serv-corr-ciclo-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+                            <i class="bi bi-arrow-repeat"></i>
+                          </label>
+                          <input :id="'inf-serv-corr-ciclo-' + ciclo.id" style="display:none;" type="file"
+                                 accept=".doc,.docx,.odt,.rtf"
+                                 @change="subirInformeServicioCiclo($event, ciclo); popupFormatoId = null">
+                        </div>
+                        <div class="st-sd-opcion" style="--rotation: -45deg" @click.stop="abrirModalCorreccionesCiclo(ciclo); popupFormatoId = null" title="Ver correcciones">
+                          <i class="bi bi-journal-text"></i>
+                        </div>
+                      </div>
                     </div>
                     <i v-else class="bi bi-stopwatch"></i>
                   </template>
@@ -1306,7 +1327,7 @@
               </div>
               <template v-if="!esSoloInterAreaEnFila(fila)">
               <div v-for="ciclo in fila.ciclos" :key="ciclo.id" class="ciclo-row">
-                <template v-if="ciclo.adjunto_informeServicio && !ciclo.revision_confirmada && !ciclo.firma_responsable_area && !ciclo.firma_direccion && !ciclo.corregir && (!ciclo.rechazo_area_destino || ciclo.rechazo_area_destino === 'st') && !ciclo.rechazo_st_destino">
+                <template v-if="ciclo.adjunto_informeServicio && !ciclo.revision_confirmada && !ciclo.firma_responsable_area && !ciclo.firma_direccion && !ciclo.corregir && (!ciclo.rechazo_area_destino || ciclo.rechazo_area_destino === 'st') && !ciclo.rechazo_st_destino && ciclo.rechazo_destino !== 'area'">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupST(ciclo.id)"
                             :title="ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area') ? 'Admin corrigió — revisar y confirmar' : stReemplazadoIds.has(ciclo.id) ? 'Archivo reemplazado — abrí para confirmar' : 'Informe ST ' + ciclo.numero">
@@ -2993,8 +3014,8 @@
     <!-- Modal Rechazo Responsable Área -->
     <RechazoModal
       :visible="mostrarModalRechazoArea" titulo="Rechazar firma — Responsable de área"
-      :destinos="[{ value: 'area', label: 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
-      :con-tipo="cicloIsIA" label-informe="Informe del inter-área"
+      :destinos="[{ value: 'area', label: cicloIsIA ? 'Inter-Área' : 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
+      con-tipo :label-informe="cicloIsIA ? 'Informe del inter-área' : 'Informe del área'"
       v-model:destino="rechazoAreaDestino" v-model:nota="rechazoAreaNota" v-model:nota-registros="rechazoAreaNotaRegistros"
       v-model:tipo-informe="rechazoAreaTipoToggle.inf.value" v-model:tipo-registros="rechazoAreaTipoToggle.reg.value"
       :error="errorMotivoRechazoArea" confirm-label="Rechazar" id-nota="rz-nota-area"
@@ -3218,7 +3239,7 @@
     <RechazoModal
       :visible="mostrarModalRechazoST" titulo="Rechazar informe — Servicios Tecnológicos"
       :destinos="[{ value: 'area', label: cicloIsIA ? 'Inter-Área' : 'Área' }, { value: 'administracion', label: 'Administración' }]"
-      :con-tipo="cicloIsIA" :label-informe="cicloIsIA ? 'Informe del inter-área' : 'Informe del área'"
+      con-tipo :label-informe="cicloIsIA ? 'Informe del inter-área' : 'Informe del área'"
       v-model:destino="rechazoSTDestino" v-model:nota="rechazoSTNota" v-model:nota-registros="rechazoSTNotaRegistros"
       v-model:tipo-informe="rechazoSTTipoToggle.inf.value" v-model:tipo-registros="rechazoSTTipoToggle.reg.value"
       :error="errorMotivoRechazoST" confirm-label="Rechazar" id-nota="rz-nota-st"
@@ -3253,8 +3274,8 @@
     <!-- Modal Rechazo Dirección -->
     <RechazoModal
       :visible="mostrarModalRechazoDireccion" titulo="Rechazar firma — Dirección"
-      :destinos="[{ value: 'area', label: 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
-      :con-tipo="cicloIsIA" label-informe="Informe del inter-área"
+      :destinos="[{ value: 'area', label: cicloIsIA ? 'Inter-Área' : 'Área' }, { value: 'administracion', label: 'Administración' }, { value: 'st', label: 'Servicios Tecnológicos' }]"
+      con-tipo :label-informe="cicloIsIA ? 'Informe del inter-área' : 'Informe del área'"
       v-model:destino="rechazoDireccionDestino" v-model:nota="rechazoDireccionNota" v-model:nota-registros="rechazoDireccionNotaRegistros"
       v-model:tipo-informe="rechazoDireccionTipoToggle.inf.value" v-model:tipo-registros="rechazoDireccionTipoToggle.reg.value"
       :error="errorMotivoRechazoDireccion" confirm-label="Rechazar" id-nota="rz-nota-dir"
@@ -3490,7 +3511,7 @@
             const revisionPend = f.ciclos && f.ciclos.some(c =>
               c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
               !c.firma_direccion && !c.corregir &&
-              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino
+              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino && c.rechazo_destino !== 'area'
             );
             const ias = f.solicitudes_interarea || [];
             const revisionIAPend = ias.some(ia => {
@@ -3509,8 +3530,8 @@
             const subirFactura = f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0);
             const tipoPago = f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago);
             const formatoPend = f.ciclos && f.ciclos.some(c =>
-              c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 &&
-              !c.adjunto_informeServicio && !c.corregir
+              (c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 &&
+              !c.adjunto_informeServicio && !c.corregir && !iaRechazoHaciaArea(c)) || (c.corregir && c.adjunto_informeServicio)
             );
             const pdfPend = f.ciclos && f.ciclos.some(c =>
               c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area &&
@@ -3564,6 +3585,12 @@
 
               // Informes subidos sin confirmar el envío
               count += slots.filter(slot => slot.ciclo && slot.ciclo.adjunto_informeArea && !slot.ciclo.informe_area_confirmado).length;
+
+              // Correcciones pedidas hacia el área (informe y/o registros)
+              for (const c of (f.ciclos || [])) {
+                if (cicloRechInformeArea(c)) count++;
+                if (cicloRechRegistrosArea(c)) count++;
+              }
 
               // Ciclos con informe pero sin registros de ensayo
               count += slots.filter(slot =>
@@ -3643,7 +3670,7 @@
             if (f.ciclos && f.ciclos.some(c =>
               c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
               !c.firma_direccion && !c.corregir &&
-              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino
+              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino && c.rechazo_destino !== 'area'
             )) motivos.push('Revisión');
             const ias = f.solicitudes_interarea || [];
             if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.adjunto_informeServicio && !uc.revision_confirmada && (!uc.rechazo_area_destino || uc.rechazo_area_destino === 'st') && !uc.rechazo_st_destino && !uc.corregir; })) motivos.push('Revisión IA');
@@ -3658,7 +3685,7 @@
             if (f.dataServicio_completo && !f.nro_legajo) motivos.push('Crear legajo');
             if (f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0)) motivos.push('Factura');
             if (f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago)) motivos.push('Tipo de pago');
-            if (f.ciclos && f.ciclos.some(c => c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 && !c.adjunto_informeServicio && !c.corregir)) motivos.push('Formato');
+            if (f.ciclos && f.ciclos.some(c => (c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 && !c.adjunto_informeServicio && !c.corregir && !iaRechazoHaciaArea(c)) || (c.corregir && c.adjunto_informeServicio))) motivos.push('Formato');
             if (f.ciclos && f.ciclos.some(c => c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir)) motivos.push('PDF');
             const ias = f.solicitudes_interarea || [];
             if (ias.some(ia => { const uc = ultimoCicloIA(ia); if (!ia.confirmado_ap || !uc) return false; if (ia.genera_informe_parcial && (!uc.adjunto_informeServicio || uc.corregir || uc.rechazo_st_destino === 'administracion')) return true; if (!ia.genera_informe_parcial && uc.adjunto_informeArea && !uc.adjunto_informeServicio) return true; return false; })) motivos.push('Formato IA');
@@ -3695,6 +3722,10 @@
                 slots.filter(s => !s.ciclo || !s.ciclo.adjunto_informeArea).forEach(() => items.push(`${id} · Informe de Área`));
               }
               slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && !s.ciclo.informe_area_confirmado).forEach(() => items.push(`${id} · Confirmar envío del informe`));
+              (f.ciclos || []).forEach(c => {
+                if (cicloRechInformeArea(c)) items.push(`${id} · Corregir informe`);
+                if (cicloRechRegistrosArea(c)) items.push(`${id} · Corregir registros de ensayo`);
+              });
               slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && (!s.ciclo.registros_ensayo || s.ciclo.registros_ensayo.length === 0)).forEach(() => items.push(`${id} · Registros de Ensayo`));
 
               if (isAreaJefe.value && f.ciclos) {
@@ -4539,6 +4570,8 @@
                     pdf_confirmado_admin: c.pdf_confirmado_admin || false,
                     nota_rechazo_st: c.nota_rechazo_st || null,
                     rechazo_st_destino: c.rechazo_st_destino || null,
+                    area_corr_tipo: c.area_corr_tipo || null,
+                    area_corr_nota_registros: c.area_corr_nota_registros || null,
                   }));
 
                 const ultimoCiclo = ciclos.length > 0 ? ciclos[ciclos.length - 1] : null;
@@ -6258,6 +6291,15 @@
       const iaRechazoHaciaST = (c) => !!c && (c.rechazo_area_destino === 'st' || c.rechazo_destino === 'st');
       // Rechazo de ST hacia el área: 'informe' | 'registros_ensayo' | null
       const iaStTipo = (c) => iaRechazoHaciaArea(c) ? (c.area_corr_tipo || 'informe') : null;
+      const cicloRechInformeArea = (c) => iaRechazoHaciaArea(c) && iaStTipo(c) !== 'registros_ensayo';
+      const cicloRechRegistrosArea = (c) => ['registros_ensayo', 'ambos'].includes(iaStTipo(c));
+      const verMotivoRegistrosCiclo = (c) => {
+        if (!c) return;
+        if (c.area_corr_tipo === 'ambos' && c.rechazo_st_destino === 'area') abrirModalVerRechazoST({ ...c, nota_rechazo_st: c.area_corr_nota_registros });
+        else if (c.area_corr_tipo === 'ambos' && c.rechazo_area_destino === 'area') abrirModalVerRechazoArea({ ...c, nota_rechazo_area: c.area_corr_nota_registros });
+        else if (c.area_corr_tipo === 'ambos' && c.rechazo_destino === 'area') abrirModalVerRechazo({ ...c, nota_rechazo_direccion: c.area_corr_nota_registros });
+        else verRechazoCiclo(c);
+      };
       const iaStInforme = (c) => ['informe', 'ambos'].includes(iaStTipo(c));
       // ¿Hay una corrección pendiente del inter-área sobre el informe / los registros?
       const iaRechInformeArea = (ia) => ia.estado_correc_informe === 'rechazado' ||
@@ -6738,6 +6780,23 @@
         }
       };
 
+      const subirInformeCorregidoAreaCiclo = async (event, ciclo) => {
+        const archivo = event.target.files[0];
+        event.target.value = '';
+        if (!archivo) return;
+        const formData = new FormData();
+        formData.append('archivo', archivo);
+        try {
+          await api.post(`/encurso/subir_informe_corregido_ciclo/${ciclo.id}/`, formData);
+          fetchData();
+          showSuccessAlert.value = true;
+          setTimeout(() => { showSuccessAlert.value = false; }, 3000);
+        } catch (e) {
+          showErrorAlert.value = true;
+          setTimeout(() => { showErrorAlert.value = false; }, 3000);
+        }
+      };
+
       const subirInformeCorregidoAreaIA = async (event, ia) => {
         const archivo = event.target.files[0];
         const ciclo = ultimoCicloIA(ia);
@@ -7008,7 +7067,7 @@
         const confirmarRechazoDireccion = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
-          const r = armarRechazo(rechazoDireccionDestino.value, rechazoDireccionTipo.value, rechazoDireccionNota.value, rechazoDireccionNotaRegistros.value, cicloIsIA.value);
+          const r = armarRechazo(rechazoDireccionDestino.value, rechazoDireccionTipo.value, rechazoDireccionNota.value, rechazoDireccionNotaRegistros.value, true);
           if (r.error) { errorMotivoRechazoDireccion.value = r.error; return; }
           errorMotivoRechazoDireccion.value = '';
           try {
@@ -7063,7 +7122,7 @@
         const confirmarRechazoArea = async () => {
           const ciclo = cicloSeleccionado.value;
           if (!ciclo) return;
-          const r = armarRechazo(rechazoAreaDestino.value, rechazoAreaTipo.value, rechazoAreaNota.value, rechazoAreaNotaRegistros.value, cicloIsIA.value);
+          const r = armarRechazo(rechazoAreaDestino.value, rechazoAreaTipo.value, rechazoAreaNota.value, rechazoAreaNotaRegistros.value, true);
           if (r.error) { errorMotivoRechazoArea.value = r.error; return; }
           errorMotivoRechazoArea.value = '';
           try {
@@ -7120,7 +7179,7 @@
             errorMotivoRechazoST.value = 'Elegí un destino';
             return;
           }
-          const r = armarRechazo(rechazoSTDestino.value, rechazoSTTipo.value, rechazoSTNota.value, rechazoSTNotaRegistros.value, cicloIsIA.value);
+          const r = armarRechazo(rechazoSTDestino.value, rechazoSTTipo.value, rechazoSTNota.value, rechazoSTNotaRegistros.value, true);
           if (r.error) { errorMotivoRechazoST.value = r.error; return; }
           errorMotivoRechazoST.value = '';
           try {
@@ -7755,7 +7814,7 @@
         iaRechazoHaciaST,
         iaRechazoHaciaArea,
         iaStTipo, iaRechInformeArea, iaRechRegistrosArea, verMotivoInformeIA, verMotivoRegistrosIA,
-        subirInformeCorregidoAreaIA, confirmarEnvioInformeIA, informePendienteConfirmar, confirmarEnvioInformeArea,
+        subirInformeCorregidoAreaIA, subirInformeCorregidoAreaCiclo, cicloRechInformeArea, cicloRechRegistrosArea, verMotivoRegistrosCiclo, confirmarEnvioInformeIA, informePendienteConfirmar, confirmarEnvioInformeArea,
         verRechazoCiclo,
         comentarioRechazoVer,
         tipoRechazoVer,
