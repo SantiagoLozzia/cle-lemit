@@ -2003,23 +2003,6 @@ class SubirInformeAreaCicloIA(APIView):
         ciclo_ia.adjunto_informeArea = archivo
         ciclo_ia.fecha_informeArea = timezone.now().date()
         ciclo_ia.tipo = tipo
-        if ciclo_ia.rechazo_st_destino == 'area':
-            ciclo_ia.nota_rechazo_st = None
-            ciclo_ia.rechazo_st_destino = None
-        if solicitud.estado_correc_informe == 'rechazado':
-            # Informe nuevo: Administración debe volver a darle formato (se descartan Word institucional, PDF y firmas)
-            for campo in ('adjunto_informeServicio', 'adjunto_informeServicio_pdf',
-                          'adjunto_firmado_area', 'adjunto_firmado_ap', 'adjunto_firmado_direccion'):
-                archivo = getattr(ciclo_ia, campo)
-                if archivo:
-                    archivo.delete(save=False)
-                    setattr(ciclo_ia, campo, None)
-            ciclo_ia.revision_confirmada = False
-            ciclo_ia.pdf_confirmado_admin = False
-            ciclo_ia.corregir = False
-            ciclo_ia.firma_responsable_area = False
-            ciclo_ia.firma_responsable_ap = False
-            ciclo_ia.firma_direccion = False
         ciclo_ia.save()
         # Si hay corrección de informe pendiente, marcar como subido para que área principal revise
         if solicitud.estado_correc_informe == 'rechazado':
@@ -2027,6 +2010,42 @@ class SubirInformeAreaCicloIA(APIView):
             solicitud.save(update_fields=['estado_correc_informe'])
         _log(request, 'subir_informe_area_ia',
              f'Informe de área inter-area #{ciclo_ia.numero} subido — solicitudIA #{solicitud.pk}, circuito #{solicitud.nro_circuito_id}',
+             nro_circuito=solicitud.nro_circuito_id)
+        return Response(CicloInterareaSerializer(ciclo_ia).data, status=status.HTTP_200_OK)
+
+
+class SubirInformeCorregidoAreaCicloIA(APIView):
+    """El inter-área sube la versión corregida del informe CON formato institucional,
+    tras un rechazo de ST hacia el área. Reemplaza el Word institucional y vuelve a ST
+    (Administración no interviene)."""
+    permission_classes = [IsAuthenticated, IsAreaUser]
+
+    def post(self, request, ciclo_id):
+        ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
+        solicitud = ciclo_ia.nro_solicitudInterarea
+        if not user_can_manage_ciclo_ia(request.user, solicitud):
+            return Response({'error': 'No tiene permisos para esta solicitud inter-area.'}, status=status.HTTP_403_FORBIDDEN)
+        if not (ciclo_ia.rechazo_st_destino == 'area' and (ciclo_ia.rechazo_st_tipo or 'informe') == 'informe'):
+            return Response({'error': 'Este informe no tiene una corrección pendiente.'}, status=status.HTTP_400_BAD_REQUEST)
+        archivo = request.FILES.get('archivo')
+        if not archivo:
+            return Response({'error': 'Archivo requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            validate_editable_document(archivo)
+        except ValueError as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        if ciclo_ia.adjunto_informeServicio_pdf:
+            ciclo_ia.adjunto_informeServicio_pdf.delete(save=False)
+            ciclo_ia.adjunto_informeServicio_pdf = None
+        ciclo_ia.adjunto_informeServicio = archivo
+        ciclo_ia.fecha_informeServicio = timezone.now().date()
+        ciclo_ia.pdf_confirmado_admin = False
+        ciclo_ia.revision_confirmada = False
+        ciclo_ia.rechazo_st_destino = None
+        ciclo_ia.rechazo_st_tipo = None
+        ciclo_ia.save()
+        _log(request, 'subir_informe_corregido_ia',
+             f'Informe corregido (con formato) subido por el inter-área — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
              nro_circuito=solicitud.nro_circuito_id)
         return Response(CicloInterareaSerializer(ciclo_ia).data, status=status.HTTP_200_OK)
 
@@ -2043,6 +2062,11 @@ class SubirRegistroEnsayoCicloIA(APIView):
         if not archivo:
             return Response({'error': 'Archivo requerido.'}, status=status.HTTP_400_BAD_REQUEST)
         registro = RegistroEnsayoCicloIA.objects.create(ciclo_ia=ciclo_ia, archivo=archivo)
+        # Corrección pedida por ST sobre los registros: vuelve a ST (la nota queda hasta que ST la confirme)
+        if ciclo_ia.rechazo_st_destino == 'area' and ciclo_ia.rechazo_st_tipo == 'registros_ensayo':
+            ciclo_ia.rechazo_st_destino = None
+            ciclo_ia.rechazo_st_tipo = None
+            ciclo_ia.save(update_fields=['rechazo_st_destino', 'rechazo_st_tipo'])
         # Si hay corrección de registros pendiente, marcar como subido para que área principal revise
         if solicitud.estado_correc_registros == 'rechazado':
             solicitud.estado_correc_registros = 'subido'
@@ -2198,26 +2222,15 @@ class RechazarRevisionSTCicloIA(APIView):
                 ciclo_ia.adjunto_informeServicio_pdf = None
             ciclo_ia.pdf_confirmado_admin = False
         else:
-            # Vuelve al inter-área por el mismo camino que un rechazo del área principal
-            # (un solo motivo por vez: informe o registros de ensayo).
+            # Vuelve al inter-área (un solo motivo por vez: informe o registros de ensayo).
+            # El informe que vuelve es el que ya tiene formato institucional.
             tipo = request.data.get('tipo')
             if tipo not in ('informe', 'registros_ensayo'):
                 return Response({'error': 'Indicá si se rechaza el informe o los registros de ensayo.'},
                                 status=status.HTTP_400_BAD_REQUEST)
-            ciclo_ia.nota_rechazo_st = None
-            ciclo_ia.rechazo_st_destino = None
-            solicitud.confirmado_ap = False
-            solicitud.tipo_rechazo_ap = tipo
-            solicitud.comentario_rechazo_ap = nota
-            if tipo == 'informe':
-                solicitud.estado_correc_informe = 'rechazado'
-                solicitud.estado_correc_registros = 'confirmado'
-                solicitud.comentario_rechazo_informe_ap = nota
-            else:
-                solicitud.estado_correc_registros = 'rechazado'
-                solicitud.estado_correc_informe = 'confirmado'
-                solicitud.comentario_rechazo_registros_ap = nota
-            solicitud.save()
+            ciclo_ia.nota_rechazo_st = nota
+            ciclo_ia.rechazo_st_destino = 'area'
+            ciclo_ia.rechazo_st_tipo = tipo
         ciclo_ia.save()
         CorreccionIA.objects.create(
             ciclo_ia=ciclo_ia,
