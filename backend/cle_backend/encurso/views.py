@@ -2263,6 +2263,19 @@ class SubirInformeSTCorregidoCicloIA(APIView):
         return Response(CicloInterareaSerializer(ciclo_ia).data, status=status.HTTP_200_OK)
 
 
+class RegistrarCorreccionSTCicloIA(APIView):
+    permission_classes = [IsAuthenticated, IsServiciosTecnologicos]
+
+    def post(self, request, ciclo_id):
+        ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
+        descripcion = request.data.get('descripcion', '').strip()
+        if not descripcion:
+            return Response({'error': 'Descripción requerida.'}, status=status.HTTP_400_BAD_REQUEST)
+        CorreccionIA.objects.create(ciclo_ia=ciclo_ia, tipo='st', destinatario='administracion',
+                                    descripcion=descripcion, autor=request.user)
+        return Response(status=status.HTTP_201_CREATED)
+
+
 class ConfirmarFirmaResponsableAreaCicloIA(APIView):
     permission_classes = [IsAuthenticated, IsAreaUser]
 

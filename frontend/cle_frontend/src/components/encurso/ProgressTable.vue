@@ -1215,21 +1215,23 @@
                 <template v-if="ia.genera_informe_parcial && ia.confirmado_ap && ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeServicio && !ultimoCicloIA(ia).revision_confirmada && !ultimoCicloIA(ia).corregir && !ultimoCicloIA(ia).rechazo_st_destino && !iaRechazoHaciaAdmin(ultimoCicloIA(ia)) && !iaRechazoHaciaArea(ultimoCicloIA(ia))">
                   <div v-if="isServiciosTecnologicos" class="st-sd-cell" @click.stop>
                     <button class="st-sd-trigger" @click.stop="togglePopupSTIA(ia.id)"
-                            :title="ultimoCicloIA(ia).nota_rechazo_st ? 'Admin corrigió — revisar y confirmar' : 'Revisar informe IA'">
+                            :title="ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia)) ? 'Admin corrigió — revisar y confirmar' : stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) ? 'Archivo reemplazado — abrí para confirmar' : 'Informe ST IA ' + ultimoCicloIA(ia).numero">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <span v-if="!ultimoCicloIA(ia).nota_rechazo_st && ultimoCicloIA(ia).rechazo_destino !== 'administracion'" class="st-sd-badge"></span>
+                      <!-- Puntito rojo: primera revisión sin rechazo previo -->
+                      <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && !iaRechazoHaciaST(ultimoCicloIA(ia)) && !ultimoCicloIA(ia).nota_rechazo_st" class="st-sd-badge"></span>
+                      <span v-if="stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && !iaRechazoHaciaST(ultimoCicloIA(ia))" class="st-sd-badge st-sd-badge--confirmar"></span>
+                      <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
+                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia))"
+                            class="nota-correc--verificando"
+                            style="position:absolute; top:-6px; right:-6px; z-index:11;">
+                        <i class="bi bi-sticky" style="font-size:11px;"></i>
+                        <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
+                      </span>
                     </button>
-                    <!-- Outline+tilde: admin ya corrigió después del rechazo ST -->
-                    <span v-if="ultimoCicloIA(ia).nota_rechazo_st"
-                          class="nota-correc--verificando"
-                          style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:11; cursor:pointer;"
-                          @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))"
-                          title="Admin corrigió — ver nota de rechazo">
-                      <i class="bi bi-sticky" style="font-size:13px;"></i>
-                      <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:8px; font-weight:900;"></i>
-                    </span>
-                    <i v-if="iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc ia-papelito-lado"
-                       @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
+                    <i v-if="iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc"
+                       style="position:absolute; top:-6px; left:calc(100% - 4px); font-size:13px; cursor:pointer; z-index:10;"
+                       @click.stop="verRechazoCiclo(ultimoCicloIA(ia))"
+                       title="Ver nota de rechazo"></i>
                     <div v-if="popupSTIAId === ia.id" class="st-sd-dial">
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
@@ -1250,7 +1252,7 @@
                   </div>
                   <span v-else class="ia-celda-papelito">
                     <i class="bi bi-stopwatch"></i>
-                    <i v-if="(isAdministracion || isDireccion) && iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc ia-papelito"
+                    <i v-if="(isAdministracion || isDireccion || isAreaJefe || isAreaStandard) && iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc ia-papelito"
                        @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                   </span>
                 </template>
@@ -4318,6 +4320,7 @@
       const subirFacturaModoMonto = ref('pendiente');
       const subirFacturaMontoManual = ref('');
       const mostrarModalCorreccionST = ref(false);
+      const correccionSTEsIA = ref(false);
       const textoCorreccionST = ref('');
       const cicloParaCorreccionST = ref(null);
       const mostrarOpciones = ref(false);
@@ -6625,8 +6628,13 @@
         try {
           await api.post(`/encurso/ia/ciclo/${ciclo.id}/subir_informe_st_corregido/`, formData);
           fetchData();
-          showSuccessAlert.value = true;
-          setTimeout(() => { showSuccessAlert.value = false; }, 3000);
+          const updatedReemplazados = new Set(stReemplazadoIds.value);
+          updatedReemplazados.add('ia-' + ciclo.id);
+          stReemplazadoIds.value = updatedReemplazados;
+          cicloParaCorreccionST.value = ciclo;
+          correccionSTEsIA.value = true;
+          textoCorreccionST.value = '';
+          mostrarModalCorreccionST.value = true;
         } catch (error) {
           showErrorAlert.value = true;
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
@@ -6637,7 +6645,9 @@
         const ciclo = cicloParaCorreccionST.value;
         if (!ciclo || !textoCorreccionST.value.trim()) return;
         try {
-          await api.post(`/encurso/registrar_correccion_st/${ciclo.id}/`, {
+          await api.post(correccionSTEsIA.value
+            ? `/encurso/ia/ciclo/${ciclo.id}/registrar_correccion_st/`
+            : `/encurso/registrar_correccion_st/${ciclo.id}/`, {
             descripcion: textoCorreccionST.value.trim()
           });
           fetchData();
@@ -6648,6 +6658,7 @@
           mostrarModalCorreccionST.value = false;
           textoCorreccionST.value = '';
           cicloParaCorreccionST.value = null;
+          correccionSTEsIA.value = false;
         }
       };
 
@@ -6655,6 +6666,7 @@
         mostrarModalCorreccionST.value = false;
         textoCorreccionST.value = '';
         cicloParaCorreccionST.value = null;
+        correccionSTEsIA.value = false;
       };
 
       const abrirModalVerCorrecciones = (ciclo) => {
@@ -6829,6 +6841,9 @@
         try {
           await api.put(`/encurso/ia/ciclo/${cicloIA.id}/confirmar_revision/`);
           fetchData();
+          const updatedReemplazados = new Set(stReemplazadoIds.value);
+          updatedReemplazados.delete('ia-' + cicloIA.id);
+          stReemplazadoIds.value = updatedReemplazados;
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
@@ -7868,7 +7883,7 @@
         confirmarSubirFactura,
         eliminarFacturaDeModal,
         seleccionarArchivoSTCorregido,
-        seleccionarArchivoSTCorregidoIA,
+        seleccionarArchivoSTCorregidoIA, correccionSTEsIA,
         registrarCorreccionST,
         cerrarModalCorreccionST,
         confirmarRevisionST,

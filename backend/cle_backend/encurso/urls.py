@@ -80,6 +80,7 @@ urlpatterns = [
     path('ia/ciclo/<int:ciclo_id>/corregir/', CorregirCicloIA.as_view(), name='corregir-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/confirmar_revision/', ConfirmarRevisionCicloIA.as_view(), name='confirmar-revision-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/rechazar_revision_st/', RechazarRevisionSTCicloIA.as_view(), name='rechazar-revision-st-ciclo-ia'),
+    path('ia/ciclo/<int:ciclo_id>/registrar_correccion_st/', RegistrarCorreccionSTCicloIA.as_view(), name='registrar-correccion-st-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/subir_informe_st_corregido/', SubirInformeSTCorregidoCicloIA.as_view(), name='subir-informe-st-corregido-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/confirmar_firma_area/', ConfirmarFirmaResponsableAreaCicloIA.as_view(), name='confirmar-firma-area-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/rechazar_firma_area/', RechazarFirmaResponsableAreaCicloIA.as_view(), name='rechazar-firma-area-ciclo-ia'),
