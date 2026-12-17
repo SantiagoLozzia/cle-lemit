@@ -923,9 +923,12 @@
                         <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
                         <span class="st-sd-badge"></span>
                       </button>
-                      <i v-if="ultimoCicloIA(ia).nota_rechazo_st" class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
-                         @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Ver nota de rechazo de ST"></i>
+                      <span v-if="ultimoCicloIA(ia).nota_rechazo_st" class="nota-correc--verificando"
+                            style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:10; cursor:pointer;"
+                            @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Corregido por el inter-área — ver nota de rechazo de ST">
+                        <i class="bi bi-sticky" style="font-size:13px;"></i>
+                        <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
+                      </span>
                       <div v-if="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA">
                           <i class="bi bi-eye"></i>
@@ -1231,10 +1234,16 @@
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarRevisionCicloIA(ia, fila)" title="Confirmar OK">
+                      <div class="st-sd-opcion" style="--rotation: -105deg" title="Reemplazar archivo">
+                        <label :for="'st-ia-reemplazar-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+                          <i class="bi bi-arrow-repeat"></i>
+                        </label>
+                        <input :id="'st-ia-reemplazar-' + ultimoCicloIA(ia).id" type="file" style="display:none;" accept=".doc,.docx,.odt,.rtf" @change="seleccionarArchivoSTCorregidoIA($event, ia)">
+                      </div>
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -60deg" @click.stop="confirmarRevisionCicloIA(ia, fila)" title="Confirmar OK">
                         <i class="bi bi-check-lg"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoSTIA(ultimoCicloIA(ia)); popupSTIAId = null" title="Rechazar">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -15deg" @click.stop="abrirModalRechazoSTIA(ultimoCicloIA(ia)); popupSTIAId = null" title="Rechazar">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -6605,6 +6614,25 @@
         }
       };
 
+      const seleccionarArchivoSTCorregidoIA = async (event, ia) => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        const ciclo = ultimoCicloIA(ia);
+        if (!file || !ciclo) return;
+        popupSTIAId.value = null;
+        const formData = new FormData();
+        formData.append('archivo', file);
+        try {
+          await api.post(`/encurso/ia/ciclo/${ciclo.id}/subir_informe_st_corregido/`, formData);
+          fetchData();
+          showSuccessAlert.value = true;
+          setTimeout(() => { showSuccessAlert.value = false; }, 3000);
+        } catch (error) {
+          showErrorAlert.value = true;
+          setTimeout(() => { showErrorAlert.value = false; }, 5000);
+        }
+      };
+
       const registrarCorreccionST = async () => {
         const ciclo = cicloParaCorreccionST.value;
         if (!ciclo || !textoCorreccionST.value.trim()) return;
@@ -7840,6 +7868,7 @@
         confirmarSubirFactura,
         eliminarFacturaDeModal,
         seleccionarArchivoSTCorregido,
+        seleccionarArchivoSTCorregidoIA,
         registrarCorreccionST,
         cerrarModalCorreccionST,
         confirmarRevisionST,
