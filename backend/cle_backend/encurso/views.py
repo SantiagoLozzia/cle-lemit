@@ -900,12 +900,8 @@ class SubirInformeAreaCiclo(APIView):
         ciclo.adjunto_informeArea = archivo
         ciclo.fecha_informeArea = timezone.now().date()
         ciclo.tipo = tipo
-        # Una corrección pedida (por ST, el responsable de área o Dirección) va directo; la primera subida requiere confirmar el envío
-        if ciclo.rechazo_st_destino == 'area' or ciclo.rechazo_area_destino == 'area' or ciclo.rechazo_destino == 'area':
-            ciclo.informe_area_confirmado = True
-        if ciclo.rechazo_st_destino == 'area':
-            ciclo.nota_rechazo_st = None
-            ciclo.rechazo_st_destino = None
+        # Toda subida (primera o tras un rechazo) requiere que el área confirme el envío
+        ciclo.informe_area_confirmado = False
         ciclo.save()
         _log(request, 'subir_informe_area',
              f'Informe de área {tipo} #{ciclo.numero} subido — circuito #{ciclo.nro_circuito_id}',
@@ -942,13 +938,8 @@ class SubirInformeCorregidoAreaCiclo(APIView):
         ciclo.revision_confirmada = False
         ciclo.firma_responsable_area = False
         ciclo.firma_direccion = False
-        ciclo.corregir = True  # vuelve a Administración (formato institucional) y luego a ST
-        if ciclo.area_corr_tipo == 'ambos':
-            _nota_origen_area(ciclo, ciclo.area_corr_nota_registros)
-            ciclo.area_corr_tipo = 'registros_ensayo'
-            ciclo.area_corr_nota_registros = None
-        else:
-            _limpiar_destino_area(ciclo)
+        # Queda a la espera de que el área confirme el envío (recién ahí vuelve a Administración)
+        ciclo.informe_area_confirmado = False
         ciclo.save()
         _log(request, 'subir_informe_corregido',
              f'Informe corregido (con formato) subido por el área — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',
@@ -967,7 +958,16 @@ class ConfirmarEnvioInformeAreaCiclo(APIView):
         if not ciclo.adjunto_informeArea:
             return Response({'error': 'No hay informe para enviar.'}, status=status.HTTP_400_BAD_REQUEST)
         ciclo.informe_area_confirmado = True
-        ciclo.save(update_fields=['informe_area_confirmado'])
+        if _destino_area_activo(ciclo) and (ciclo.area_corr_tipo or 'informe') in ('informe', 'ambos'):
+            # Corrección de un rechazo hacia el área (ST, responsable, Dirección): vuelve a Administración
+            ciclo.corregir = True
+            if ciclo.area_corr_tipo == 'ambos':
+                _nota_origen_area(ciclo, ciclo.area_corr_nota_registros)
+                ciclo.area_corr_tipo = 'registros_ensayo'
+                ciclo.area_corr_nota_registros = None
+            else:
+                _limpiar_destino_area(ciclo)
+        ciclo.save()
         _log(request, 'confirmar_envio_informe_area',
              f'Área confirmó el envío del informe #{ciclo.numero} — circuito #{ciclo.nro_circuito_id}',
              nro_circuito=ciclo.nro_circuito_id)
@@ -2133,13 +2133,9 @@ class SubirInformeAreaCicloIA(APIView):
         ciclo_ia.adjunto_informeArea = archivo
         ciclo_ia.fecha_informeArea = timezone.now().date()
         ciclo_ia.tipo = tipo
-        # Primera subida: el inter-área debe confirmar el envío. Si es una corrección pedida, va directo.
-        ciclo_ia.informe_area_confirmado = (solicitud.estado_correc_informe == 'rechazado')
+        # Toda subida (primera o tras un rechazo) requiere que el inter-área confirme el envío
+        ciclo_ia.informe_area_confirmado = False
         ciclo_ia.save()
-        # Si hay corrección de informe pendiente, marcar como subido para que área principal revise
-        if solicitud.estado_correc_informe == 'rechazado':
-            solicitud.estado_correc_informe = 'subido'
-            solicitud.save(update_fields=['estado_correc_informe'])
         _log(request, 'subir_informe_area_ia',
              f'Informe de área inter-area #{ciclo_ia.numero} subido — solicitudIA #{solicitud.pk}, circuito #{solicitud.nro_circuito_id}',
              nro_circuito=solicitud.nro_circuito_id)
@@ -2158,7 +2154,20 @@ class ConfirmarEnvioInformeAreaCicloIA(APIView):
         if not ciclo_ia.adjunto_informeArea:
             return Response({'error': 'No hay informe para enviar.'}, status=status.HTTP_400_BAD_REQUEST)
         ciclo_ia.informe_area_confirmado = True
-        ciclo_ia.save(update_fields=['informe_area_confirmado'])
+        if _destino_area_activo(ciclo_ia) and (ciclo_ia.area_corr_tipo or 'informe') in ('informe', 'ambos'):
+            # Corrección de un rechazo hacia el área (ST, responsable, Dirección): vuelve a Administración
+            ciclo_ia.corregir = True
+            if ciclo_ia.area_corr_tipo == 'ambos':
+                _nota_origen_area(ciclo_ia, ciclo_ia.area_corr_nota_registros)
+                ciclo_ia.area_corr_tipo = 'registros_ensayo'
+                ciclo_ia.area_corr_nota_registros = None
+            else:
+                _limpiar_destino_area(ciclo_ia)
+        ciclo_ia.save()
+        if solicitud.estado_correc_informe == 'rechazado':
+            # Corrección pedida por el área principal: pasa a su revisión
+            solicitud.estado_correc_informe = 'subido'
+            solicitud.save(update_fields=['estado_correc_informe'])
         _log(request, 'confirmar_envio_informe_ia',
              f'Inter-área confirmó el envío del informe — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
              nro_circuito=solicitud.nro_circuito_id)
@@ -2192,14 +2201,8 @@ class SubirInformeCorregidoAreaCicloIA(APIView):
         ciclo_ia.fecha_informeServicio = timezone.now().date()
         ciclo_ia.pdf_confirmado_admin = False
         ciclo_ia.revision_confirmada = False
-        ciclo_ia.corregir = True  # vuelve a Administración (formato institucional) y luego a ST
-        if ciclo_ia.area_corr_tipo == 'ambos':
-            # Queda pendiente la corrección de los registros: su motivo pasa a ser el vigente
-            _nota_origen_area(ciclo_ia, ciclo_ia.area_corr_nota_registros)
-            ciclo_ia.area_corr_tipo = 'registros_ensayo'
-            ciclo_ia.area_corr_nota_registros = None
-        else:
-            _limpiar_destino_area(ciclo_ia)
+        # Queda a la espera de que el inter-área confirme el envío (recién ahí vuelve a Administración)
+        ciclo_ia.informe_area_confirmado = False
         ciclo_ia.save()
         _log(request, 'subir_informe_corregido_ia',
              f'Informe corregido (con formato) subido por el inter-área — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',

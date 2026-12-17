@@ -508,7 +508,37 @@
                 </template>
                 <template v-else-if="esInterAreaDeIA(ia)">
                   <!-- Inter-área: ve qué hacer -->
-                  <div v-if="iaRechInformeArea(ia)" class="st-sd-cell ia-estado" @click.stop>
+                  <div v-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && !ultimoCicloIA(ia).informe_area_confirmado" class="st-sd-cell ia-estado" @click.stop>
+                    <button class="st-sd-trigger" @click.stop="togglePopupCorreccionIA(ia.id)"
+                            :title="'Informe subido — abrí para confirmar el envío al área principal'">
+                      <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
+                      <span class="st-sd-badge st-sd-badge--confirmar"></span>
+                    </button>
+                    <span v-if="iaRechInformeArea(ia)" class="nota-correc--verificando"
+                          style="position:absolute; top:-6px; left:calc(100% + 4px); z-index:10; cursor:pointer;"
+                          @click.stop="verMotivoInformeIA(ia)" title="Corregido — pendiente de confirmar el envío. Ver motivo del rechazo">
+                      <i class="bi bi-sticky" style="font-size:13px;"></i>
+                      <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
+                    </span>
+                    <div v-if="popupCorreccionIAId === ia.id" class="st-sd-dial">
+                      <div class="st-sd-opcion" style="--rotation: -135deg"
+                           @click.stop="abrirArchivo(iaStInforme(ultimoCicloIA(ia)) ? ultimoCicloIA(ia).adjunto_informeServicio : ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
+                        <i class="bi bi-eye"></i>
+                      </div>
+                      <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar informe">
+                        <label :for="'ia-informe-pend-' + ia.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
+                          <i class="bi bi-arrow-repeat"></i>
+                        </label>
+                        <input :id="'ia-informe-pend-' + ia.id" style="display:none;" type="file"
+                               accept=".doc,.docx,.odt,.rtf"
+                               @change="(iaStInforme(ultimoCicloIA(ia)) ? subirInformeCorregidoAreaIA($event, ia) : subirInformeAreaCicloIA($event, ia)); popupCorreccionIAId = null">
+                      </div>
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -45deg" @click.stop="confirmarEnvioInformeIA(ia); popupCorreccionIAId = null" title="Confirmar y enviar al área principal">
+                        <i class="bi bi-check-lg"></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div v-else-if="iaRechInformeArea(ia)" class="st-sd-cell ia-estado" @click.stop>
                     <button class="st-sd-trigger" style="border-color:#2b579a; color:#2b579a;"
                             @click.stop="togglePopupCorreccionIA(ia.id)" title="Ver / Reemplazar informe rechazado">
                       <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
@@ -535,30 +565,6 @@
                   <span v-else-if="ia.estado_correc_informe === 'subido'" class="ia-estado" title="Corrección enviada — esperando revisión del área principal">
                     <i class="bi bi-stopwatch"></i>
                   </span>
-                  <div v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea && !ultimoCicloIA(ia).informe_area_confirmado" class="st-sd-cell ia-estado" @click.stop>
-                    <button class="st-sd-trigger" @click.stop="togglePopupCorreccionIA(ia.id)"
-                            :title="'Informe subido — abrí para confirmar el envío al área principal'">
-                      <i class="bi bi-file-earmark-word" style="font-size:13px;"></i>
-                      <span class="st-sd-badge st-sd-badge--confirmar"></span>
-                    </button>
-                    <div v-if="popupCorreccionIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -135deg"
-                           @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
-                        <i class="bi bi-eye"></i>
-                      </div>
-                      <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar informe">
-                        <label :for="'ia-informe-pend-' + ia.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
-                          <i class="bi bi-arrow-repeat"></i>
-                        </label>
-                        <input :id="'ia-informe-pend-' + ia.id" style="display:none;" type="file"
-                               accept=".doc,.docx,.odt,.rtf"
-                               @change="subirInformeAreaCicloIA($event, ia); popupCorreccionIAId = null">
-                      </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -45deg" @click.stop="confirmarEnvioInformeIA(ia); popupCorreccionIAId = null" title="Confirmar y enviar al área principal">
-                        <i class="bi bi-check-lg"></i>
-                      </div>
-                    </div>
-                  </div>
                   <span v-else-if="ultimoCicloIA(ia) && ultimoCicloIA(ia).adjunto_informeArea" class="ia-estado" title="Informe inter-área — click para abrir" style="cursor:pointer;" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea)">
                     <i class="bi bi-file-earmark-word" style="color:#026290; font-size:22px;"></i>
                   </span>
@@ -767,9 +773,14 @@
                          @click.stop="togglePopupInformeArea(slot.ciclo.id)"
                          :title="'Informe ' + (slot.ciclo.tipo === 'parcial' ? 'Parcial' : slot.ciclo.tipo === 'complementario' ? 'Complementario' : 'Final') + ' ' + slot.ciclo.numero"></i>
                       <span v-if="informePendienteConfirmar(slot.ciclo, fila)" class="st-sd-badge st-sd-badge--confirmar" title="Informe subido — abrí para confirmar el envío"></span>
-                      <i v-if="cicloRechInformeArea(slot.ciclo)"
+                      <i v-if="cicloRechInformeArea(slot.ciclo) && slot.ciclo.informe_area_confirmado"
                          class="bi bi-sticky-fill nota-correc ia-papelito-lado"
                          @click.stop="verRechazoCiclo(slot.ciclo)" title="Informe rechazado — ver motivo"></i>
+                      <span v-else-if="cicloRechInformeArea(slot.ciclo)" class="nota-correc--verificando ia-papelito-lado"
+                            @click.stop="verRechazoCiclo(slot.ciclo)" title="Corregido — pendiente de confirmar el envío. Ver motivo del rechazo">
+                        <i class="bi bi-sticky" style="font-size:13px;"></i>
+                        <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
+                      </span>
                       <div v-if="popupInformeAreaId === slot.ciclo.id"
                            class="st-sd-dial" @click.stop>
                         <div class="st-sd-opcion" :style="{ '--rotation': informePendienteConfirmar(slot.ciclo, fila) ? '-135deg' : '-120deg' }"
@@ -3588,7 +3599,7 @@
 
               // Correcciones pedidas hacia el área (informe y/o registros)
               for (const c of (f.ciclos || [])) {
-                if (cicloRechInformeArea(c)) count++;
+                if (cicloRechInformeArea(c) && c.informe_area_confirmado) count++;
                 if (cicloRechRegistrosArea(c)) count++;
               }
 
@@ -3628,15 +3639,15 @@
               if (!esInterAreaDeIA(ia)) continue;
               const uc = ultimoCicloIA(ia);
 
-              // Correcciones pedidas (por el área principal o por ST)
+              // Informe subido (o corregido) sin confirmar el envío
+              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado) { count++; continue; }
+
+              // Correcciones pedidas (por el área principal, ST, responsable de área o Dirección)
               if (iaRechInformeArea(ia) || iaRechRegistrosArea(ia)) {
                 if (iaRechInformeArea(ia)) count++;
                 if (iaRechRegistrosArea(ia)) count++;
                 continue;
               }
-
-              // Informe subido pero sin confirmar el envío al área principal
-              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado && !ia.confirmado_ap) count++;
 
               // Informe IA pendiente de subir
               if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { count++; continue; }
@@ -3723,7 +3734,7 @@
               }
               slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && !s.ciclo.informe_area_confirmado).forEach(() => items.push(`${id} · Confirmar envío del informe`));
               (f.ciclos || []).forEach(c => {
-                if (cicloRechInformeArea(c)) items.push(`${id} · Corregir informe`);
+                if (cicloRechInformeArea(c) && c.informe_area_confirmado) items.push(`${id} · Corregir informe`);
                 if (cicloRechRegistrosArea(c)) items.push(`${id} · Corregir registros de ensayo`);
               });
               slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && (!s.ciclo.registros_ensayo || s.ciclo.registros_ensayo.length === 0)).forEach(() => items.push(`${id} · Registros de Ensayo`));
@@ -3748,12 +3759,12 @@
             for (const ia of ias) {
               if (!esInterAreaDeIA(ia)) continue;
               const uc = ultimoCicloIA(ia);
+              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado) { items.push(`${id} · Confirmar envío del informe IA (${ia.areaTematica_origen})`); continue; }
               if (iaRechInformeArea(ia) || iaRechRegistrosArea(ia)) {
                 if (iaRechInformeArea(ia)) items.push(`${id} · Corregir informe IA (${ia.areaTematica_origen})`);
                 if (iaRechRegistrosArea(ia)) items.push(`${id} · Corregir registros IA (${ia.areaTematica_origen})`);
                 continue;
               }
-              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado && !ia.confirmado_ap) items.push(`${id} · Confirmar envío del informe IA (${ia.areaTematica_origen})`);
               if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { items.push(`${id} · Informe IA (${ia.areaTematica_origen})`); continue; }
               if (!ia.confirmado_ap && uc && uc.adjunto_informeArea && (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) { items.push(`${id} · Registros IA (${ia.areaTematica_origen})`); continue; }
               if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) items.push(`${id} · Firma inter-área (${ia.areaTematica_origen})`);
