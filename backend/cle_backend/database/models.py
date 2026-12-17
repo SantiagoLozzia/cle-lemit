@@ -385,6 +385,8 @@ class CicloInforme(models.Model):
     # Area uploads
     adjunto_informeArea = models.FileField(upload_to='informes_area/', null=True, blank=True)
     fecha_informeArea = models.DateField(null=True, blank=True)
+    # El área confirma el envío de su informe (hasta entonces puede reemplazarlo)
+    informe_area_confirmado = models.BooleanField(default=False)
 
     # Admin uploads
     adjunto_informeServicio = models.FileField(upload_to='informes_servicio/', null=True, blank=True)

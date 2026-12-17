@@ -900,12 +900,33 @@ class SubirInformeAreaCiclo(APIView):
         ciclo.adjunto_informeArea = archivo
         ciclo.fecha_informeArea = timezone.now().date()
         ciclo.tipo = tipo
+        # Una corrección pedida (por ST, el responsable de área o Dirección) va directo; la primera subida requiere confirmar el envío
+        if ciclo.rechazo_st_destino == 'area' or ciclo.rechazo_area_destino == 'area' or ciclo.rechazo_destino == 'area':
+            ciclo.informe_area_confirmado = True
         if ciclo.rechazo_st_destino == 'area':
             ciclo.nota_rechazo_st = None
             ciclo.rechazo_st_destino = None
         ciclo.save()
         _log(request, 'subir_informe_area',
              f'Informe de área {tipo} #{ciclo.numero} subido — circuito #{ciclo.nro_circuito_id}',
+             nro_circuito=ciclo.nro_circuito_id)
+        return Response(CicloInformeSerializer(ciclo).data, status=status.HTTP_200_OK)
+
+
+class ConfirmarEnvioInformeAreaCiclo(APIView):
+    """El área confirma el envío de su informe (pasa a Administración / formato institucional)."""
+    permission_classes = [IsAuthenticated, IsAreaUser]
+
+    def put(self, request, ciclo_id):
+        ciclo = get_object_or_404(CicloInforme, id=ciclo_id)
+        if not user_can_access_circuit(request.user, ciclo.nro_circuito_id):
+            return Response({'error': 'No tiene permisos para este circuito.'}, status=status.HTTP_403_FORBIDDEN)
+        if not ciclo.adjunto_informeArea:
+            return Response({'error': 'No hay informe para enviar.'}, status=status.HTTP_400_BAD_REQUEST)
+        ciclo.informe_area_confirmado = True
+        ciclo.save(update_fields=['informe_area_confirmado'])
+        _log(request, 'confirmar_envio_informe_area',
+             f'Área confirmó el envío del informe #{ciclo.numero} — circuito #{ciclo.nro_circuito_id}',
              nro_circuito=ciclo.nro_circuito_id)
         return Response(CicloInformeSerializer(ciclo).data, status=status.HTTP_200_OK)
 

@@ -31,6 +31,7 @@ urlpatterns = [
     # Ciclos de Informe
     path('crear_ciclo/<int:nro_circuito>/', CrearCiclo.as_view(), name='crear-ciclo'),
     path('subir_informe_area_ciclo/<int:ciclo_id>/', SubirInformeAreaCiclo.as_view(), name='subir-informe-area-ciclo'),
+    path('confirmar_envio_informe_ciclo/<int:ciclo_id>/', ConfirmarEnvioInformeAreaCiclo.as_view(), name='confirmar-envio-informe-ciclo'),
     path('subir_registro_ensayo_ciclo/<int:ciclo_id>/', SubirRegistroEnsayoCiclo.as_view(), name='subir-registro-ensayo-ciclo'),
     path('registro_ensayo_ciclo/<int:pk>/', EliminarRegistroEnsayoCiclo.as_view(), name='eliminar-registro-ensayo-ciclo'),
     path('informe_area_ciclo/<int:ciclo_id>/', EliminarInformeAreaCiclo.as_view(), name='eliminar-informe-area-ciclo'),
