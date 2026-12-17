@@ -71,6 +71,7 @@ urlpatterns = [
     # CicloInterarea
     path('ia/ciclo/crear/<int:nro_solicitud>/', CrearCicloIA.as_view(), name='crear-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/subir_informe_area/', SubirInformeAreaCicloIA.as_view(), name='subir-informe-area-ciclo-ia'),
+    path('ia/ciclo/<int:ciclo_id>/confirmar_envio_informe/', ConfirmarEnvioInformeAreaCicloIA.as_view(), name='confirmar-envio-informe-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/subir_informe_corregido/', SubirInformeCorregidoAreaCicloIA.as_view(), name='subir-informe-corregido-ciclo-ia'),
     path('ia/ciclo/<int:ciclo_id>/subir_registro_ensayo/', SubirRegistroEnsayoCicloIA.as_view(), name='subir-registro-ensayo-ciclo-ia'),
     path('ia/registro_ensayo/<int:pk>/', EliminarRegistroEnsayoCicloIA.as_view(), name='eliminar-registro-ensayo-ciclo-ia'),

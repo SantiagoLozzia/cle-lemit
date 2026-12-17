@@ -443,6 +443,8 @@ class CicloInterarea(models.Model):
 
     adjunto_informeArea = models.FileField(upload_to='informes_ia_area/', null=True, blank=True)
     fecha_informeArea = models.DateField(null=True, blank=True)
+    # El inter-área confirma el envío del informe al área principal (hasta entonces puede reemplazarlo)
+    informe_area_confirmado = models.BooleanField(default=False)
 
     adjunto_informeServicio = models.FileField(upload_to='informes_ia_servicio/', null=True, blank=True)
     fecha_informeServicio = models.DateField(null=True, blank=True)

@@ -2003,6 +2003,8 @@ class SubirInformeAreaCicloIA(APIView):
         ciclo_ia.adjunto_informeArea = archivo
         ciclo_ia.fecha_informeArea = timezone.now().date()
         ciclo_ia.tipo = tipo
+        # Primera subida: el inter-área debe confirmar el envío. Si es una corrección pedida, va directo.
+        ciclo_ia.informe_area_confirmado = (solicitud.estado_correc_informe == 'rechazado')
         ciclo_ia.save()
         # Si hay corrección de informe pendiente, marcar como subido para que área principal revise
         if solicitud.estado_correc_informe == 'rechazado':
@@ -2010,6 +2012,25 @@ class SubirInformeAreaCicloIA(APIView):
             solicitud.save(update_fields=['estado_correc_informe'])
         _log(request, 'subir_informe_area_ia',
              f'Informe de área inter-area #{ciclo_ia.numero} subido — solicitudIA #{solicitud.pk}, circuito #{solicitud.nro_circuito_id}',
+             nro_circuito=solicitud.nro_circuito_id)
+        return Response(CicloInterareaSerializer(ciclo_ia).data, status=status.HTTP_200_OK)
+
+
+class ConfirmarEnvioInformeAreaCicloIA(APIView):
+    """El inter-área confirma el envío de su informe al área principal."""
+    permission_classes = [IsAuthenticated, IsAreaUser]
+
+    def put(self, request, ciclo_id):
+        ciclo_ia = get_object_or_404(CicloInterarea, pk=ciclo_id)
+        solicitud = ciclo_ia.nro_solicitudInterarea
+        if not user_can_manage_ciclo_ia(request.user, solicitud):
+            return Response({'error': 'No tiene permisos para esta solicitud inter-area.'}, status=status.HTTP_403_FORBIDDEN)
+        if not ciclo_ia.adjunto_informeArea:
+            return Response({'error': 'No hay informe para enviar.'}, status=status.HTTP_400_BAD_REQUEST)
+        ciclo_ia.informe_area_confirmado = True
+        ciclo_ia.save(update_fields=['informe_area_confirmado'])
+        _log(request, 'confirmar_envio_informe_ia',
+             f'Inter-área confirmó el envío del informe — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
              nro_circuito=solicitud.nro_circuito_id)
         return Response(CicloInterareaSerializer(ciclo_ia).data, status=status.HTTP_200_OK)
 
