@@ -466,7 +466,7 @@
                   <div v-if="iaRechInformeArea(ia)" class="ia-estado" style="position:relative; display:inline-flex; align-items:center;" title="Informe rechazado — esperando corrección del inter-área">
                     <i class="bi bi-stopwatch"></i>
                     <i class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% - 3px); font-size:13px; z-index:10;"
+                       style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                        @click.stop="verMotivoInformeIA(ia)" title="Ver motivo del rechazo"></i>
                   </div>
                   <!-- Informe re-subido post-rechazo O informe subido sin revisar aún: botón para confirmar/rechazar SOLO el informe -->
@@ -1120,7 +1120,7 @@
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
                       <i class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; z-index:10;"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazo(ciclo)" title="Ver nota de rechazo de Dirección"></i>
                     </div>
                     <i v-else-if="isAreaJefe || isAreaStandard" class="bi bi-stopwatch"></i>
@@ -1156,7 +1156,7 @@
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
                       <i class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; z-index:10;"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazoST(ciclo)" title="Ver nota de rechazo de ST"></i>
                     </div>
                     <i v-else-if="isAreaJefe || isAreaStandard" class="bi bi-stopwatch"></i>
@@ -1192,14 +1192,14 @@
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
                       <i class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; z-index:10;"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo de Área"></i>
                     </div>
                     <div v-else-if="isAreaJefe || isAreaStandard"
                          style="position:relative; display:inline-flex; align-items:center;">
                       <i class="bi bi-stopwatch"></i>
                       <i class="bi bi-sticky-fill nota-correc"
-                         style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; z-index:10;"
+                         style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo enviada"></i>
                     </div>
                     <i v-else class="bi bi-stopwatch"></i>
@@ -1276,13 +1276,13 @@
                       <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
                       <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia))"
                             class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; right:-6px; z-index:11;">
+                            style="position:absolute; top:-6px; z-index:11; left:calc(100% + 4px);">
                         <i class="bi bi-sticky" style="font-size:11px;"></i>
                         <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
                       </span>
                     </button>
                     <i v-if="iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% - 4px); font-size:13px; cursor:pointer; z-index:10;"
+                       style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
                        @click.stop="verRechazoCiclo(ultimoCicloIA(ia))"
                        title="Ver nota de rechazo"></i>
                     <div v-show="popupSTIAId === ia.id" class="st-sd-dial">
@@ -1333,17 +1333,17 @@
                       <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
                       <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
                             class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; right:-6px; z-index:11;">
+                            style="position:absolute; top:-6px; z-index:11; left:calc(100% + 4px);">
                         <i class="bi bi-sticky" style="font-size:11px;"></i>
                         <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
                       </span>
                     </button>
                     <i v-if="ciclo.rechazo_destino === 'st'" class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% - 4px); font-size:13px; z-index:10;"
+                       style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                        @click.stop="abrirModalVerRechazo(ciclo)"
                        title="Ver nota de rechazo de Dirección"></i>
                     <i v-if="ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area'" class="bi bi-sticky-fill nota-correc"
-                       style="position:absolute; top:-6px; left:calc(100% + 8px); font-size:13px; z-index:10;"
+                       style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                        @click.stop="abrirModalVerRechazoArea(ciclo)"
                        title="Ver nota de rechazo de Área"></i>
                     <div v-show="popupSTId === ciclo.id" class="st-sd-dial">
@@ -8714,16 +8714,14 @@
   .ia-celda-papelito > .ia-papelito {
     position: absolute;
     left: calc(100% + 4px);
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 14px;
+    top: -6px;
+    font-size: 13px;
   }
   .ia-papelito-lado {
     position: absolute;
     left: calc(100% + 4px);
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 14px;
+    top: -6px;
+    font-size: 13px;
     cursor: pointer;
   }
 
