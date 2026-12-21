@@ -483,13 +483,13 @@
                       <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
                     </span>
                     <div v-show="popupConfirmIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupConfirmIAId = null" title="Ver informe">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupConfirmIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionInformeAP(ia); popupConfirmIAId = null" title="Confirmar informe">
                         <i class="bi bi-check-lg"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia, 'informe'); popupConfirmIAId = null" title="Rechazar informe">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazarIA(ia, 'informe'); popupConfirmIAId = null" title="Rechazar informe">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -629,13 +629,13 @@
                         <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
                       </span>
                       <div v-show="popupConfirmRegistrosIAId === ia.id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="togglePopupVerRegistrosIA(ia.id); popupConfirmRegistrosIAId = null" title="Ver registros">
+                        <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="togglePopupVerRegistrosIA(ia.id); popupConfirmRegistrosIAId = null" title="Ver registros">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionRegistrosAP(ia); popupConfirmRegistrosIAId = null" title="Confirmar registros">
                           <i class="bi bi-check-lg"></i>
                         </div>
-                        <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -60deg" @click.stop="abrirModalRechazarIA(ia, 'registros_ensayo'); popupConfirmRegistrosIAId = null" title="Rechazar registros">
+                        <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazarIA(ia, 'registros_ensayo'); popupConfirmRegistrosIAId = null" title="Rechazar registros">
                           <i class="bi bi-x-lg"></i>
                         </div>
                       </div>
@@ -965,10 +965,10 @@
                         <span class="st-sd-badge"></span>
                       </button>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar archivo">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar archivo">
                           <label :for="'ia-reemplazar-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -989,10 +989,10 @@
                          style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word IA">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word IA">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar archivo">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar archivo">
                           <label :for="'ia-reemplazar-st-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -1482,13 +1482,13 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupAreaIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAreaIAId = null" title="Ver PDF IA">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAreaIAId = null" title="Ver PDF IA">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaAreaCicloIA(ultimoCicloIA(ia)); popupAreaIAId = null" title="Firmar">
                         <i class="bi bi-pen"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoAreaIA(ultimoCicloIA(ia)); popupAreaIAId = null" title="Rechazar">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazoAreaIA(ultimoCicloIA(ia)); popupAreaIAId = null" title="Rechazar">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -1503,13 +1503,13 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupAPIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAPIAId = null" title="Ver PDF firmado área">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAPIAId = null" title="Ver PDF firmado área">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaAPCicloIA(ultimoCicloIA(ia)); popupAPIAId = null" title="Firmar">
                         <i class="bi bi-pen"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoAPIA(ultimoCicloIA(ia)); popupAPIAId = null" title="Rechazar">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazoAPIA(ultimoCicloIA(ia)); popupAPIAId = null" title="Rechazar">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -1581,13 +1581,13 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupDirIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupDirIAId = null" title="Ver PDF firmado AP">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupDirIAId = null" title="Ver PDF firmado AP">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCicloIA(ultimoCicloIA(ia), ia, fila); popupDirIAId = null" title="Firmar">
                         <i class="bi bi-pen"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoDireccionIA(ultimoCicloIA(ia)); popupDirIAId = null" title="Rechazar">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazoDireccionIA(ultimoCicloIA(ia)); popupDirIAId = null" title="Rechazar">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -1611,13 +1611,13 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupDirId === ciclo.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ciclo.adjunto_firmado_area || ciclo.adjunto_informeServicio_pdf); popupDirId = null" title="Ver informe PDF firmado por área">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ciclo.adjunto_firmado_area || ciclo.adjunto_informeServicio_pdf); popupDirId = null" title="Ver informe PDF firmado por área">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCiclo(ciclo, fila); popupDirId = null" title="Firmar">
                         <i class="bi bi-pen"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -30deg" @click.stop="abrirModalRechazoDireccion(ciclo); popupDirId = null" title="Rechazar">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazoDireccion(ciclo); popupDirId = null" title="Rechazar">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -3392,7 +3392,7 @@
 </template>
   
 <script>
-  import { onMounted, onUnmounted, ref, computed, nextTick } from 'vue';
+  import { onMounted, onUnmounted, ref, computed, nextTick, watch } from 'vue';
   import api from '@/api.js';
   import { AREAS_TEMATICAS } from '@/constants/areas.js';
   import AttachmentCell from './AttachmentCell.vue';
@@ -7537,6 +7537,22 @@
           const [y, m, d] = fechaLegajo.value.split('-');
           return `${d}/${m}/${y}`;
         });
+
+
+      // Solo puede haber un menú de íconos abierto a la vez: al abrir uno se cierran los demás
+      const menusAbiertos = [
+        openDSPopup, openST02Popup, openST02FileList, filaSeleccionada,
+        popupSTId, popupAreaId, popupDirId, popupPDFAdminId, popupFormatoId, popupFacturaId, popupInformeAreaId,
+        popupSTIAId, popupPDFAdminIAId, popupAreaIAId, popupDirIAId, popupConfirmIAId,
+        popupConfirmRegistrosIAId, popupVerRegistrosIAId, popupCorreccionIAId, popupFormatoIAId, popupAPIAId,
+      ];
+      menusAbiertos.forEach((menu) => {
+        watch(menu, (valor) => {
+          if (valor === null || valor === undefined) return;
+          menusAbiertos.forEach((otro) => { if (otro !== menu && otro.value !== null && otro.value !== undefined) otro.value = null; });
+          document.dispatchEvent(new CustomEvent('speed-dial-open'));
+        });
+      });
 
       return {
         // General
