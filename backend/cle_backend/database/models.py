@@ -387,6 +387,9 @@ class CicloInforme(models.Model):
     fecha_informeArea = models.DateField(null=True, blank=True)
     # El área confirma el envío de su informe (hasta entonces puede reemplazarlo)
     informe_area_confirmado = models.BooleanField(default=False)
+    # Identificación del informe emitido y huella (SHA-256) del PDF final firmado
+    codigo_informe = models.CharField(max_length=40, null=True, blank=True, db_index=True)
+    hash_pdf_final = models.CharField(max_length=64, null=True, blank=True, db_index=True)
     # Rechazo hacia el área (de ST, responsable de área o Dirección): qué se rechaza
     area_corr_tipo = models.CharField(max_length=20, null=True, blank=True)  # informe | registros_ensayo | ambos
     area_corr_nota_registros = models.TextField(null=True, blank=True)  # motivo de los registros cuando tipo = ambos
@@ -450,6 +453,9 @@ class CicloInterarea(models.Model):
     fecha_informeArea = models.DateField(null=True, blank=True)
     # El inter-área confirma el envío del informe al área principal (hasta entonces puede reemplazarlo)
     informe_area_confirmado = models.BooleanField(default=False)
+    # Identificación del informe emitido y huella (SHA-256) del PDF final firmado
+    codigo_informe = models.CharField(max_length=40, null=True, blank=True, db_index=True)
+    hash_pdf_final = models.CharField(max_length=64, null=True, blank=True, db_index=True)
 
     adjunto_informeServicio = models.FileField(upload_to='informes_ia_servicio/', null=True, blank=True)
     fecha_informeServicio = models.DateField(null=True, blank=True)

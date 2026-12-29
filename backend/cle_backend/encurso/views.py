@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from weasyprint import HTML
 import fitz
+import hashlib
 from . import pdf_firmas
 import base64 as b64lib
 from datetime import datetime
@@ -55,6 +56,41 @@ def _sig_to_png(sig_bytes):
         return buf.getvalue()
     except Exception:
         return sig_bytes
+
+
+_LETRA_TIPO_INFORME = {'parcial': 'P', 'complementario': 'C', 'final': 'F', 'resultado': 'R'}
+
+
+def _prefijo_legajo(nro_circuito_id):
+    leg = Legajo.objects.filter(nro_circuito_id=nro_circuito_id).first()
+    if leg:
+        return f"{leg.nro_legajo}/{leg.fecha_legajo.year % 100:02d}"
+    return f"C{nro_circuito_id}"
+
+
+def codigo_informe_ciclo(ciclo):
+    """Código del informe del área: <legajo>/<año>-<P|C|F><n>, por ejemplo 123/26-P1."""
+    ordinal = CicloInforme.objects.filter(
+        nro_circuito_id=ciclo.nro_circuito_id, tipo=ciclo.tipo, numero__lte=ciclo.numero).count() or 1
+    return f"{_prefijo_legajo(ciclo.nro_circuito_id)}-{_LETRA_TIPO_INFORME.get(ciclo.tipo, 'P')}{ordinal}"
+
+
+def codigo_informe_ciclo_ia(ciclo_ia):
+    """Código del informe inter-área: <legajo>/<año>-IA<solicitud>-<P|C|R><n>."""
+    sol = ciclo_ia.nro_solicitudInterarea
+    return (f"{_prefijo_legajo(sol.nro_circuito_id)}-IA{sol.pk}-"
+            f"{_LETRA_TIPO_INFORME.get(sol.tipo, 'P')}{ciclo_ia.numero}")
+
+
+def _sha256_archivo(campo_archivo):
+    h = hashlib.sha256()
+    campo_archivo.open('rb')
+    try:
+        for trozo in iter(lambda: campo_archivo.read(65536), b''):
+            h.update(trozo)
+    finally:
+        campo_archivo.close()
+    return h.hexdigest()
 
 
 def _log(request, accion, descripcion, nro_circuito=None):
@@ -1738,7 +1774,8 @@ class GenerarPDFServicioCiclo(APIView):
             return Response({'error': 'No hay informe de servicio para convertir.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             pdf_bytes = _convertir_docx_a_pdf_bytes(ciclo.adjunto_informeServicio.path)
-            pdf_bytes = pdf_firmas.preparar_pdf_emitido(pdf_bytes)
+            codigo = codigo_informe_ciclo(ciclo)
+            pdf_bytes = pdf_firmas.preparar_pdf_emitido(pdf_bytes, codigo=codigo)
         except subprocess.CalledProcessError:
             return Response(
                 {'error': 'Error al convertir el archivo. Verificá que LibreOffice esté instalado en el servidor.'},
@@ -1757,6 +1794,8 @@ class GenerarPDFServicioCiclo(APIView):
             save=False,
         )
         ciclo.pdf_confirmado_admin = True
+        ciclo.codigo_informe = codigo
+        ciclo.hash_pdf_final = None
         ciclo.save()
         _log(request, 'generar_pdf',
              f'PDF generado — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',
@@ -1892,6 +1931,8 @@ class ConfirmarFirmaDireccionCiclo(APIView):
             except Exception:
                 logger.exception("Error al insertar firma de dirección en PDF")
 
+        if ciclo.adjunto_firmado_direccion:
+            ciclo.hash_pdf_final = _sha256_archivo(ciclo.adjunto_firmado_direccion)
         ciclo.firma_direccion = True
         ciclo.save()
         _log(request, 'firma_direccion',
@@ -2273,7 +2314,8 @@ class GenerarPDFCicloIA(APIView):
             return Response({'error': 'No hay informe de servicio para convertir.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             pdf_bytes = _convertir_docx_a_pdf_bytes(ciclo_ia.adjunto_informeServicio.path)
-            pdf_bytes = pdf_firmas.preparar_pdf_emitido(pdf_bytes)
+            codigo = codigo_informe_ciclo_ia(ciclo_ia)
+            pdf_bytes = pdf_firmas.preparar_pdf_emitido(pdf_bytes, codigo=codigo)
         except subprocess.CalledProcessError:
             return Response(
                 {'error': 'Error al convertir el archivo. Verificá que LibreOffice esté instalado en el servidor.'},
@@ -2292,6 +2334,8 @@ class GenerarPDFCicloIA(APIView):
             save=False,
         )
         ciclo_ia.pdf_confirmado_admin = True
+        ciclo_ia.codigo_informe = codigo
+        ciclo_ia.hash_pdf_final = None
         ciclo_ia.save()
         solicitud = ciclo_ia.nro_solicitudInterarea
         _log(request, 'generar_pdf_ia',
@@ -2702,6 +2746,8 @@ class ConfirmarFirmaDireccionCicloIA(APIView):
             except Exception:
                 logger.exception("Error al insertar firma de dirección inter-area en PDF")
 
+        if ciclo_ia.adjunto_firmado_direccion:
+            ciclo_ia.hash_pdf_final = _sha256_archivo(ciclo_ia.adjunto_firmado_direccion)
         ciclo_ia.firma_direccion = True
         ciclo_ia.save()
         solicitud = ciclo_ia.nro_solicitudInterarea
@@ -2762,6 +2808,55 @@ class RechazarFirmaDireccionCicloIA(APIView):
              f'Firma de Dirección inter-area rechazada → {destino} — cicloIA #{ciclo_ia.numero}, circuito #{solicitud.nro_circuito_id}',
              nro_circuito=solicitud.nro_circuito_id)
         return JsonResponse({'message': 'Informe inter-area rechazado por Dirección correctamente.'})
+
+
+class VerificarInforme(APIView):
+    """Verificación interna de un informe emitido: por código y/o subiendo el PDF.
+    Compara la huella (SHA-256) del archivo con la guardada al firmar Dirección."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        codigo = (request.data.get('codigo') or '').strip()
+        archivo = request.FILES.get('archivo')
+        if not codigo and not archivo:
+            return Response({'error': 'Ingresá el código del informe o subí el PDF.'}, status=status.HTTP_400_BAD_REQUEST)
+        hash_subido = None
+        if archivo:
+            h = hashlib.sha256()
+            for trozo in archivo.chunks():
+                h.update(trozo)
+            hash_subido = h.hexdigest()
+
+        encontrado = None
+        if codigo:
+            encontrado = (CicloInforme.objects.filter(codigo_informe__iexact=codigo).first()
+                          or CicloInterarea.objects.filter(codigo_informe__iexact=codigo).first())
+        elif hash_subido:
+            encontrado = (CicloInforme.objects.filter(hash_pdf_final=hash_subido).first()
+                          or CicloInterarea.objects.filter(hash_pdf_final=hash_subido).first())
+        if not encontrado:
+            return Response({
+                'encontrado': False,
+                'mensaje': ('No hay ningún informe emitido con ese código.' if codigo
+                            else 'Ese archivo no coincide con ningún informe emitido.'),
+            })
+        es_ia = isinstance(encontrado, CicloInterarea)
+        circuito_id = encontrado.nro_solicitudInterarea.nro_circuito_id if es_ia else encontrado.nro_circuito_id
+        leg = Legajo.objects.filter(nro_circuito_id=circuito_id).first()
+        tipo = (encontrado.nro_solicitudInterarea.tipo if es_ia else encontrado.tipo) or 'parcial'
+        firmado = bool(encontrado.hash_pdf_final and encontrado.firma_direccion)
+        coincide = None
+        if hash_subido is not None:
+            coincide = firmado and hash_subido == encontrado.hash_pdf_final
+        return Response({
+            'encontrado': True,
+            'codigo': encontrado.codigo_informe,
+            'legajo': leg.nro_legajo if leg else None,
+            'tipo': tipo,
+            'inter_area': es_ia,
+            'firmado': firmado,
+            'coincide': coincide,
+        })
 
 
 class ArchivarCircuito(APIView):

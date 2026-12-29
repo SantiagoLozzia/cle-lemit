@@ -62,8 +62,10 @@ def _agregar_hoja_de_firmas(doc):
 
 
 def _numerar_hojas(doc):
-    """Pisa la numeración "Hoja X de Y hojas" de cada hoja con la correcta (si no está, la agrega)."""
+    """Pisa la numeración "Hoja X de Y hojas" de cada hoja con la correcta (si no está, la agrega).
+    Devuelve la altura (línea base) a la que quedó la numeración en cada hoja."""
     total = len(doc)
+    lineas_base = []
     for i, pg in enumerate(doc, start=1):
         pw, ph = pg.rect.width, pg.rect.height
         palabras = pg.get_text('words')
@@ -86,13 +88,16 @@ def _numerar_hojas(doc):
         texto = f'Hoja {i} de {total} hojas'
         tam = max(8.0, min(10.5, rect.height / 1.35))
         largo = fitz.get_text_length(texto, fontname='Helvetica', fontsize=tam)
+        base = rect.y1 - rect.height * 0.22
         pg.insert_text(
-            fitz.Point(rect.x1 - largo, rect.y1 - rect.height * 0.22), texto,
+            fitz.Point(rect.x1 - largo, base), texto,
             fontsize=tam, fontname='Helvetica', color=(0, 0, 0),
         )
+        lineas_base.append(base)
+    return lineas_base
 
 
-def preparar_pdf_emitido(pdf_bytes, texto_marca='LEMIT'):
+def preparar_pdf_emitido(pdf_bytes, texto_marca='LEMIT', codigo=None):
     """Hoja de firmas si hace falta, numeración correcta, marca de agua en todas las hojas y
     posición de las firmas en los metadatos. Devuelve los bytes del PDF; ante un error, el original."""
     try:
@@ -103,7 +108,12 @@ def preparar_pdf_emitido(pdf_bytes, texto_marca='LEMIT'):
         if y_firmas + ALTO_FIRMA > ph - ZONA_PIE:
             _agregar_hoja_de_firmas(doc)
             y_firmas = ZONA_ENCABEZADO + 24
-        _numerar_hojas(doc)
+        bases = _numerar_hojas(doc)
+        if codigo:
+            for pg, base in zip(doc, bases):
+                pg.insert_text(
+                    fitz.Point(86, base), f'Informe {codigo}', fontsize=8, fontname='Helvetica', color=(0.25, 0.25, 0.25),
+                )
         for pg in doc:
             w, h = pg.rect.width, pg.rect.height
             centro = fitz.Point(w / 2, h / 2)

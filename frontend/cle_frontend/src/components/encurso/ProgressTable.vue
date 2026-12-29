@@ -43,6 +43,9 @@
             </div>
           </div>
           <div class="toolbar-iconos">
+            <button @click="mostrarVerificarInforme = true" class="btn-icono" title="Verificar un informe emitido">
+              <i class="bi bi-patch-check"></i>
+            </button>
             <button @click="manualRefresh" class="btn-icono" title="Actualizar datos">
               <i class="bi bi-arrow-clockwise" :class="{ 'spin-icon': refreshCargando }"></i>
             </button>
@@ -3006,6 +3009,8 @@
       </div>
     </div>
 
+    <VerificarInformeModal :visible="mostrarVerificarInforme" @cerrar="mostrarVerificarInforme = false" />
+
     <!-- Modal Rechazo Responsable Área -->
     <RechazoModal
       :visible="mostrarModalRechazoArea" titulo="Rechazar firma — Responsable de área"
@@ -3398,9 +3403,10 @@
   import AttachmentCell from './AttachmentCell.vue';
   import ISOHeader from '@/components/ISOHeader.vue';
   import RechazoModal from './RechazoModal.vue';
+  import VerificarInformeModal from './VerificarInformeModal.vue';
 
   export default {
-    components: { AttachmentCell, ISOHeader, RechazoModal },
+    components: { AttachmentCell, ISOHeader, RechazoModal, VerificarInformeModal },
     setup() {
 
       // Setup General
@@ -4257,6 +4263,7 @@
       const cicloVerRechazoST = ref(null);
       const rechazoSTDestino = ref(null);
       const rechazoSTTipo = ref(null);
+      const mostrarVerificarInforme = ref(false);
       const rechazoSTNotaRegistros = ref('');
       // Armado y validación comunes de los rechazos: devuelve { error } o { payload }
       const armarRechazo = (destino, tipo, notaInf, notaReg, conTipo) => {
@@ -7939,6 +7946,7 @@
         abrirModalVerRechazoArea, confirmarRechazoArea,
         // Rechazo ST
         mostrarModalRechazoST, mostrarModalVerRechazoST, cicloVerRechazoST,
+        mostrarVerificarInforme,
         rechazoSTDestino, rechazoSTTipo, rechazoSTNota, errorMotivoRechazoST, rechazoSTNotaRegistros, rechazoSTTipoToggle,
         comentarioRechazoRegistrosIA, errorRechazoIA, tipoRechazoIAToggle, iaStInforme,
         rechazoAreaNotaRegistros, rechazoAreaTipoToggle, rechazoAPIANotaRegistros, rechazoAPIATipoToggle,
