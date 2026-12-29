@@ -3,7 +3,7 @@
       {{ successAlertMsg || '¡Operación realizada con éxito!' }}
     </div>
     <div class="alert alert-danger" role="alert" v-if="showErrorAlert">
-      ¡Error! Ha ocurrido un problema al guardar. Por favor, inténtalo de nuevo.
+      {{ errorAlertMsg || '¡Error! Ha ocurrido un problema al guardar. Por favor, inténtalo de nuevo.' }}
     </div>
     <div class="alert alert-warning" role="alert" v-if="showWarningAlert">
       {{ warningAlertMsg }}
@@ -489,10 +489,10 @@
                       <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupConfirmIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionInformeAP(ia); popupConfirmIAId = null" title="Confirmar informe">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionInformeAP(ia); popupConfirmIAId = null" title="Confirmar">
                         <i class="bi bi-check-lg"></i>
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazarIA(ia, 'informe'); popupConfirmIAId = null" title="Rechazar informe">
+                      <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazarIA(ia, 'informe'); popupConfirmIAId = null" title="Rechazar">
                         <i class="bi bi-x-lg"></i>
                       </div>
                     </div>
@@ -528,7 +528,7 @@
                            @click.stop="abrirArchivo(iaStInforme(ultimoCicloIA(ia)) ? ultimoCicloIA(ia).adjunto_informeServicio : ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar informe">
+                      <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar">
                         <label :for="'ia-informe-pend-' + ia.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                           <i class="bi bi-arrow-repeat"></i>
                         </label>
@@ -536,7 +536,7 @@
                                accept=".doc,.docx,.odt,.rtf"
                                @change="(iaStInforme(ultimoCicloIA(ia)) ? subirInformeCorregidoAreaIA($event, ia) : subirInformeAreaCicloIA($event, ia)); popupCorreccionIAId = null">
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -45deg" @click.stop="confirmarEnvioInformeIA(ia); popupCorreccionIAId = null" title="Confirmar y enviar al área principal">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -45deg" @click.stop="confirmarEnvioInformeIA(ia); popupCorreccionIAId = null" title="Confirmar y enviar">
                         <i class="bi bi-check-lg"></i>
                       </div>
                     </div>
@@ -555,7 +555,7 @@
                            @click.stop="abrirArchivo(iaStInforme(ultimoCicloIA(ia)) ? ultimoCicloIA(ia).adjunto_informeServicio : ultimoCicloIA(ia).adjunto_informeArea); popupCorreccionIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar informe">
+                      <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
                         <label :for="'ia-informe-corr-' + ia.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                           <i class="bi bi-arrow-repeat"></i>
                         </label>
@@ -635,10 +635,10 @@
                         <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="togglePopupVerRegistrosIA(ia.id); popupConfirmRegistrosIAId = null" title="Ver registros">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionRegistrosAP(ia); popupConfirmRegistrosIAId = null" title="Confirmar registros">
+                        <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="confirmarCorreccionRegistrosAP(ia); popupConfirmRegistrosIAId = null" title="Confirmar">
                           <i class="bi bi-check-lg"></i>
                         </div>
-                        <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazarIA(ia, 'registros_ensayo'); popupConfirmRegistrosIAId = null" title="Rechazar registros">
+                        <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -45deg" @click.stop="abrirModalRechazarIA(ia, 'registros_ensayo'); popupConfirmRegistrosIAId = null" title="Rechazar">
                           <i class="bi bi-x-lg"></i>
                         </div>
                       </div>
@@ -786,18 +786,18 @@
                       </span>
                       <div v-show="popupInformeAreaId === slot.ciclo.id"
                            class="st-sd-dial" @click.stop>
-                        <div class="st-sd-opcion" :style="{ '--rotation': informePendienteConfirmar(slot.ciclo, fila) ? '-135deg' : '-120deg' }"
+                        <div class="st-sd-opcion"
                              @click.stop="abrirArchivo(iaStInforme(slot.ciclo) ? slot.ciclo.adjunto_informeServicio : slot.ciclo.adjunto_informeArea); popupInformeAreaId = null" title="Ver">
                           <i class="bi bi-eye"></i>
                         </div>
                         <template v-if="(isAreaJefe || isAreaStandard) && !slot.ciclo.firma_direccion && esMiAreaEsteFila(fila)">
-                          <label class="st-sd-opcion" :style="{ '--rotation': informePendienteConfirmar(slot.ciclo, fila) ? '-90deg' : '-60deg', cursor: 'pointer' }" title="Reemplazar"
+                          <label class="st-sd-opcion" style="cursor:pointer;" title="Reemplazar"
                                  :for="'reemplazar-inf-area-' + slot.ciclo.id" @click.stop="popupInformeAreaId = null">
                             <i class="bi bi-arrow-repeat"></i>
+                            <input :id="'reemplazar-inf-area-' + slot.ciclo.id" style="display:none;" type="file"
+                                   accept=".doc,.docx,.odt,.rtf"
+                                   @change="iaStInforme(slot.ciclo) ? subirInformeCorregidoAreaCiclo($event, slot.ciclo) : reemplazarInformeAreaCiclo($event, slot.ciclo)">
                           </label>
-                          <input :id="'reemplazar-inf-area-' + slot.ciclo.id" style="display:none;" type="file"
-                                 accept=".doc,.docx,.odt,.rtf"
-                                 @change="iaStInforme(slot.ciclo) ? subirInformeCorregidoAreaCiclo($event, slot.ciclo) : reemplazarInformeAreaCiclo($event, slot.ciclo)">
                         </template>
                         <div v-if="informePendienteConfirmar(slot.ciclo, fila)" class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -45deg"
                              @click.stop="confirmarEnvioInformeArea(slot.ciclo); popupInformeAreaId = null" title="Confirmar y enviar">
@@ -946,7 +946,7 @@
                       </button>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial" @click.stop>
                         <div class="st-sd-opcion" style="--rotation: -120deg"
-                             @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupFormatoIAId = null" title="Ver informe IA">
+                             @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupFormatoIAId = null" title="Ver informe">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -60deg" title="Subir formato institucional">
@@ -968,10 +968,10 @@
                         <span class="st-sd-badge"></span>
                       </button>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word IA">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar archivo">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
                           <label :for="'ia-reemplazar-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -992,10 +992,10 @@
                          style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word IA">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar archivo">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
                           <label :for="'ia-reemplazar-st-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -1040,7 +1040,7 @@
                     </button>
                     <div v-show="popupPDFAdminIAId === ia.id" class="st-sd-dial" @click.stop>
                       <div class="st-sd-opcion" style="--rotation: -120deg"
-                           @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupPDFAdminIAId = null" title="Ver informe IA">
+                           @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeArea); popupPDFAdminIAId = null" title="Ver informe">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion" style="--rotation: -60deg" title="Subir formato institucional">
@@ -1073,15 +1073,15 @@
                               style="position:absolute; top:-5px; right:-5px; background:#e67e22; color:#fff; border-radius:50%; width:12px; height:12px; font-size:9px; display:flex; align-items:center; justify-content:center; font-weight:bold; line-height:1;">!</span>
                       </button>
                       <div v-show="popupFormatoId === ciclo.id" class="st-sd-dial" @click.stop>
-                        <div v-if="ciclo.tipo_cambiado_admin" class="st-sd-opcion" style="--rotation: -150deg; background:#e67e22; color:#fff;"
+                        <div v-if="ciclo.tipo_cambiado_admin" class="st-sd-opcion" style="background:#e67e22; color:#fff;"
                              @click.stop="confirmarTipoCambioAdmin(ciclo); popupFormatoId = null" title="OK: enterado del cambio de tipo">
                           <i class="bi bi-check-lg"></i>
                         </div>
-                        <div class="st-sd-opcion" :style="ciclo.tipo_cambiado_admin ? '--rotation: -105deg' : '--rotation: -120deg'"
-                             @click.stop="abrirArchivo(ciclo.adjunto_informeArea); popupFormatoId = null" title="Ver informe área">
+                        <div class="st-sd-opcion"
+                             @click.stop="abrirArchivo(ciclo.adjunto_informeArea); popupFormatoId = null" title="Ver informe">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" :style="ciclo.tipo_cambiado_admin ? '--rotation: -60deg' : '--rotation: -60deg'" title="Subir formato institucional">
+                        <div class="st-sd-opcion" title="Subir formato institucional">
                           <label :for="'inf-serv-ciclo-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-upload"></i>
                           </label>
@@ -1109,7 +1109,7 @@
                              @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar informe">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
                           <label :for="'inf-rechazado-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -1145,7 +1145,7 @@
                              @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar informe">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
                           <label :for="'inf-rechazado-st-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -1181,7 +1181,7 @@
                              @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar informe">
+                        <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
                           <label :for="'inf-rechazado-area-admin-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
@@ -1242,16 +1242,13 @@
                              @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
                           <i class="bi bi-eye"></i>
                         </div>
-                        <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar informe">
+                        <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar">
                           <label :for="'inf-serv-corr-ciclo-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                             <i class="bi bi-arrow-repeat"></i>
                           </label>
                           <input :id="'inf-serv-corr-ciclo-' + ciclo.id" style="display:none;" type="file"
                                  accept=".doc,.docx,.odt,.rtf"
                                  @change="subirInformeServicioCiclo($event, ciclo); popupFormatoId = null">
-                        </div>
-                        <div class="st-sd-opcion" style="--rotation: -45deg" @click.stop="abrirModalCorreccionesCiclo(ciclo); popupFormatoId = null" title="Ver correcciones">
-                          <i class="bi bi-journal-text"></i>
                         </div>
                       </div>
                     </div>
@@ -1276,14 +1273,15 @@
                       <!-- Puntito rojo: primera revisión sin rechazo previo -->
                       <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && !iaRechazoHaciaST(ultimoCicloIA(ia)) && !ultimoCicloIA(ia).nota_rechazo_st" class="st-sd-badge"></span>
                       <span v-if="stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && !iaRechazoHaciaST(ultimoCicloIA(ia))" class="st-sd-badge st-sd-badge--confirmar"></span>
-                      <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
-                      <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia))"
-                            class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; z-index:11; left:calc(100% + 4px);">
-                        <i class="bi bi-sticky" style="font-size:11px;"></i>
-                        <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
-                      </span>
                     </button>
+                    <!-- Outline+tilde: Administración ya corrigió después del rechazo de ST (fuera del botón para que se pueda abrir la nota) -->
+                    <span v-if="!stReemplazadoIds.has('ia-' + ultimoCicloIA(ia).id) && ultimoCicloIA(ia).nota_rechazo_st && !iaRechazoHaciaST(ultimoCicloIA(ia))"
+                          class="nota-correc--verificando"
+                          style="position:absolute; top:-6px; z-index:11; left:calc(100% + 4px);"
+                          @click.stop="abrirModalVerRechazoST(ultimoCicloIA(ia))" title="Corregido por Administración — ver nota de rechazo">
+                      <i class="bi bi-sticky" style="font-size:13px;"></i>
+                      <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
+                    </span>
                     <i v-if="iaRechazoHaciaST(ultimoCicloIA(ia))" class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; cursor:pointer; z-index:10;"
                        @click.stop="verRechazoCiclo(ultimoCicloIA(ia))"
@@ -1292,13 +1290,13 @@
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion" style="--rotation: -105deg" title="Reemplazar archivo">
+                      <div class="st-sd-opcion" style="--rotation: -105deg" title="Reemplazar">
                         <label :for="'st-ia-reemplazar-' + ultimoCicloIA(ia).id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                           <i class="bi bi-arrow-repeat"></i>
                         </label>
                         <input :id="'st-ia-reemplazar-' + ultimoCicloIA(ia).id" type="file" style="display:none;" accept=".doc,.docx,.odt,.rtf" @change="seleccionarArchivoSTCorregidoIA($event, ia)">
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -60deg" @click.stop="confirmarRevisionCicloIA(ia, fila)" title="Confirmar OK">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -60deg" @click.stop="confirmarRevisionCicloIA(ia, fila)" title="Confirmar">
                         <i class="bi bi-check-lg"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -15deg" @click.stop="abrirModalRechazoSTIA(ultimoCicloIA(ia)); popupSTIAId = null" title="Rechazar">
@@ -1333,14 +1331,15 @@
                       <!-- Puntito rojo: primera revisión sin rechazo previo -->
                       <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_destino !== 'administracion' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area' && !ciclo.nota_rechazo_st" class="st-sd-badge"></span>
                       <span v-if="stReemplazadoIds.has(ciclo.id) && ciclo.rechazo_destino !== 'st' && ciclo.rechazo_destino !== 'administracion' && ciclo.rechazo_area_destino !== 'st' && ciclo.rechazo_area_destino !== 'area'" class="st-sd-badge st-sd-badge--confirmar"></span>
-                      <!-- Outline+tilde: admin ya corrigió después del rechazo de ST -->
-                      <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
-                            class="nota-correc--verificando"
-                            style="position:absolute; top:-6px; z-index:11; left:calc(100% + 4px);">
-                        <i class="bi bi-sticky" style="font-size:11px;"></i>
-                        <i class="bi bi-check" style="position:absolute; bottom:0; right:-1px; font-size:7px; font-weight:900;"></i>
-                      </span>
                     </button>
+                    <!-- Outline+tilde: Administración ya corrigió después del rechazo de ST (fuera del botón para que se pueda abrir la nota) -->
+                    <span v-if="!stReemplazadoIds.has(ciclo.id) && ciclo.nota_rechazo_st && ciclo.rechazo_destino !== 'st' && !(ciclo.rechazo_area_destino === 'st' || ciclo.rechazo_area_destino === 'area')"
+                          class="nota-correc--verificando"
+                          style="position:absolute; top:-6px; z-index:11; left:calc(100% + 4px);"
+                          @click.stop="abrirModalVerRechazoST(ciclo)" title="Corregido por Administración — ver nota de rechazo">
+                      <i class="bi bi-sticky" style="font-size:13px;"></i>
+                      <i class="bi bi-check" style="position:absolute; bottom:1px; right:-1px; font-size:8px; font-weight:900;"></i>
+                    </span>
                     <i v-if="ciclo.rechazo_destino === 'st'" class="bi bi-sticky-fill nota-correc"
                        style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                        @click.stop="abrirModalVerRechazo(ciclo)"
@@ -1353,13 +1352,13 @@
                       <div class="st-sd-opcion" style="--rotation: -150deg" @click.stop="abrirArchivo(ciclo.adjunto_informeServicio)" title="Ver">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion" style="--rotation: -105deg" title="Reemplazar archivo">
+                      <div class="st-sd-opcion" style="--rotation: -105deg" title="Reemplazar">
                         <label :for="'st-reemplazar-' + ciclo.id" style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
                           <i class="bi bi-arrow-repeat"></i>
                         </label>
                         <input :id="'st-reemplazar-' + ciclo.id" type="file" style="display:none;" accept=".doc,.docx,.odt,.rtf" @change="seleccionarArchivoSTCorregido($event, ciclo)">
                       </div>
-                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -60deg" @click.stop="confirmarRevisionST(ciclo)" title="Confirmar OK">
+                      <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -60deg" @click.stop="confirmarRevisionST(ciclo)" title="Confirmar">
                         <i class="bi bi-check-lg"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--danger" style="--rotation: -15deg" @click.stop="abrirModalRechazoST(ciclo); popupSTId = null" title="Rechazar">
@@ -1417,7 +1416,7 @@
                            @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupPDFAdminIAId = null" title="Ver Word">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion" style="--rotation: -60deg; border-color:#dc3545; color:#dc3545;"
+                      <div class="st-sd-opcion" style="--rotation: -60deg;"
                            :class="generandoPDFIAId === ia.id ? 'st-sd-opcion--generando' : ''"
                            @click.stop="generandoPDFIAId !== ia.id && generarPDFCicloIA(ia)" title="Convertir a PDF">
                         <i v-if="generandoPDFIAId === ia.id" class="bi bi-hourglass-split" style="animation: spin 1.2s linear infinite;"></i>
@@ -1446,10 +1445,10 @@
                     </button>
                     <div v-show="popupPDFAdminId === ciclo.id" class="st-sd-dial" @click.stop>
                       <div class="st-sd-opcion" style="--rotation: -120deg"
-                           @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupPDFAdminId = null" title="Ver Word editable">
+                           @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupPDFAdminId = null" title="Ver Word">
                         <i class="bi bi-eye"></i>
                       </div>
-                      <div class="st-sd-opcion" style="--rotation: -60deg; border-color:#dc3545; color:#dc3545;"
+                      <div class="st-sd-opcion" style="--rotation: -60deg;"
                            :class="generandoPDFId === ciclo.id ? 'st-sd-opcion--generando' : ''"
                            @click.stop="generandoPDFId !== ciclo.id && generarPDFServicioCiclo(ciclo)" title="Convertir a PDF">
                         <i v-if="generandoPDFId === ciclo.id" class="bi bi-hourglass-split" style="animation: spin 1.2s linear infinite;"></i>
@@ -1485,7 +1484,7 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupAreaIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAreaIAId = null" title="Ver PDF IA">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAreaIAId = null" title="Ver PDF">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaAreaCicloIA(ultimoCicloIA(ia)); popupAreaIAId = null" title="Firmar">
@@ -1506,7 +1505,7 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupAPIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAPIAId = null" title="Ver PDF firmado área">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupAPIAId = null" title="Ver PDF firmado">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaAPCicloIA(ultimoCicloIA(ia)); popupAPIAId = null" title="Firmar">
@@ -1538,7 +1537,7 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupAreaId === ciclo.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ciclo.adjunto_informeServicio_pdf); popupAreaId = null" title="Ver informe PDF">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ciclo.adjunto_informeServicio_pdf); popupAreaId = null" title="Ver PDF">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaResponsableAreaCiclo(ciclo); popupAreaId = null" title="Firmar">
@@ -1584,7 +1583,7 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupDirIAId === ia.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupDirIAId = null" title="Ver PDF firmado AP">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_firmado_ap || ultimoCicloIA(ia).adjunto_firmado_area || ultimoCicloIA(ia).adjunto_informeServicio_pdf); popupDirIAId = null" title="Ver PDF firmado">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCicloIA(ultimoCicloIA(ia), ia, fila); popupDirIAId = null" title="Firmar">
@@ -1614,7 +1613,7 @@
                       <span class="st-sd-badge"></span>
                     </button>
                     <div v-show="popupDirId === ciclo.id" class="st-sd-dial">
-                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ciclo.adjunto_firmado_area || ciclo.adjunto_informeServicio_pdf); popupDirId = null" title="Ver informe PDF firmado por área">
+                      <div class="st-sd-opcion" style="--rotation: -135deg" @click.stop="abrirArchivo(ciclo.adjunto_firmado_area || ciclo.adjunto_informeServicio_pdf); popupDirId = null" title="Ver PDF firmado">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion st-sd-opcion--ok" style="--rotation: -90deg" @click.stop="abrirModalFirmaDireccionCiclo(ciclo, fila); popupDirId = null" title="Firmar">
@@ -2797,31 +2796,6 @@
       </div>
     </div>
 
-    <div class="modal" :class="{ 'show': mostrarModalCorreccionesInformeServicio }" id="mostrarModalCorreccionesInformeServicio">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <!-- Modal Header -->
-          <div class="modal-header">
-            <h4 class="modal-title">Correcciones</h4>
-            <button type="button" class="btn-close" @click="cerrarModalCorreccionesInformeServicio"></button>
-          </div>
-
-          <!-- Modal Body -->
-          <div class="modal-body">
-            <div class="form-group">
-              <p v-if="correcciones">{{ correcciones }}</p>
-              <p v-else>No hay correcciones disponibles.</p>
-            </div>
-          </div>
-
-          <!-- Modal Footer -->
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary" @click="corregirCiclo()">Corregido</button>
-            <button type="button" class="btn btn-secondary" @click="cerrarModalCorreccionesInformeServicio">Cerrar</button>
-          </div>
-        </div>
-      </div>
-    </div>
 
 
     <!-- Modal Registrar Corrección ST -->
@@ -3501,75 +3475,71 @@
         filterSolicitante.value = '';
       };
 
-      const pendientesCount = computed(() => {
-        if (!filas.value.length) return 0;
+      // Pendientes del usuario: un elemento por cada cosa que hay que hacer (no por fila)
+      const pendientesItems = computed(() => {
+        const items = [];
+        if (!filas.value.length) return items;
+        const lbl = (f) => f.nro_legajo ? `Leg. ${f.nro_legajo}` : `SS ${f.nro_dataServicio}`;
+        const add = (f, motivo) => items.push({ lbl: lbl(f), motivo });
 
         if (isServiciosTecnologicos.value) {
-          return filas.value.filter(f => {
-            const st02 = !f.adjuntos_solicitud || f.adjuntos_solicitud.length === 0;
-            const puedeOS = (f.ordenServicio_completo === false || f.ordenServicio_completo === '')
-                           && (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total');
-            const revisionPend = f.ciclos && f.ciclos.some(c =>
-              c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
-              !c.firma_direccion && !c.corregir &&
-              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino && !['area', 'administracion'].includes(c.rechazo_destino)
-            );
-            const ias = f.solicitudes_interarea || [];
-            const revisionIAPend = ias.some(ia => {
-              const uc = ultimoCicloIA(ia);
-              return ia.genera_informe_parcial && ia.confirmado_ap && uc &&
-                uc.adjunto_informeServicio && !uc.revision_confirmada &&
-                (!uc.rechazo_area_destino || uc.rechazo_area_destino === 'st') && !uc.rechazo_st_destino && !uc.corregir && !iaRechazoHaciaAdmin(uc) && !iaRechazoHaciaArea(uc);
+          for (const f of filas.value) {
+            if (!f.adjuntos_solicitud || f.adjuntos_solicitud.length === 0) add(f, 'ST-02');
+            if ((f.ordenServicio_completo === false || f.ordenServicio_completo === '') &&
+                (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) add(f, 'Crear OS');
+            (f.ciclos || []).forEach(c => {
+              if (c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
+                  !c.firma_direccion && !c.corregir &&
+                  (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino &&
+                  !['area', 'administracion'].includes(c.rechazo_destino)) add(f, 'Revisión');
             });
-            return st02 || puedeOS || revisionPend || revisionIAPend;
-          }).length;
+            (f.solicitudes_interarea || []).forEach(ia => {
+              const uc = ultimoCicloIA(ia);
+              if (ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.adjunto_informeServicio && !uc.revision_confirmada &&
+                  (!uc.rechazo_area_destino || uc.rechazo_area_destino === 'st') && !uc.rechazo_st_destino && !uc.corregir &&
+                  !iaRechazoHaciaAdmin(uc) && !iaRechazoHaciaArea(uc)) add(f, 'Revisión IA');
+            });
+          }
+          return items;
         }
 
         if (isAdministracion.value) {
-          return filas.value.filter(f => {
-            const crearLegajo = f.dataServicio_completo && !f.nro_legajo;
-            const subirFactura = f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0);
-            const tipoPago = f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago);
-            const formatoPend = f.ciclos && f.ciclos.some(c =>
-              (c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 &&
-              !c.adjunto_informeServicio && !c.corregir && !iaRechazoHaciaArea(c)) || (c.corregir && c.adjunto_informeServicio) ||
-              (c.adjunto_informeServicio && !c.corregir && iaRechazoHaciaAdmin(c))
-            );
-            const pdfPend = f.ciclos && f.ciclos.some(c =>
-              c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area &&
-              !c.firma_direccion && !c.corregir
-            );
-            const ias = f.solicitudes_interarea || [];
-            const formatoIAPend = ias.some(ia => {
-              const uc = ultimoCicloIA(ia);
-              if (!ia.confirmado_ap || !uc) return false;
-              if (ia.genera_informe_parcial && (!uc.adjunto_informeServicio || uc.corregir || iaRechazoHaciaAdmin(uc))) return true;
-              if (!ia.genera_informe_parcial && uc.adjunto_informeArea && !uc.adjunto_informeServicio) return true;
-              return false;
+          for (const f of filas.value) {
+            if (f.dataServicio_completo && !f.nro_legajo) add(f, 'Crear legajo');
+            if (f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0)) add(f, 'Factura');
+            if (f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago)) add(f, 'Tipo de pago');
+            (f.ciclos || []).forEach(c => {
+              if ((c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 &&
+                   !c.adjunto_informeServicio && !c.corregir && !iaRechazoHaciaArea(c)) ||
+                  (c.corregir && c.adjunto_informeServicio) ||
+                  (c.adjunto_informeServicio && !c.corregir && iaRechazoHaciaAdmin(c))) add(f, 'Formato');
+              if (c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir) add(f, 'PDF');
             });
-            const pdfIAPend = ias.some(ia => {
+            (f.solicitudes_interarea || []).forEach(ia => {
               const uc = ultimoCicloIA(ia);
-              return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.revision_confirmada && !uc.pdf_confirmado_admin && !uc.corregir;
+              if (ia.confirmado_ap && uc) {
+                if ((ia.genera_informe_parcial && (!uc.adjunto_informeServicio || uc.corregir || iaRechazoHaciaAdmin(uc))) ||
+                    (!ia.genera_informe_parcial && uc.adjunto_informeArea && !uc.adjunto_informeServicio)) add(f, 'Formato IA');
+              }
+              if (ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.revision_confirmada && !uc.pdf_confirmado_admin && !uc.corregir) add(f, 'PDF IA');
             });
-            const archivar = f.ciclos && f.ciclos.some(c => c.firma_direccion === true);
-            return crearLegajo || subirFactura || tipoPago || formatoPend || pdfPend || formatoIAPend || pdfIAPend || archivar;
-          }).length;
+            if ((f.ciclos || []).some(c => c.firma_direccion === true)) add(f, 'Archivar');
+          }
+          return items;
         }
 
         if (isDireccion.value) {
-          return filas.value.filter(f => {
-            const firmaPend = f.ciclos && f.ciclos.some(c => c.firma_responsable_area && !c.firma_direccion && !c.corregir);
-            const ias = f.solicitudes_interarea || [];
-            const firmaIAPend = ias.some(ia => {
+          for (const f of filas.value) {
+            (f.ciclos || []).forEach(c => { if (c.firma_responsable_area && !c.firma_direccion && !c.corregir) add(f, 'Firma'); });
+            (f.solicitudes_interarea || []).forEach(ia => {
               const uc = ultimoCicloIA(ia);
-              return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.firma_responsable_ap && !uc.firma_direccion && !uc.corregir;
+              if (ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.firma_responsable_ap && !uc.firma_direccion && !uc.corregir) add(f, 'Firma IA');
             });
-            return firmaPend || firmaIAPend;
-          }).length;
+          }
+          return items;
         }
 
         if (isAreaJefe.value || isAreaStandard.value) {
-          let count = 0;
           for (const f of filas.value) {
             const ias = f.solicitudes_interarea || [];
 
@@ -3578,49 +3548,29 @@
                 (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) {
               const slots = slotsParaFila(f);
 
-              // Slots/phantom sin informe subido
-              if (slots.length === 0) {
-                count++; // backward compat: primera vez, sin phantom slots
-              } else {
-                count += slots.filter(slot => !slot.ciclo || !slot.ciclo.adjunto_informeArea).length;
+              if (slots.length === 0) add(f, 'Informe de Área');
+              else slots.filter(sl => !sl.ciclo || !sl.ciclo.adjunto_informeArea).forEach(() => add(f, 'Informe de Área'));
+              slots.filter(sl => sl.ciclo && sl.ciclo.adjunto_informeArea && !sl.ciclo.informe_area_confirmado).forEach(() => add(f, 'Confirmar envío del informe'));
+              (f.ciclos || []).forEach(c => {
+                if (cicloRechInformeArea(c) && c.informe_area_confirmado) add(f, 'Corregir informe');
+                if (cicloRechRegistrosArea(c)) add(f, 'Corregir registros de ensayo');
+              });
+              slots.filter(sl => sl.ciclo && sl.ciclo.adjunto_informeArea &&
+                (!sl.ciclo.registros_ensayo || sl.ciclo.registros_ensayo.length === 0)).forEach(() => add(f, 'Registros de Ensayo'));
+
+              if (isAreaJefe.value) {
+                (f.ciclos || []).filter(c => c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir).forEach(() => add(f, 'Firma'));
               }
-
-              // Informes subidos sin confirmar el envío
-              count += slots.filter(slot => slot.ciclo && slot.ciclo.adjunto_informeArea && !slot.ciclo.informe_area_confirmado).length;
-
-              // Correcciones pedidas hacia el área (informe y/o registros)
-              for (const c of (f.ciclos || [])) {
-                if (cicloRechInformeArea(c) && c.informe_area_confirmado) count++;
-                if (cicloRechRegistrosArea(c)) count++;
-              }
-
-              // Ciclos con informe pero sin registros de ensayo
-              count += slots.filter(slot =>
-                slot.ciclo && slot.ciclo.adjunto_informeArea &&
-                (!slot.ciclo.registros_ensayo || slot.ciclo.registros_ensayo.length === 0)
-              ).length;
-
-              // Ciclos con firma pendiente (solo jefe)
-              if (isAreaJefe.value && f.ciclos) {
-                count += f.ciclos.filter(c =>
-                  c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir
-                ).length;
-              }
-
-              // Revisión de IA por área principal
               for (const ia of ias) {
                 const uc = ultimoCicloIA(ia);
                 if (!esPrincipalDeIA(ia) || !uc || ia.confirmado_ap) continue;
-                if (uc.adjunto_informeArea && uc.informe_area_confirmado && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado') count++;
-                if (uc.registros_ensayo && uc.registros_ensayo.length > 0 && ia.estado_correc_registros !== 'confirmado') count++;
+                if (uc.adjunto_informeArea && uc.informe_area_confirmado && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado') add(f, `Revisar informe IA (${ia.inter_areaTematica})`);
+                if (uc.registros_ensayo && uc.registros_ensayo.length > 0 && ia.estado_correc_registros !== 'confirmado') add(f, `Revisar registros IA (${ia.inter_areaTematica})`);
               }
-
-              // Firma AP después de que inter-area firmó (solo jefe)
               if (isAreaJefe.value) {
                 for (const ia of ias) {
                   const uc = ultimoCicloIA(ia);
-                  if (esPrincipalDeIA(ia) && uc && ia.genera_informe_parcial && ia.confirmado_ap &&
-                      uc.firma_responsable_area && !uc.firma_responsable_ap && !uc.corregir) count++;
+                  if (esPrincipalDeIA(ia) && uc && ia.genera_informe_parcial && ia.confirmado_ap && uc.firma_responsable_area && !uc.firma_responsable_ap && !uc.corregir) add(f, `Firma AP (${ia.inter_areaTematica})`);
                 }
               }
             }
@@ -3629,142 +3579,31 @@
             for (const ia of ias) {
               if (!esInterAreaDeIA(ia)) continue;
               const uc = ultimoCicloIA(ia);
-
-              // Informe subido (o corregido) sin confirmar el envío
-              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado) { count++; continue; }
-
-              // Correcciones pedidas (por el área principal, ST, responsable de área o Dirección)
+              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado) { add(f, `Confirmar envío del informe IA (${ia.areaTematica_origen})`); continue; }
               if (iaRechInformeArea(ia) || iaRechRegistrosArea(ia)) {
-                if (iaRechInformeArea(ia)) count++;
-                if (iaRechRegistrosArea(ia)) count++;
+                if (iaRechInformeArea(ia)) add(f, `Corregir informe IA (${ia.areaTematica_origen})`);
+                if (iaRechRegistrosArea(ia)) add(f, `Corregir registros IA (${ia.areaTematica_origen})`);
                 continue;
               }
-
-              // Informe IA pendiente de subir
-              if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { count++; continue; }
-
-              // Registros IA pendientes
-              if (!ia.confirmado_ap && uc && uc.adjunto_informeArea &&
-                  (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) { count++; continue; }
-
-              // Firma inter-area (solo jefe)
-              if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc &&
-                  uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) count++;
+              if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { add(f, `Informe IA (${ia.areaTematica_origen})`); continue; }
+              if (!ia.confirmado_ap && uc && uc.adjunto_informeArea && (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) { add(f, `Registros IA (${ia.areaTematica_origen})`); continue; }
+              if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) add(f, `Firma inter-área (${ia.areaTematica_origen})`);
             }
           }
-          return count;
         }
-
-        return 0;
+        return items;
       });
 
+      const pendientesCount = computed(() => pendientesItems.value.length);
+
       const pendientesDetalle = computed(() => {
-        const items = [];
-        if (!filas.value.length) return items;
-        const lbl = (f) => f.nro_legajo ? `Leg. ${f.nro_legajo}` : `SS ${f.nro_dataServicio}`;
-
-        if (isServiciosTecnologicos.value) {
-          for (const f of filas.value) {
-            const motivos = [];
-            if (!f.adjuntos_solicitud || f.adjuntos_solicitud.length === 0) motivos.push('ST-02');
-            if ((f.ordenServicio_completo === false || f.ordenServicio_completo === '') &&
-                (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) motivos.push('Crear OS');
-            if (f.ciclos && f.ciclos.some(c =>
-              c.adjunto_informeServicio && !c.revision_confirmada && !c.firma_responsable_area &&
-              !c.firma_direccion && !c.corregir &&
-              (!c.rechazo_area_destino || c.rechazo_area_destino === 'st') && !c.rechazo_st_destino && !['area', 'administracion'].includes(c.rechazo_destino)
-            )) motivos.push('Revisión');
-            const ias = f.solicitudes_interarea || [];
-            if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.adjunto_informeServicio && !uc.revision_confirmada && (!uc.rechazo_area_destino || uc.rechazo_area_destino === 'st') && !uc.rechazo_st_destino && !uc.corregir && !iaRechazoHaciaAdmin(uc) && !iaRechazoHaciaArea(uc); })) motivos.push('Revisión IA');
-            if (motivos.length) items.push(`${lbl(f)} · ${motivos.join(' / ')}`);
-          }
-          return items;
+        const grupos = new Map();
+        for (const it of pendientesItems.value) {
+          if (!grupos.has(it.lbl)) grupos.set(it.lbl, new Map());
+          const m = grupos.get(it.lbl);
+          m.set(it.motivo, (m.get(it.motivo) || 0) + 1);
         }
-
-        if (isAdministracion.value) {
-          for (const f of filas.value) {
-            const motivos = [];
-            if (f.dataServicio_completo && !f.nro_legajo) motivos.push('Crear legajo');
-            if (f.nro_legajo && (!f.adjuntos_factura || f.adjuntos_factura.length === 0)) motivos.push('Factura');
-            if (f.nro_legajo && f.adjuntos_factura && f.adjuntos_factura.length > 0 && !pagoEsCompleto(f.pago)) motivos.push('Tipo de pago');
-            if (f.ciclos && f.ciclos.some(c => (c.adjunto_informeArea && c.informe_area_confirmado && c.registros_ensayo && c.registros_ensayo.length > 0 && !c.adjunto_informeServicio && !c.corregir && !iaRechazoHaciaArea(c)) || (c.corregir && c.adjunto_informeServicio) || (c.adjunto_informeServicio && !c.corregir && iaRechazoHaciaAdmin(c)))) motivos.push('Formato');
-            if (f.ciclos && f.ciclos.some(c => c.revision_confirmada && !c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir)) motivos.push('PDF');
-            const ias = f.solicitudes_interarea || [];
-            if (ias.some(ia => { const uc = ultimoCicloIA(ia); if (!ia.confirmado_ap || !uc) return false; if (ia.genera_informe_parcial && (!uc.adjunto_informeServicio || uc.corregir || iaRechazoHaciaAdmin(uc))) return true; if (!ia.genera_informe_parcial && uc.adjunto_informeArea && !uc.adjunto_informeServicio) return true; return false; })) motivos.push('Formato IA');
-            if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.revision_confirmada && !uc.pdf_confirmado_admin && !uc.corregir; })) motivos.push('PDF IA');
-            if (f.ciclos && f.ciclos.some(c => c.firma_direccion === true)) motivos.push('Archivar');
-            if (motivos.length) items.push(`${lbl(f)} · ${motivos.join(' / ')}`);
-          }
-          return items;
-        }
-
-        if (isDireccion.value) {
-          for (const f of filas.value) {
-            const motivos = [];
-            if (f.ciclos && f.ciclos.some(c => c.firma_responsable_area && !c.firma_direccion && !c.corregir)) motivos.push('Firma');
-            const ias = f.solicitudes_interarea || [];
-            if (ias.some(ia => { const uc = ultimoCicloIA(ia); return ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.firma_responsable_ap && !uc.firma_direccion && !uc.corregir; })) motivos.push('Firma IA');
-            if (motivos.length) items.push(`${lbl(f)} · ${motivos.join(' / ')}`);
-          }
-          return items;
-        }
-
-        if (isAreaJefe.value || isAreaStandard.value) {
-          for (const f of filas.value) {
-            const ias = f.solicitudes_interarea || [];
-            const id = lbl(f);
-
-            if (!esSoloInterAreaEnFila(f) && f.ordenServicio_completo === true &&
-                (f.estado_recepcion === 'parcial' || f.estado_recepcion === 'total')) {
-              const slots = slotsParaFila(f);
-
-              if (slots.length === 0) {
-                items.push(`${id} · Informe de Área`);
-              } else {
-                slots.filter(s => !s.ciclo || !s.ciclo.adjunto_informeArea).forEach(() => items.push(`${id} · Informe de Área`));
-              }
-              slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && !s.ciclo.informe_area_confirmado).forEach(() => items.push(`${id} · Confirmar envío del informe`));
-              (f.ciclos || []).forEach(c => {
-                if (cicloRechInformeArea(c) && c.informe_area_confirmado) items.push(`${id} · Corregir informe`);
-                if (cicloRechRegistrosArea(c)) items.push(`${id} · Corregir registros de ensayo`);
-              });
-              slots.filter(s => s.ciclo && s.ciclo.adjunto_informeArea && (!s.ciclo.registros_ensayo || s.ciclo.registros_ensayo.length === 0)).forEach(() => items.push(`${id} · Registros de Ensayo`));
-
-              if (isAreaJefe.value && f.ciclos) {
-                f.ciclos.filter(c => c.pdf_confirmado_admin && !c.firma_responsable_area && !c.firma_direccion && !c.corregir).forEach(() => items.push(`${id} · Firma`));
-              }
-              for (const ia of ias) {
-                const uc = ultimoCicloIA(ia);
-                if (!esPrincipalDeIA(ia) || !uc || ia.confirmado_ap) continue;
-                if (uc.adjunto_informeArea && uc.informe_area_confirmado && ia.estado_correc_informe !== 'confirmado' && ia.estado_correc_informe !== 'rechazado') items.push(`${id} · Revisar informe IA (${ia.inter_areaTematica})`);
-                if (uc.registros_ensayo && uc.registros_ensayo.length > 0 && ia.estado_correc_registros !== 'confirmado') items.push(`${id} · Revisar registros IA (${ia.inter_areaTematica})`);
-              }
-              if (isAreaJefe.value) {
-                for (const ia of ias) {
-                  const uc = ultimoCicloIA(ia);
-                  if (esPrincipalDeIA(ia) && uc && ia.genera_informe_parcial && ia.confirmado_ap && uc.firma_responsable_area && !uc.firma_responsable_ap && !uc.corregir) items.push(`${id} · Firma AP (${ia.inter_areaTematica})`);
-                }
-              }
-            }
-
-            for (const ia of ias) {
-              if (!esInterAreaDeIA(ia)) continue;
-              const uc = ultimoCicloIA(ia);
-              if (uc && uc.adjunto_informeArea && !uc.informe_area_confirmado) { items.push(`${id} · Confirmar envío del informe IA (${ia.areaTematica_origen})`); continue; }
-              if (iaRechInformeArea(ia) || iaRechRegistrosArea(ia)) {
-                if (iaRechInformeArea(ia)) items.push(`${id} · Corregir informe IA (${ia.areaTematica_origen})`);
-                if (iaRechRegistrosArea(ia)) items.push(`${id} · Corregir registros IA (${ia.areaTematica_origen})`);
-                continue;
-              }
-              if (!ia.confirmado_ap && (!uc || !uc.adjunto_informeArea)) { items.push(`${id} · Informe IA (${ia.areaTematica_origen})`); continue; }
-              if (!ia.confirmado_ap && uc && uc.adjunto_informeArea && (!uc.registros_ensayo || uc.registros_ensayo.length === 0)) { items.push(`${id} · Registros IA (${ia.areaTematica_origen})`); continue; }
-              if (isAreaJefe.value && ia.genera_informe_parcial && ia.confirmado_ap && uc && uc.pdf_confirmado_admin && !uc.firma_responsable_area && !uc.corregir) items.push(`${id} · Firma inter-área (${ia.areaTematica_origen})`);
-            }
-          }
-          return items;
-        }
-
-        return items;
+        return [...grupos].map(([l, m]) => `${l} · ${[...m].map(([mot, n]) => (n > 1 ? `${mot} ×${n}` : mot)).join(' / ')}`);
       });
 
       const numeroCircuitoGlobal = ref(null);
@@ -3799,6 +3638,40 @@
       const showSuccessAlert = ref(false);
       const successAlertMsg = ref('');
       const showErrorAlert = ref(false);
+      const errorAlertMsg = ref('');
+      watch(showErrorAlert, (v) => { if (!v) errorAlertMsg.value = ''; });
+      // Motivo legible de un error de la API (mensaje del servidor o, si no hay, uno según el código HTTP)
+      const mensajeDeError = (error, porDefecto) => {
+        const r = error && error.response;
+        if (!r) {
+          return (error && error.message === 'Network Error')
+            ? 'No hay conexión con el servidor. Revisá la red e intentá de nuevo.'
+            : (porDefecto || 'Ocurrió un error inesperado. Intentá de nuevo.');
+        }
+        const d = r.data;
+        let msg = '';
+        if (d && typeof d === 'object') {
+          msg = d.error || d.detail || d.mensaje || d.message || '';
+          if (!msg) {
+            const primero = Object.values(d).find(v => v);
+            msg = Array.isArray(primero) ? String(primero[0]) : (typeof primero === 'string' ? primero : '');
+          }
+        }
+        if (msg) return String(msg);
+        const porEstado = {
+          400: 'La solicitud no es válida. Revisá los datos o el archivo.',
+          401: 'Tu sesión expiró. Volvé a iniciar sesión.',
+          403: 'No tenés permiso para realizar esta acción.',
+          404: 'No se encontró lo que se quiere modificar. Actualizá la página.',
+          413: 'El archivo es demasiado grande.',
+          500: 'Error del servidor. Si se repite, avisá a sistemas.',
+        };
+        return porEstado[r.status] || porDefecto || 'Ocurrió un error inesperado. Intentá de nuevo.';
+      };
+      const mostrarErrorApi = (error, porDefecto) => {
+        errorAlertMsg.value = mensajeDeError(error, porDefecto);
+        showErrorAlert.value = true;
+      };
       const showWarningAlert = ref(false);
       const warningAlertMsg = ref('');
 
@@ -3970,7 +3843,7 @@
         } catch (e) {
           console.error('Error al editar Data Servicio:', e);
           fetchData(); // sincronizar UI aunque haya error parcial
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -3999,7 +3872,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al aprobar labs:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -5038,7 +4911,7 @@
           } 
         } catch (error) {
           console.error('Error al cambiar el Pago de Legajo:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => {
             showErrorAlert.value = false;
           }, 5000);
@@ -5087,7 +4960,7 @@
         } catch (error) {
           mostrarModalPlazoPago.value = false;
           console.error('Error al cambiar el Plazo del Pago:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => {
             showErrorAlert.value = false;
           }, 5000);
@@ -5172,7 +5045,7 @@
           mostrarModalRemito.value = false;
           remitoNuevo = '';
           console.error('Error al cambiar el numero de Remito:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => {
             showErrorAlert.value = false;
           }, 5000);
@@ -5224,7 +5097,7 @@
           }
         } catch (error) {
           console.error('Error al cambiar el estado de la recepción de muestras:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => {
             showErrorAlert.value = false;
           }, 5000);
@@ -5275,7 +5148,7 @@
         } catch (error) {
           mostrarModalPlazoMuestras.value = false;
           console.error('Error al cambiar el plazo de las muestras:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => {
             showErrorAlert.value = false;
           }, 5000);
@@ -5496,7 +5369,7 @@
           } catch (error) {
               console.error('Error al crear la orden de servicio:', error);
               mostrarModalCrearOrdenServicio.value = false;
-              showErrorAlert.value = true;
+              mostrarErrorApi(error);
               setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
       };
@@ -5537,7 +5410,7 @@
               mostrarModalCrearOrdenServicio.value = true;
           } catch (error) {
               console.error('Error al obtener la orden de servicio:', error);
-              showErrorAlert.value = true;
+              mostrarErrorApi(error);
               setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
       };
@@ -5567,7 +5440,7 @@
         } catch (e) {
           console.error('Error guardando config parciales:', e);
           mostrarConfirmarConfigOS.value = false;
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 4000);
         }
       };
@@ -5616,7 +5489,7 @@
         } catch (error) {
             mostrarModalPlazoOrdenServicio.value = false;
             console.error('Error al cambiar el plazo de orden de servicio:', error);
-            showErrorAlert.value = true;
+            mostrarErrorApi(error);
             setTimeout(() => {
                 showErrorAlert.value = false;
             }, 5000);
@@ -5688,7 +5561,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al crear ciclo:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -5711,7 +5584,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al crear y subir ciclo:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -5741,7 +5614,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al eliminar informe área:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -5769,7 +5642,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -5796,7 +5669,7 @@
             ciclo = resp.data;
           } catch (error) {
             console.error('Error al crear ciclo:', error);
-            showErrorAlert.value = true;
+            mostrarErrorApi(error);
             setTimeout(() => { showErrorAlert.value = false; }, 3000);
             archivoPendiente.value = null;
             filaParaNuevoCiclo.value = null;
@@ -5815,7 +5688,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al subir informe área:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         } finally {
           archivoPendiente.value = null;
@@ -5848,7 +5721,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al cambiar tipo:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -5874,7 +5747,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al subir registro ensayo:', error);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6132,7 +6005,7 @@
             cicloId = res.data.id;
           } catch (e) {
             console.error('Error al crear ciclo inter-área:', e);
-            showErrorAlert.value = true;
+            mostrarErrorApi(e);
             setTimeout(() => { showErrorAlert.value = false; }, 3000);
             return;
           }
@@ -6146,7 +6019,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al subir informe inter-área:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6164,7 +6037,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al subir registro de ensayo inter-área:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6186,7 +6059,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al confirmar inter-área:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6200,7 +6073,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al confirmar corrección de informe:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6213,7 +6086,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al confirmar corrección de registros:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6270,7 +6143,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al rechazar inter-área:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6344,7 +6217,7 @@
         } catch (error) {
           const msg = error?.response?.data?.error || 'Error al generar PDF.';
           alert(msg);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         } finally {
           generandoPDFId.value = null;
@@ -6372,8 +6245,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           console.error('Error al subir informe servicio:', error);
-          alert(error?.response?.data?.error || 'No se pudo subir el archivo. Revisá que sea un documento Word (.doc, .docx, .odt o .rtf).');
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6399,7 +6271,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           mostrarModalCorreccionesInformeServicio.value = false;
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6565,7 +6437,7 @@
           textoCorreccionST.value = '';
           mostrarModalCorreccionST.value = true;
         } catch (error) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6589,7 +6461,7 @@
           textoCorreccionST.value = '';
           mostrarModalCorreccionST.value = true;
         } catch (error) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6605,7 +6477,7 @@
           });
           fetchData();
         } catch (error) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         } finally {
           mostrarModalCorreccionST.value = false;
@@ -6643,7 +6515,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6681,7 +6553,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           mostrarModalAdvertirCorrecciones.value = false;
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6744,7 +6616,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
           console.error('Error al cambiar tipo IA:', e);
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6765,7 +6637,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 4000);
         }
       };
@@ -6779,7 +6651,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 4000);
         }
       };
@@ -6796,7 +6668,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6813,7 +6685,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (e) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(e);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6828,8 +6700,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
-          alert(error?.response?.data?.error || 'No se pudo subir el archivo. Revisá que sea un documento Word (.doc, .docx, .odt o .rtf).');
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 3000);
         }
       };
@@ -6847,7 +6718,7 @@
           showSuccessAlert.value = true;
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6865,7 +6736,7 @@
         } catch (error) {
           const msg = error?.response?.data?.error || 'Error al generar PDF.';
           alert(msg);
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         } finally {
           generandoPDFIAId.value = null;
@@ -6928,7 +6799,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           mostrarModalFirmaResponsableArea.value = false;
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -6991,7 +6862,7 @@
           setTimeout(() => { showSuccessAlert.value = false; }, 3000);
         } catch (error) {
           mostrarModalFirmaDireccion.value = false;
-          showErrorAlert.value = true;
+          mostrarErrorApi(error);
           setTimeout(() => { showErrorAlert.value = false; }, 5000);
         }
       };
@@ -7034,7 +6905,7 @@
           } catch (error) {
             mostrarModalRechazoAPIA.value = false;
             cicloIAParaRechazoAP.value = null;
-            showErrorAlert.value = true;
+            mostrarErrorApi(error);
             setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
         };
@@ -7089,7 +6960,7 @@
           } catch (error) {
             mostrarModalRechazoDireccion.value = false;
             cicloIsIA.value = false;
-            showErrorAlert.value = true;
+            mostrarErrorApi(error);
             setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
         };
@@ -7144,7 +7015,7 @@
           } catch (error) {
             mostrarModalRechazoArea.value = false;
             cicloIsIA.value = false;
-            showErrorAlert.value = true;
+            mostrarErrorApi(error);
             setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
         };
@@ -7201,7 +7072,7 @@
           } catch (error) {
             mostrarModalRechazoST.value = false;
             cicloIsIA.value = false;
-            showErrorAlert.value = true;
+            mostrarErrorApi(error);
             setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
         };
@@ -7505,7 +7376,7 @@
           } catch (error) {
               console.error('Error al archivar:', error);
               mostrarModalArchivar.value = false;
-              showErrorAlert.value = true;
+              mostrarErrorApi(error);
               setTimeout(() => { showErrorAlert.value = false; }, 5000);
           }
         };
@@ -7946,7 +7817,7 @@
         abrirModalVerRechazoArea, confirmarRechazoArea,
         // Rechazo ST
         mostrarModalRechazoST, mostrarModalVerRechazoST, cicloVerRechazoST,
-        mostrarVerificarInforme,
+        mostrarVerificarInforme, errorAlertMsg, mostrarErrorApi,
         rechazoSTDestino, rechazoSTTipo, rechazoSTNota, errorMotivoRechazoST, rechazoSTNotaRegistros, rechazoSTTipoToggle,
         comentarioRechazoRegistrosIA, errorRechazoIA, tipoRechazoIAToggle, iaStInforme,
         rechazoAreaNotaRegistros, rechazoAreaTipoToggle, rechazoAPIANotaRegistros, rechazoAPIATipoToggle,
@@ -8445,6 +8316,22 @@
     color: white;
     transform: rotate(var(--rotation)) translate(70px) rotate(calc(-1 * var(--rotation)));
   }
+  /* Reparto automático según cuántas opciones hay: una sola queda a las 12 h; varias, en abanico simétrico */
+  .st-sd-dial > .st-sd-opcion:nth-child(1):nth-last-child(1) { --rotation: -90deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(1):nth-last-child(2) { --rotation: -120deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(2):nth-last-child(1) { --rotation: -60deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(1):nth-last-child(3) { --rotation: -135deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(2):nth-last-child(2) { --rotation: -90deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(3):nth-last-child(1) { --rotation: -45deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(1):nth-last-child(4) { --rotation: -150deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(2):nth-last-child(3) { --rotation: -110deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(3):nth-last-child(2) { --rotation: -70deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(4):nth-last-child(1) { --rotation: -30deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(1):nth-last-child(5) { --rotation: -160deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(2):nth-last-child(4) { --rotation: -125deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(3):nth-last-child(3) { --rotation: -90deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(4):nth-last-child(2) { --rotation: -55deg !important; }
+  .st-sd-dial > .st-sd-opcion:nth-child(5):nth-last-child(1) { --rotation: -20deg !important; }
   .st-sd-opcion--ok { border-color: #198754; color: #198754; }
   .st-sd-opcion--ok:hover { background-color: #198754; color: white; }
   .st-sd-opcion--generando {

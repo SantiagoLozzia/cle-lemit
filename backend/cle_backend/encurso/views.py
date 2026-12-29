@@ -1631,6 +1631,10 @@ class SubirInformeServicioCiclo(APIView):
         ciclo.rechazo_st_destino = None
         ciclo.rechazo_area_destino = None
         ciclo.nota_rechazo_area = None
+        if ciclo.rechazo_destino == 'administracion':
+            # Rechazo de Dirección dirigido a Administración: queda resuelto al subir el nuevo formato
+            ciclo.rechazo_destino = None
+            ciclo.nota_rechazo_direccion = None
         ciclo.area_corr_tipo = None
         ciclo.area_corr_nota_registros = None
         ciclo.save()
@@ -1683,6 +1687,13 @@ class ConfirmarRevisionCiclo(APIView):
         ciclo.historial_correcciones.filter(estado='pendiente').update(estado='confirmada')
         ciclo.revision_confirmada = True
         ciclo.nota_rechazo_st = None
+        # Rechazos dirigidos a ST (del responsable de área o de Dirección): quedan resueltos al confirmar
+        if ciclo.rechazo_area_destino == 'st':
+            ciclo.rechazo_area_destino = None
+            ciclo.nota_rechazo_area = None
+        if ciclo.rechazo_destino == 'st':
+            ciclo.rechazo_destino = None
+            ciclo.nota_rechazo_direccion = None
         ciclo.save()
         _log(request, 'confirmar_revision_st',
              f'Revisión ST confirmada — ciclo {ciclo.tipo} #{ciclo.numero}, circuito #{ciclo.nro_circuito_id}',
@@ -2373,6 +2384,13 @@ class ConfirmarRevisionCicloIA(APIView):
         ciclo_ia.historial_correcciones.filter(estado='pendiente').update(estado='confirmada')
         ciclo_ia.revision_confirmada = True
         ciclo_ia.nota_rechazo_st = None
+        # Rechazos dirigidos a ST (del responsable de área o de Dirección): quedan resueltos al confirmar
+        if ciclo_ia.rechazo_area_destino == 'st':
+            ciclo_ia.rechazo_area_destino = None
+            ciclo_ia.nota_rechazo_area = None
+        if ciclo_ia.rechazo_destino == 'st':
+            ciclo_ia.rechazo_destino = None
+            ciclo_ia.nota_rechazo_direccion = None
         ciclo_ia.save()
         solicitud = ciclo_ia.nro_solicitudInterarea
         _log(request, 'confirmar_revision_ia',

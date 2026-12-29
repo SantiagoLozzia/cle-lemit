@@ -48,9 +48,28 @@ def validate_upload_file(file):
 
 
 def validate_editable_document(file):
-    """Raise ValueError if the file is not an editable document (.doc, .docx, .odt, .rtf)."""
-    if file is not None and file.content_type not in EDITABLE_DOCUMENT_MIME_TYPES:
-        raise ValueError('Solo se permiten archivos editables (.doc, .docx, .odt, .rtf). No se permiten PDFs.')
+    """Raise ValueError if the file is not an editable document (.doc, .docx, .odt, .rtf).
+
+    Se controla el tipo declarado, la extensión y el contenido real del archivo, para que un PDF
+    renombrado como .docx tampoco pase."""
+    if file is None:
+        return
+    mensaje = 'Solo se permiten archivos editables (.doc, .docx, .odt, .rtf). No se permiten PDFs.'
+    nombre = (getattr(file, 'name', '') or '').lower()
+    if file.content_type not in EDITABLE_DOCUMENT_MIME_TYPES or not nombre.endswith(('.doc', '.docx', '.odt', '.rtf')):
+        if nombre.endswith('.pdf') or file.content_type == 'application/pdf':
+            raise ValueError('No se puede subir un PDF. Subí el documento Word editable (.doc, .docx, .odt o .rtf).')
+        raise ValueError(mensaje)
+    try:
+        inicio = file.read(8)
+        file.seek(0)
+    except Exception:
+        return
+    if inicio.startswith(b'%PDF'):
+        raise ValueError('El archivo es un PDF aunque tenga extensión de Word. Subí el documento Word editable.')
+    firmas = (b'PK', b'\xd0\xcf\x11\xe0', b'{\\rtf')
+    if not inicio.startswith(firmas):
+        raise ValueError('El contenido del archivo no corresponde a un documento Word válido (.doc, .docx, .odt o .rtf).')
 
 
 def user_can_access_circuit(user, nro_circuito):
