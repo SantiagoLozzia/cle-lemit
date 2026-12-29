@@ -37,8 +37,8 @@
         </div>
 
         <div class="modal-footer gap-2">
-          <button type="button" class="btn-modal-secundario" @click="cerrar">Cerrar</button>
-          <button type="button" class="btn-modal-archivar" :disabled="cargando" @click="verificar">
+          <button type="button" class="vi-btn-sec" @click="cerrar">Cerrar</button>
+          <button type="button" class="vi-btn-pri" :disabled="cargando" @click="verificar">
             {{ cargando ? 'Verificando…' : 'Verificar' }}
           </button>
         </div>
@@ -121,4 +121,12 @@ export default {
 .vi-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; }
 .vi-datos span { display: block; font-size: 12px; opacity: .8; }
 .vi-datos strong { font-size: 14px; }
+
+/* Botones propios: el modal se usa también en Archivo, sin depender de estilos de otra pantalla */
+.vi-btn-sec, .vi-btn-pri { padding: 7px 18px; min-width: 140px; justify-content: center; font-size: 0.9rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; }
+.vi-btn-sec { background: #fff; color: #444; border: 1.5px solid #ccc; transition: border-color .15s, background .15s; }
+.vi-btn-sec:hover { border-color: #888; background: #f8f9fa; }
+.vi-btn-pri { background: #026290; color: #fff; border: none; font-weight: 600; transition: background .15s; }
+.vi-btn-pri:hover { background: #014f73; }
+.vi-btn-pri:disabled { opacity: .5; cursor: not-allowed; }
 </style>

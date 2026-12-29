@@ -1,62 +1,67 @@
 <template>
   <div class="archivo-container">
 
-    <PageHeader title="Circuitos archivados" :subtitle="sortedArchivados.length + ' registros'" icon="bi bi-archive-fill" />
-
-    <!-- Filtros -->
+    <!-- Filtros y acciones (misma estructura que el resto de las solapas) -->
     <div class="filter-bar">
-      <input v-model="filterEmpresa" type="text" placeholder="Buscar empresa..." class="filter-text" style="min-width:180px">
-      <input v-model="filterNroDoc" type="text" placeholder="N° (servicio / presupuesto / legajo)..." class="filter-text" style="min-width:220px" title="Buscar por N° de Servicio, Presupuesto, Legajo o Circuito">
-      <select v-model="filterArea" class="filter-ctrl">
-        <option value="">Todas las áreas</option>
-        <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
-      </select>
-      <select v-model="filterMotivo" class="filter-ctrl">
-        <option value="">Todos los motivos</option>
-        <option value="exito">Finalizado con éxito</option>
-        <option value="falta_pago">Falta de pago</option>
-        <option value="vencimiento_muestras">Vencimiento de muestras</option>
-        <option value="desistimiento">Desistimiento</option>
-        <option value="otro">Otro</option>
-      </select>
-      <select v-model="filterPago" class="filter-ctrl">
-        <option value="">Estado de pago</option>
-        <option value="100">100% pagado</option>
-        <option value="no_arancelado">No arancelado</option>
-        <option value="pago_diferido">Pago diferido</option>
-        <option value="sin_pago">Sin pago</option>
-      </select>
-      <div class="filter-date-range">
-        <span class="fdr-label">Archivo desde</span>
-        <input type="date" v-model="filterDesde" class="fdr-input">
-        <span class="fdr-sep"></span>
-        <span class="fdr-label">hasta</span>
-        <input type="date" v-model="filterHasta" class="fdr-input">
+      <div class="toolbar-filtros">
+        <input v-model="filterEmpresa" type="text" placeholder="Buscar empresa..." class="filter-text" style="width:190px">
+        <input v-model="filterNroDoc" type="text" placeholder="N° servicio / presupuesto / legajo" class="filter-text" style="width:230px" title="Buscar por N° de Servicio, Presupuesto, Legajo o Circuito">
+        <select v-model="filterArea" class="filter-ctrl">
+          <option value="">Todas las áreas</option>
+          <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
+        </select>
+        <select v-model="filterMotivo" class="filter-ctrl">
+          <option value="">Todos los motivos</option>
+          <option value="exito">Finalizado con éxito</option>
+          <option value="falta_pago">Falta de pago</option>
+          <option value="vencimiento_muestras">Vencimiento de muestras</option>
+          <option value="desistimiento">Desistimiento</option>
+          <option value="otro">Otro</option>
+        </select>
+        <select v-model="filterPago" class="filter-ctrl">
+          <option value="">Estado de pago</option>
+          <option value="100">100% pagado</option>
+          <option value="no_arancelado">No arancelado</option>
+          <option value="pago_diferido">Pago diferido</option>
+          <option value="sin_pago">Sin pago</option>
+        </select>
+        <div class="filter-date-range">
+          <span class="fdr-label">Desde</span>
+          <input type="date" v-model="filterDesde" class="fdr-input">
+          <span class="fdr-sep"></span>
+          <span class="fdr-label">Hasta</span>
+          <input type="date" v-model="filterHasta" class="fdr-input">
+        </div>
+        <button v-if="hayFiltros" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
       </div>
-      <button v-if="hayFiltros" @click="clearFilters" class="filter-clear">✕ Limpiar</button>
-      <div class="col-selector-wrap ms-auto" ref="colSelectorRef">
-        <button class="btn btn-sm btn-outline-secondary" @click="toggleColSelector">
-          <i class="bi bi-layout-three-columns me-1"></i>Columnas
-          <span v-if="colsOcultas > 0" class="badge bg-secondary ms-1">{{ colsOcultas }}</span>
-        </button>
-        <div v-if="mostrarColSelector" class="col-selector-panel">
-          <div class="col-sel-header">
-            <span>Columnas visibles</span>
-            <button class="btn btn-link btn-sm py-0" @click="mostrarTodasCols">Mostrar todas</button>
+      <div class="toolbar-acciones">
+        <div class="toolbar-iconos">
+          <button class="btn-icono" @click="mostrarVerificarInforme = true" title="Verificar un informe emitido">
+            <i class="bi bi-patch-check"></i>
+          </button>
+          <div class="col-selector-wrap" ref="colSelectorRef">
+            <button class="btn-icono" @click="toggleColSelector" title="Elegir columnas visibles">
+              <i class="bi bi-layout-three-columns"></i>
+              <span v-if="colsOcultas > 0" class="btn-icono-badge">{{ colsOcultas }}</span>
+            </button>
+            <div v-if="mostrarColSelector" class="col-selector-panel">
+              <div class="col-sel-header">
+                <span>Columnas visibles</span>
+                <button class="btn btn-link btn-sm py-0" @click="mostrarTodasCols">Mostrar todas</button>
+              </div>
+              <label v-for="col in COLS" :key="col.key" class="col-sel-item">
+                <input type="checkbox" v-model="colVisible[col.key]"> {{ col.label }}
+              </label>
+            </div>
           </div>
-          <label v-for="col in COLS" :key="col.key" class="col-sel-item">
-            <input type="checkbox" v-model="colVisible[col.key]"> {{ col.label }}
-          </label>
+          <button class="btn-icono btn-icono--excel" @click="exportarExcel" title="Exportar la tabla actual a Excel (solo columnas visibles)">
+            <i class="bi bi-file-earmark-excel"></i>
+          </button>
         </div>
       </div>
-      <button
-        class="btn btn-sm btn-success"
-        @click="exportarExcel"
-        title="Exportar tabla actual a Excel (solo columnas visibles)"
-      >
-        <i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel
-      </button>
     </div>
+
+    <VerificarInformeModal :visible="mostrarVerificarInforme" @cerrar="mostrarVerificarInforme = false" />
 
     <!-- Tabla -->
     <div class="table-container">
@@ -327,13 +332,14 @@ import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import * as XLSX from 'xlsx';
 import api from '@/api.js';
 import { AREAS_TEMATICAS } from '@/constants/areas.js';
-import PageHeader from '@/components/PageHeader.vue';
 import ISOHeader from '@/components/ISOHeader.vue';
+import VerificarInformeModal from '@/components/encurso/VerificarInformeModal.vue';
 
 export default {
-  components: { PageHeader, ISOHeader },
+  components: { ISOHeader, VerificarInformeModal },
   setup() {
     const archivados  = ref([]);
+    const mostrarVerificarInforme = ref(false);
     const uniqueAreas = AREAS_TEMATICAS;
 
     // Definición de columnas
@@ -621,6 +627,7 @@ export default {
       mostrarModalLegajo, nroLegajo, fechaLegajo, rangosLaboratorios,
       nombreSolicitante, añoLegajo, versionLegajo, configFormularioLegajo,
       fechaLegajoFormateada, abrirLegajo, cerrarModalLegajo, descargarLegajoPDF, imprimirLegajo,
+      mostrarVerificarInforme,
       COLS, colVisible, colsOcultas, mostrarColSelector, colSelectorRef,
       toggleColSelector, mostrarTodasCols,
       exportarExcel,
@@ -781,16 +788,25 @@ export default {
   .lg-divider { background: #026290 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .lg-label { color: #026290 !important; }
 }
-.filter-bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 8px; flex-wrap: wrap; }
-.filter-ctrl { height: 34px; padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
-.filter-ctrl:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-.filter-text { height: 34px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
-.filter-text:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
-.filter-date-range { display: flex; align-items: center; height: 34px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
+/* ── Toolbar / filtros: misma estructura y medidas que En Curso, Presupuestos y Solicitantes ── */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 10px; flex-wrap: wrap; }
+.toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar-acciones { display: flex; align-items: center; gap: 12px; }
+.toolbar-iconos { display: flex; align-items: center; gap: 8px; }
+.filter-ctrl, .filter-text, .filter-date-range, .filter-clear, .btn-icono { height: 36px; }
+.filter-ctrl { padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
+.filter-text { padding: 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; outline: none; box-sizing: border-box; }
+.filter-ctrl:focus, .filter-text:focus { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
+.filter-date-range { display: flex; align-items: center; border: 1px solid #ced4da; border-radius: 6px; background: #fff; padding: 0 10px; gap: 7px; }
 .filter-date-range:focus-within { border-color: #026290; box-shadow: 0 0 0 2px rgba(2,98,144,.15); }
 .fdr-label { font-size: 0.78rem; color: #6c757d; white-space: nowrap; user-select: none; }
 .fdr-sep { width: 1px; height: 55%; background: #ced4da; flex-shrink: 0; }
 .fdr-input { border: none; outline: none; font-size: 0.83rem; color: #495057; background: transparent; height: 100%; padding: 0; min-width: 110px; }
-.filter-clear { height: 34px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
+.filter-clear { padding: 0 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.83rem; background: #fff; color: #6c757d; cursor: pointer; white-space: nowrap; }
 .filter-clear:hover { background: #f8f9fa; color: #343a40; border-color: #adb5bd; }
+.btn-icono { position: relative; width: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #ced4da; border-radius: 6px; background: #fff; color: #6c757d; cursor: pointer; font-size: 1.05rem; transition: border-color .15s, background .15s, color .15s; }
+.btn-icono:hover { border-color: #026290; color: #026290; }
+.btn-icono--excel { color: #198754; border-color: #b7dcc6; }
+.btn-icono--excel:hover { border-color: #198754; color: #fff; background: #198754; }
+.btn-icono-badge { position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #026290; color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
 </style>
