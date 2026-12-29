@@ -1,10 +1,10 @@
 """Armado de los PDF emitidos: marca de agua, media firma en el margen y firmas completas al final.
 
-- Al generar el PDF se calcula dónde termina el contenido de la última hoja y se guarda esa
-  posición (y) en los metadatos del PDF; así todas las firmas posteriores quedan a la misma altura.
-  Si no hay lugar para las firmas, se agrega una hoja de firmas.
-- La media firma (primer firmante) va girada en el margen derecho de todas las hojas, en un tramo libre.
-- La firma completa de cada firmante va al final, en su casilla (izquierda, centro o derecha).
+- Las firmas se ubican siempre en la franja inferior de la última hoja (el margen inferior del Word
+  institucional se amplió para dejarles lugar). Si el contenido llega a invadir esa franja, se agrega
+  una hoja de firmas con el mismo encabezado y pie. La posición se guarda en los metadatos del PDF.
+- Las firmas van solo en la última hoja, en el pie (sobre la numeración), cada firmante en su casilla
+  (izquierda, centro o derecha).
 """
 import logging
 import re
@@ -18,8 +18,6 @@ ZONA_ENCABEZADO = 118  # pt reservados arriba (logos, leyenda y línea EXPEDIENT
 ALTO_FIRMA = 92        # alto del bloque de firma completa (imagen + leyenda)
 ANCHO_FIRMA = 170
 SEPARACION = 16        # espacio entre el último contenido y la firma
-MEDIA_ANCHO = 20       # ancho (pt) de la media firma girada en el margen
-MEDIA_ALTO = 64        # alto (pt) de la media firma girada en el margen
 
 
 def _bloques(page):
@@ -104,10 +102,9 @@ def preparar_pdf_emitido(pdf_bytes, texto_marca='LEMIT', codigo=None):
         doc = fitz.open(stream=pdf_bytes, filetype='pdf')
         ultima = doc[-1]
         pw, ph = ultima.rect.width, ultima.rect.height
-        y_firmas = _fin_contenido(ultima) + SEPARACION
-        if y_firmas + ALTO_FIRMA > ph - ZONA_PIE:
+        y_firmas = ph - ZONA_PIE - ALTO_FIRMA   # franja de firmas, en el pie de la última hoja
+        if _fin_contenido(ultima) + SEPARACION > y_firmas:
             _agregar_hoja_de_firmas(doc)
-            y_firmas = ZONA_ENCABEZADO + 24
         bases = _numerar_hojas(doc)
         if codigo:
             for pg, base in zip(doc, bases):
@@ -137,39 +134,7 @@ def _y_firmas(doc):
     m = re.search(r'lemit_firma_y=([\d.]+)', (doc.metadata or {}).get('keywords') or '')
     if m:
         return float(m.group(1))
-    page = doc[-1]
-    return min(_fin_contenido(page) + SEPARACION, page.rect.height - ZONA_PIE - ALTO_FIRMA)
-
-
-def estampar_media_firma(doc, png_bytes):
-    """Media firma girada en el margen derecho de todas las hojas, en un tramo sin texto."""
-    if not png_bytes:
-        return
-    for pg in doc:
-        pw, ph = pg.rect.width, pg.rect.height
-        ocupados = _bloques(pg)
-        x1 = pw - 6
-        x0 = x1 - MEDIA_ANCHO
-        centro = (ph - ZONA_PIE + ZONA_ENCABEZADO) / 2
-        candidatos = [centro]
-        paso = 40
-        for i in range(1, 12):
-            candidatos += [centro - i * paso, centro + i * paso]
-        elegido = None
-        for cy in candidatos:
-            y0 = cy - MEDIA_ALTO / 2
-            if y0 < ZONA_ENCABEZADO or y0 + MEDIA_ALTO > ph - ZONA_PIE:
-                continue
-            rect = fitz.Rect(x0, y0, x1, y0 + MEDIA_ALTO)
-            if not any(rect.intersects(o) for o in ocupados):
-                elegido = rect
-                break
-        if elegido is None:  # sin tramo libre: se coloca igual, al centro
-            elegido = fitz.Rect(x0, centro - MEDIA_ALTO / 2, x1, centro + MEDIA_ALTO / 2)
-        try:
-            pg.insert_image(elegido, stream=png_bytes, rotate=90)
-        except Exception:
-            logger.warning('No se pudo insertar la media firma en el margen')
+    return doc[-1].rect.height - ZONA_PIE - ALTO_FIRMA
 
 
 def estampar_firma_final(doc, png_bytes, leyenda, casilla='izq'):

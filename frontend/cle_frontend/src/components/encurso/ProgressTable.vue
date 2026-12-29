@@ -965,7 +965,7 @@
                         <span class="st-sd-badge"></span>
                       </button>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver Word">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio)" title="Ver documento">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
@@ -989,7 +989,7 @@
                          style="position:absolute; top:-6px; left:calc(100% + 4px); font-size:13px; z-index:10;"
                          @click.stop="verRechazoCiclo(ultimoCicloIA(ia))" title="Ver nota de rechazo"></i>
                       <div v-show="popupFormatoIAId === ultimoCicloIA(ia).id" class="st-sd-dial">
-                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver Word">
+                        <div class="st-sd-opcion" style="--rotation: -120deg" @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupFormatoIAId = null" title="Ver documento">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
@@ -1103,7 +1103,7 @@
                          @click.stop="abrirModalVerRechazo(ciclo)" title="Ver nota de rechazo de Dirección"></i>
                       <div v-show="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -120deg"
-                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
+                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver documento">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
@@ -1139,7 +1139,7 @@
                          @click.stop="abrirModalVerRechazoST(ciclo)" title="Ver nota de rechazo de ST"></i>
                       <div v-show="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -120deg"
-                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
+                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver documento">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
@@ -1175,7 +1175,7 @@
                          @click.stop="abrirModalVerRechazoArea(ciclo)" title="Ver nota de rechazo de Área"></i>
                       <div v-show="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -120deg"
-                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
+                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver documento">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -60deg" title="Reemplazar">
@@ -1236,7 +1236,7 @@
                       </button>
                       <div v-show="popupFormatoId === ciclo.id" class="st-sd-dial">
                         <div class="st-sd-opcion" style="--rotation: -135deg"
-                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver Word">
+                             @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupFormatoId = null" title="Ver documento">
                           <i class="bi bi-eye"></i>
                         </div>
                         <div class="st-sd-opcion" style="--rotation: -90deg" title="Reemplazar">
@@ -1386,7 +1386,7 @@
                 <template v-else-if="ciclo.revision_confirmada && !ciclo.corregir">
                   <div style="position:relative; display:inline-flex; align-items:center; cursor:pointer;"
                        @click.stop="abrirArchivo(ciclo.adjunto_informeServicio)"
-                       title="Ver informe de servicio (Word)">
+                       title="Ver informe de servicio">
                     <i class="bi bi-file-earmark-word" style="color:#2b579a; font-size:22px;"></i>
                     <i class="bi bi-check-circle-fill"
                        style="position:absolute; top:-5px; left:calc(100% - 3px); font-size:12px; color:#026290; z-index:10;"></i>
@@ -1410,7 +1410,7 @@
                     </button>
                     <div v-show="popupPDFAdminIAId === ia.id" class="st-sd-dial" @click.stop>
                       <div class="st-sd-opcion" style="--rotation: -120deg"
-                           @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupPDFAdminIAId = null" title="Ver Word">
+                           @click.stop="abrirArchivo(ultimoCicloIA(ia).adjunto_informeServicio); popupPDFAdminIAId = null" title="Ver documento">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion" style="--rotation: -60deg;"
@@ -1442,7 +1442,7 @@
                     </button>
                     <div v-show="popupPDFAdminId === ciclo.id" class="st-sd-dial" @click.stop>
                       <div class="st-sd-opcion" style="--rotation: -120deg"
-                           @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupPDFAdminId = null" title="Ver Word">
+                           @click.stop="abrirArchivo(ciclo.adjunto_informeServicio); popupPDFAdminId = null" title="Ver documento">
                         <i class="bi bi-eye"></i>
                       </div>
                       <div class="st-sd-opcion" style="--rotation: -60deg;"

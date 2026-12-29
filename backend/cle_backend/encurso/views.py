@@ -1856,7 +1856,6 @@ class ConfirmarFirmaResponsableAreaCiclo(APIView):
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                pdf_firmas.estampar_media_firma(doc, png_bytes)
                 pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'izq')
 
                 buf = BytesIO()
@@ -2510,7 +2509,6 @@ class ConfirmarFirmaResponsableAreaCicloIA(APIView):
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                pdf_firmas.estampar_media_firma(doc, png_bytes)
                 pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'izq')
 
                 buf = BytesIO()
