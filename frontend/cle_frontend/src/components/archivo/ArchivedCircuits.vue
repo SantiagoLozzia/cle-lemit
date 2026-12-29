@@ -4,13 +4,13 @@
     <!-- Filtros y acciones (misma estructura que el resto de las solapas) -->
     <div class="filter-bar">
       <div class="toolbar-filtros">
-        <input v-model="filterEmpresa" type="text" placeholder="Buscar empresa..." class="filter-text" style="width:190px">
-        <input v-model="filterNroDoc" type="text" placeholder="N° servicio / presupuesto / legajo" class="filter-text" style="width:230px" title="Buscar por N° de Servicio, Presupuesto, Legajo o Circuito">
-        <select v-model="filterArea" class="filter-ctrl">
+        <input v-model="filterEmpresa" type="text" placeholder="Buscar empresa..." class="filter-text" style="width:200px">
+        <input v-model="filterNroDoc" type="text" inputmode="numeric" placeholder="N° Legajo" class="filter-text" style="width:110px" title="Buscar por N° de Legajo" @input="filterNroDoc = filterNroDoc.replace(/\D/g, '')">
+        <select v-model="filterArea" class="filter-ctrl" style="width:190px">
           <option value="">Todas las áreas</option>
           <option v-for="area in uniqueAreas" :key="area" :value="area">{{ area }}</option>
         </select>
-        <select v-model="filterMotivo" class="filter-ctrl">
+        <select v-model="filterMotivo" class="filter-ctrl" style="width:185px">
           <option value="">Todos los motivos</option>
           <option value="exito">Finalizado con éxito</option>
           <option value="falta_pago">Falta de pago</option>
@@ -18,7 +18,7 @@
           <option value="desistimiento">Desistimiento</option>
           <option value="otro">Otro</option>
         </select>
-        <select v-model="filterPago" class="filter-ctrl">
+        <select v-model="filterPago" class="filter-ctrl" style="width:150px">
           <option value="">Estado de pago</option>
           <option value="100">100% pagado</option>
           <option value="no_arancelado">No arancelado</option>
@@ -413,12 +413,7 @@ export default {
       const fechaRef = item.fecha_archivo || item.fecha_dataServicio || '';
       const desdeOk = !filterDesde.value || fechaRef >= filterDesde.value;
       const hastaOk = !filterHasta.value || fechaRef <= filterHasta.value;
-      const nroOk = !filterNroDoc.value || [
-        String(item.nro_dataServicio),
-        String(item.nro_presupuesto),
-        String(item.nro_legajo || ''),
-        String(item.nro_circuito || ''),
-      ].some(n => n.includes(filterNroDoc.value));
+      const nroOk = !filterNroDoc.value || String(item.nro_legajo || '').startsWith(filterNroDoc.value);
       const motivoOk = !filterMotivo.value || item.motivo_archivo === filterMotivo.value;
       const pagoOk = !filterPago.value || String(item.pago) === filterPago.value;
       return empresaOk && areaOk && desdeOk && hastaOk && nroOk && motivoOk && pagoOk;
@@ -791,7 +786,7 @@ export default {
 /* ── Toolbar / filtros: misma estructura y medidas que En Curso, Presupuestos y Solicitantes ── */
 .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0 10px; flex-wrap: wrap; }
 .toolbar-filtros { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.toolbar-acciones { display: flex; align-items: center; gap: 12px; }
+.toolbar-acciones { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .toolbar-iconos { display: flex; align-items: center; gap: 8px; }
 .filter-ctrl, .filter-text, .filter-date-range, .filter-clear, .btn-icono { height: 36px; }
 .filter-ctrl { padding: 0 28px 0 10px; border: 1px solid #ced4da; border-radius: 6px; font-size: 0.84rem; color: #495057; background: #fff; appearance: auto; cursor: pointer; outline: none; }
