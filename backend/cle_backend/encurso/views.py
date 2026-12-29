@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from weasyprint import HTML
 import fitz
+from . import pdf_firmas
 import base64 as b64lib
 from datetime import datetime
 from io import BytesIO
@@ -1737,6 +1738,7 @@ class GenerarPDFServicioCiclo(APIView):
             return Response({'error': 'No hay informe de servicio para convertir.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             pdf_bytes = _convertir_docx_a_pdf_bytes(ciclo.adjunto_informeServicio.path)
+            pdf_bytes = pdf_firmas.preparar_pdf_emitido(pdf_bytes)
         except subprocess.CalledProcessError:
             return Response(
                 {'error': 'Error al convertir el archivo. Verificá que LibreOffice esté instalado en el servidor.'},
@@ -1800,29 +1802,12 @@ class ConfirmarFirmaResponsableAreaCiclo(APIView):
                 doc = fitz.open(pdf_path)
                 png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
 
-                # Firma del área: imagen en TODAS las páginas
-                for pg in doc:
-                    pw, ph = pg.rect.width, pg.rect.height
-                    sig_rect = fitz.Rect(15, ph - 150, 190, ph - 100)
-                    if png_bytes:
-                        try:
-                            pg.insert_image(sig_rect, stream=png_bytes)
-                        except Exception:
-                            logger.warning("No se pudo insertar imagen de firma de área, se omite la imagen")
-
-                # Leyenda solo en la última página
-                page = doc[-1]
-                pw, ph = page.rect.width, page.rect.height
                 profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                page.insert_textbox(
-                    fitz.Rect(15, ph - 98, 190, ph - 72),
-                    leyenda,
-                    fontsize=7.5,
-                    align=fitz.TEXT_ALIGN_CENTER,
-                )
+                pdf_firmas.estampar_media_firma(doc, png_bytes)
+                pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'izq')
 
                 buf = BytesIO()
                 doc.save(buf)
@@ -1884,27 +1869,11 @@ class ConfirmarFirmaDireccionCiclo(APIView):
                 doc = fitz.open(fuente.path)
                 png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
 
-                # Firma del director: solo en la última página, completa
-                page = doc[-1]
-                pw, ph = page.rect.width, page.rect.height
-
-                sig_rect = fitz.Rect(pw - 190, ph - 150, pw - 15, ph - 100)
-                if png_bytes:
-                    try:
-                        page.insert_image(sig_rect, stream=png_bytes)
-                    except Exception:
-                        logger.warning("No se pudo insertar imagen de firma de dirección, se omite la imagen")
-
                 profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                page.insert_textbox(
-                    fitz.Rect(pw - 190, ph - 98, pw - 15, ph - 72),
-                    leyenda,
-                    fontsize=7.5,
-                    align=fitz.TEXT_ALIGN_CENTER,
-                )
+                pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'der')
 
                 buf = BytesIO()
                 doc.save(buf)
@@ -2304,6 +2273,7 @@ class GenerarPDFCicloIA(APIView):
             return Response({'error': 'No hay informe de servicio para convertir.'}, status=status.HTTP_400_BAD_REQUEST)
         try:
             pdf_bytes = _convertir_docx_a_pdf_bytes(ciclo_ia.adjunto_informeServicio.path)
+            pdf_bytes = pdf_firmas.preparar_pdf_emitido(pdf_bytes)
         except subprocess.CalledProcessError:
             return Response(
                 {'error': 'Error al convertir el archivo. Verificá que LibreOffice esté instalado en el servidor.'},
@@ -2474,26 +2444,12 @@ class ConfirmarFirmaResponsableAreaCicloIA(APIView):
                 doc = fitz.open(pdf_path)
                 png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
 
-                for pg in doc:
-                    pw, ph = pg.rect.width, pg.rect.height
-                    sig_rect = fitz.Rect(15, ph - 150, 190, ph - 100)
-                    if png_bytes:
-                        try:
-                            pg.insert_image(sig_rect, stream=png_bytes)
-                        except Exception:
-                            logger.warning("No se pudo insertar imagen de firma inter-área, se omite la imagen")
-
-                page = doc[-1]
-                pw, ph = page.rect.width, page.rect.height
+                profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                page.insert_textbox(
-                    fitz.Rect(15, ph - 98, 190, ph - 72),
-                    leyenda,
-                    fontsize=7.5,
-                    align=fitz.TEXT_ALIGN_CENTER,
-                )
+                pdf_firmas.estampar_media_firma(doc, png_bytes)
+                pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'izq')
 
                 buf = BytesIO()
                 doc.save(buf)
@@ -2605,27 +2561,12 @@ class ConfirmarFirmaResponsableAPCicloIA(APIView):
             try:
                 doc = fitz.open(fuente.path)
                 png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
-                page = doc[-1]
-                pw, ph = page.rect.width, page.rect.height
 
-                sig_x0 = (pw - 175) / 2
-                sig_x1 = sig_x0 + 175
-                sig_rect = fitz.Rect(sig_x0, ph - 150, sig_x1, ph - 100)
-                if png_bytes:
-                    try:
-                        page.insert_image(sig_rect, stream=png_bytes)
-                    except Exception:
-                        logger.warning("No se pudo insertar imagen de firma AP IA, se omite la imagen")
-
+                profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                page.insert_textbox(
-                    fitz.Rect(sig_x0, ph - 98, sig_x1, ph - 72),
-                    leyenda,
-                    fontsize=7.5,
-                    align=fitz.TEXT_ALIGN_CENTER,
-                )
+                pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'centro')
 
                 buf = BytesIO()
                 doc.save(buf)
@@ -2739,25 +2680,12 @@ class ConfirmarFirmaDireccionCicloIA(APIView):
             try:
                 doc = fitz.open(fuente.path)
                 png_bytes = _sig_to_png(sig_bytes) if sig_bytes else None
-                page = doc[-1]
-                pw, ph = page.rect.width, page.rect.height
 
-                sig_rect = fitz.Rect(pw - 190, ph - 150, pw - 15, ph - 100)
-                if png_bytes:
-                    try:
-                        page.insert_image(sig_rect, stream=png_bytes)
-                    except Exception:
-                        logger.warning("No se pudo insertar imagen de firma dirección IA, se omite la imagen")
-
+                profile = getattr(request.user, 'userprofile', None)
                 leyenda = (profile.leyenda.strip() if profile and profile.leyenda else '') or \
                           f"{request.user.first_name} {request.user.last_name}".strip() or \
                           request.user.username
-                page.insert_textbox(
-                    fitz.Rect(pw - 190, ph - 98, pw - 15, ph - 72),
-                    leyenda,
-                    fontsize=7.5,
-                    align=fitz.TEXT_ALIGN_CENTER,
-                )
+                pdf_firmas.estampar_firma_final(doc, png_bytes, leyenda, 'der')
 
                 buf = BytesIO()
                 doc.save(buf)
